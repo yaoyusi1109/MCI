@@ -28,20 +28,14 @@ input,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px 
 .steplog li.ok::before{content:"✓ ";color:var(--ok)}.steplog li.run::before{content:"… "}.steplog li.err{color:var(--bad)}
 .seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1;border:1px solid var(--border);background:var(--panel);color:var(--ink);padding:7px;border-radius:7px;font-size:12px}
 .seg button.on{background:var(--soft);border-color:var(--blue);color:var(--blue);font-weight:650}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.grid2 label{font-size:11px;color:var(--muted);display:block}.grid2 input{width:100%;padding:5px 7px}
-#pane-ai textarea{width:100%;min-height:64px;padding:6px 8px;resize:vertical}
-#pane-ai details{margin-top:10px;font-size:12px}#pane-ai summary{cursor:pointer;color:var(--blue)}
-#pane-ai pre{white-space:pre-wrap;font-size:11px;background:var(--bg);padding:8px;border-radius:6px;max-height:260px;overflow:auto}
 .tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:10px;background:var(--soft);color:var(--blue);text-transform:none;letter-spacing:0}
 .ai-legend{display:grid;grid-template-columns:18px 1fr;gap:4px 8px;align-items:center;font-size:11px;color:var(--muted)}
 .ai-legend b{display:block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 1px #000}
-.map-hide-main .leaflet-overlay-pane,.map-hide-main .leaflet-marker-pane,.map-hide-main .leaflet-shadow-pane{display:none}
-.leaflet-aiPlan-pane,.leaflet-aiMarkers-pane{display:none}.map-show-ai .leaflet-aiPlan-pane,.map-show-ai .leaflet-aiMarkers-pane{display:block}
 #splitter{cursor:col-resize;background:var(--bg);border-right:1px solid var(--border);position:relative;z-index:801;touch-action:none}
 #splitter::after{content:'';position:absolute;left:2px;right:2px;top:50%;height:36px;margin-top:-18px;border-radius:3px;background:var(--border)}
 #splitter:hover::after,#splitter.drag::after{background:var(--blue)}
 body.resizing{cursor:col-resize;user-select:none}
-#scenarioEditor,#simAssignments,#ai-paramTable,#ai-planOut{overflow-x:auto}
+#scenarioEditor,#simAssignments{overflow-x:auto}
 /* 2014 flood case tab: chart colours validated (dataviz validator) on the light and dark panel surfaces */
 :root{--viz-rain:#2a78d6;--viz-mob:#eb6834;--viz-closed:#d1343e;--viz-flood:#2a78d6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--viz-rain:#3987e5;--viz-mob:#d95926;--viz-closed:#e66767;--viz-flood:#3987e5}}
@@ -97,7 +91,6 @@ body.resizing{cursor:col-resize;user-select:none}
 .fire-pin.cmd{border-color:#facc15}
 .amb-pin{background:#2563eb;color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center;border:2px solid #fff;border-radius:10px;box-shadow:0 1px 4px #0006;height:20px;cursor:pointer}
 .amb-pin.sel{box-shadow:0 0 0 3px #111,0 1px 4px #0006}
-.map-hide-main .leaflet-simBlocks-pane{display:none}
 .fl-pin{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 2px #000;position:relative}
 .fl-pin.closed::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:2px;margin-top:-1px;background:#fff}
 .tbl{min-width:100%}
@@ -113,7 +106,6 @@ body.resizing{cursor:col-resize;user-select:none}
   <button data-tab="sim" class="on">Simulation</button>
   <button data-tab="scenario">Scenario</button>
   <button data-tab="mapcfg">Map &amp; routing</button>
-  <button data-tab="ai">AI simulation</button>
   <button data-tab="flood">Flood</button>
 </nav>
 
@@ -292,85 +284,6 @@ body.resizing{cursor:col-resize;user-select:none}
 <section class="section"><h2>Routing status</h2><div id="status" class="status" role="status" aria-live="polite">Click the map to select an MCI location.</div><p class="small">Uses your local FastAPI <code>POST /route</code> endpoint and selected Valhalla or cached OSMnx road graph.</p></section>
 </div>
 
-<!-- ================= AI simulation (separate model; own inputs, does not use scenario CSVs) ================= -->
-<div class="pane" id="pane-ai">
-<section class="section">
-  <h2>AI estimates → Gurobi (t0 plan)</h2>
-  <p class="small">A separate model from the scenario simulation: one MCI site, fixed ambulances, one plan at t0. The AI only estimates unknown inputs (low / likely / high); Gurobi makes the plan. All numbers are synthetic placeholders. Flood effects are off (water level 0) for now.</p>
-  <div class="ai-legend" style="margin:10px 0">
-    <b style="background:#111"></b><span>MCI site (drag to move)</span>
-    <b style="background:#1f6feb"></b><span>Ambulance (drag to move)</span>
-    <b style="background:#e5484d"></b><span>Trauma hospital (target)</span>
-    <b style="background:#f59e0b"></b><span>Non-trauma hospital (target)</span>
-    <b style="background:#9aa5b1"></b><span>Hospital not targeted (click to toggle)</span>
-  </div>
-  <div class="seg" id="ai-subtabs">
-    <button data-sub="casualty" class="on">Casualty</button><button data-sub="constants">Constants</button><button data-sub="run">Run &amp; results</button>
-  </div>
-</section>
-
-<section class="section sub on" id="ai-sub-casualty">
-  <h2>MCI site</h2>
-  <div class="grid2">
-    <div><label>Latitude</label><input id="ai-siteLat"></div>
-    <div><label>Longitude</label><input id="ai-siteLon"></div>
-  </div>
-  <p class="small">Or drag the black marker on the map.</p>
-  <h2 style="margin-top:14px">Incident description (sent to the AI)</h2>
-  <textarea id="ai-incident"></textarea>
-  <h2 style="margin-top:14px">AI estimate</h2>
-  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-    <button class="button primary" id="ai-aiBtn">Run AI estimate</button>
-    <select id="ai-backend" style="width:auto">
-      <option value="claude">Claude (runner's own CLI login)</option>
-      <option value="mock">Mock (no AI)</option>
-    </select>
-    <label class="small"><input type="checkbox" id="ai-fresh"> fresh call</label>
-  </div>
-  <p class="small" id="ai-backendNote"></p>
-  <h2 style="margin-top:14px">Casualty &amp; capacity inputs <span class="tag" id="ai-srcTag">manual defaults</span></h2>
-  <p class="small">AI fills these; every cell stays editable. Solve uses exactly what is in this table.</p>
-  <div id="ai-paramTable"></div>
-  <details id="ai-aiDetails" style="display:none">
-    <summary>AI assumptions, validation, prompt, raw reply</summary>
-    <div id="ai-aiAssumptions"></div>
-    <p><b>Validation</b></p><pre id="ai-aiValidation"></pre>
-    <p><b>Prompt</b></p><pre id="ai-aiPrompt"></pre>
-    <p><b>Raw reply</b></p><pre id="ai-aiRaw"></pre>
-  </details>
-</section>
-
-<section class="section sub" id="ai-sub-constants">
-  <h2>Ambulances at t0</h2>
-  <table id="ai-ambTable" class="tbl"></table>
-  <button class="button" id="ai-addAmb" style="margin-top:6px">+ Add ambulance</button>
-  <h2 style="margin-top:14px">Target hospitals</h2>
-  <div id="ai-hospList"></div>
-  <h2 style="margin-top:14px">Main constants</h2>
-  <div class="grid2">
-    <div><label>Ambulance speed (km/h)</label><input id="ai-c_speed_kmh"></div>
-  </div>
-  <details>
-    <summary>Fixed assumptions (rarely changed)</summary>
-    <div class="grid2" id="ai-assumptions" style="margin-top:8px"></div>
-  </details>
-</section>
-
-<section class="section sub" id="ai-sub-run">
-  <div class="buttons">
-    <button class="button primary" id="ai-runAll">Run AI → Gurobi</button>
-    <button class="button" id="ai-solveBtn">Solve with current inputs</button>
-  </div>
-  <p class="small">"Run AI → Gurobi" calls the AI first (backend chosen on the Casualty tab). "Solve" skips the AI and uses the table as is.</p>
-  <ul id="ai-log" class="steplog"></ul>
-  <h2 style="margin-top:14px">Plan</h2>
-  <div class="seg" id="ai-planSeg">
-    <button data-p="low">Low</button><button data-p="likely" class="on">Likely</button><button data-p="high">High</button>
-  </div>
-  <div id="ai-planOut"><p class="small">No plan yet.</p></div>
-</section>
-</div>
-
 <!-- ================= 2014 flood case (real event; display only, not yet a simulation input) ================= -->
 <div class="pane" id="pane-flood">
 <section class="section fl-apply">
@@ -539,7 +452,7 @@ function placeMci(p){
   else mciMarker.setLatLng(p);
   routeTo(p);
 }
-map.on('click',e=>{if(window.simExplain?.takeMapClick(e.latlng))return;if(activeTab==='ai'||activeTab==='flood')return;placeMci(e.latlng);}); // AI and flood tabs have their own markers; road-block picking takes the click first
+map.on('click',e=>{if(window.simExplain?.takeMapClick(e.latlng))return;if(activeTab==='flood')return;placeMci(e.latlng);}); // the flood tab has its own markers; road-block picking takes the click first
 $('clear').onclick=()=>{requestSerial++;if(routeLine){map.removeLayer(routeLine);routeLine=null;}if(hospitalRoute){map.removeLayer(hospitalRoute);hospitalRoute=null;}$('travel').textContent='—';$('distance').textContent='—';setStatus('Routes cleared. Drag the MCI marker or click the map to recalculate.');};
 $('reset').onclick=()=>{map.setView([39.285,-76.621],14);placeMci(L.latLng(39.2839,-76.6217));};
 function updateBasemap(){const isSat=$('basemap').value==='satellite';if(isSat){map.removeLayer(streets);satellite.addTo(map);if($('labels').checked)labels.addTo(map);}else{map.removeLayer(satellite);map.removeLayer(labels);streets.addTo(map);}}
@@ -1135,11 +1048,8 @@ function setTab(t){
   activeTab=t;
   for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tab===t);
   document.querySelectorAll('aside > .pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t));
-  // The AI tab draws its own layers; hide the scenario-simulation layers while it is open.
-  const c=map.getContainer();c.classList.toggle('map-hide-main',t==='ai');c.classList.toggle('map-show-ai',t==='ai');
-  $('mapSubtitle').textContent=t==='ai'?'AI estimates → Gurobi t0 plan':t==='flood'?'Aug 12, 2014 flash flood · NWS reports':'Road-network response routing';
-  $('mapFooter').textContent=t==='ai'?'Drag the black site or blue ambulances · Click a hospital to toggle it':t==='flood'?'Click a report for details':'Click to place · Drag red marker to reposition';
-  if(t==='ai'){pauseSim();window.aiSim?.activate();}else window.aiSim?.deactivate();
+  $('mapSubtitle').textContent=t==='flood'?'Aug 12, 2014 flash flood · NWS reports':'Road-network response routing';
+  $('mapFooter').textContent=t==='flood'?'Click a report for details':'Click to place · Drag red marker to reposition';
   if(t==='flood')window.floodCase?.activate();else window.floodCase?.deactivate();
   // The draggable "+" is the Map & routing tab's illustrative origin; on the Simulation tab the real
   // ambulances are the labelled markers, so hide it there (its position is still saved with the scenario).
@@ -1173,7 +1083,6 @@ splitter.addEventListener('keydown',e=>{
 // Keep Leaflet in sync with any layout change (window resize, panel drag, mobile rotation).
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 </script>
-<script src="ai_sim.js"></script>
 <script src="flood_case.js"></script>
 <script src="sim_explain.js"></script>
 </body></html>
