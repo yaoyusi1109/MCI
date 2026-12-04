@@ -1,4 +1,5 @@
 from pathlib import Path
+import csv
 import os
 import requests
 from fastapi import FastAPI, HTTPException, Query
@@ -77,6 +78,18 @@ def geocode(q:str=Query(min_length=4,max_length=200)):
 def health():
     return {'status':'ok','osmnx_graph_present':osmnx_provider.GRAPH_PATH.exists(),
             'valhalla_url':valhalla_provider.VALHALLA_URL}
+
+
+# Real Baltimore hospitals and fire/EMS stations for the map (display only; scenarios carry their own copies).
+REFERENCE_DIR = Path(__file__).resolve().parent / 'data' / 'reference'
+
+
+@app.get('/api/reference')
+def reference_data():
+    def rows(name):
+        with (REFERENCE_DIR / name).open(newline='', encoding='utf-8-sig') as f:
+            return list(csv.DictReader(f))
+    return {'hospitals': rows('hospitals_baltimore.csv'), 'stations': rows('stations_baltimore.csv')}
 
 
 

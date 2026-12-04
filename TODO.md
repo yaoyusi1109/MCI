@@ -1,29 +1,24 @@
 # TODO
 
-## Find which ambulance is assigned to each station
+## 1. Real ambulance placement
 
-**Why.** The simulation does not use real station assignments yet:
-- The citywide scenario puts one medic unit at each of its 4 stations. This is an assumption: `make_citywide_scenario.py` says "which stations house medic units is not verified".
-- Every other scenario has a single ambulance (A001 at S001).
-- BCFD's fleet size is uncertain. Sources give 24–36 medic units across 37 fire stations, rated LOW confidence in `ems_resources.csv`.
+Ambulances sit at the 12 City career stations nearest the pickup point (`apply_real_baltimore_data.py`). This is an assumption: `stations_baltimore.csv` has station locations but not which units are based where.
 
-**Goal.** A table of BCFD fire stations, each with the transport units based there. Each unit should be marked as follows:
-- ALS medic unit or BLS ambulance
-- staffed 24/7 or only at peak hours (9 AM–9 PM)
-- the source that confirms it
+- [x] Station list with coordinates (`stations_baltimore.csv`, 99 stations)
+- [ ] Find the units at each BCFD station (battalion pages on baltimorecity.gov). For each unit, record ALS/BLS, 24/7 or peak hours, and the source
+- [ ] Add the units to the reference data, then place ambulances by them in `apply_real_baltimore_data.py`
+- [ ] Check Fire Station 26 (6 S Gay St): not in `stations_baltimore.csv`. Its engine F004 is at Station 24 for now
 
-### Steps
+## 2. Dynamic hospital beds
 
-- [ ] List all BCFD fire stations with their address and coordinates.
-- [ ] For each station, find the medic units and BLS ambulances based there, with unit numbers.
-- [ ] Mark each unit ALS/BLS and 24/7/peak. Note how recent each source is: ALS units were downgraded to BLS in 2025.
-- [ ] Mark every row "verified" (with its source) or "unverified". Do the same as the existing reference files.
-- [ ] Save the table as a new file in `dynamic_mci/data/reference/baltimore_mci_resources/` and describe it in that folder's `README.md`.
-- [ ] Replace the assumed `EXTRA_AMBULANCES` in `make_citywide_scenario.py` with the real assignments, then rebuild `camden_yards_citywide`. That regenerates `stations.csv`, `ambulances.csv`, `response_units.csv` and the crews.
-- [ ] Decide whether the other scenarios should also get more than one ambulance. Only `camden_yards_citywide` currently has more than one, so it is the only scenario that tests multi-ambulance dispatch.
+Beds are unlimited for now: every scenario sets `available_beds` to a placeholder of 999, so the capacity check never binds.
 
-### Files involved
+- [ ] Define how free beds change during the MCI (initial intake, release over time, diversion)
+- [ ] Replace `BED_PLACEHOLDER` in `apply_real_baltimore_data.py` with that model
+- [ ] Describe bed capacity in `MODELS_SUMMARY.md`
 
-- `dynamic_mci/data/reference/baltimore_mci_resources/ems_resources.csv`: fleet totals only, no per-station data
-- `dynamic_mci/data/reference/baltimore_mci_resources/make_citywide_scenario.py`: `EXTRA_AMBULANCES` (assumed)
-- `dynamic_mci/data/scenarios/*/stations.csv`, `ambulances.csv`, `response_units.csv`
+## Owners
+
+- **Alina:** expand the current model to multiple ambulances
+- **Andzani:** make the numbers more realistic, with literature to back them
+- **Yusi:** research the uncertainty part and decide whether it's worth adding

@@ -208,7 +208,7 @@ body.resizing{cursor:col-resize;user-select:none}
   <ol class="rb-list" id="rbList"></ol>
 </section>
 <section class="section"><h2>Results</h2><div id="simAssignments" class="small">No run yet.</div></section>
-<section class="section"><h2>Scenario overview</h2><div class="metrics"><div class="metric"><strong>01</strong><span>Active MCI</span></div><div class="metric"><strong>01</strong><span>Example ambulance</span></div><div class="metric"><strong id="travel">—</strong><span>Station → Pickup (min)</span></div><div class="metric"><strong id="distance">—</strong><span>Pickup → Hospital (min)</span></div></div><p class="small">Ambulance origin, pickup and hospital entrance are illustrative; verify vehicle access points. Dynamic mode uses rolling-triage Gurobi dispatch; static mode retains the original baseline.</p></section>
+<section class="section"><h2>Scenario overview</h2><div class="metrics"><div class="metric"><strong>01</strong><span>Active MCI</span></div><div class="metric"><strong id="ovAmb">—</strong><span>Ambulances</span></div><div class="metric"><strong id="travel">—</strong><span>Station → Pickup (min)</span></div><div class="metric"><strong id="distance">—</strong><span>Pickup → Hospital (min)</span></div></div><p class="small">Ambulance origin, pickup and hospital entrance are illustrative; verify vehicle access points. Dynamic mode uses rolling-triage Gurobi dispatch; static mode retains the original baseline.</p></section>
 <section class="section">
   <h2>Simulation Reports</h2>
 
@@ -276,8 +276,10 @@ body.resizing{cursor:col-resize;user-select:none}
     <span><i class="dot" style="background:#e5484d"></i>Hospital: trauma II</span>
     <span><i class="dot" style="background:#f59e0b"></i>Hospital: other</span>
     <span><i class="dot" style="background:#b91c1c;border-radius:2px"></i>Fire engine (gold edge = incident command)</span>
-    <span><i class="dot" style="background:#fff;border:2px solid #7c3aed"></i>Reference: academic medical center</span>
-    <span><i class="dot" style="background:#fff;border:2px solid #dc2626"></i>Reference: community hospital</span>
+    <span><i class="dot" style="background:#fff;border:2px solid #64748b"></i>Hospital not in this scenario</span>
+    <span><i class="dot" style="background:#2563eb;border-radius:2px"></i>Station with a unit in this scenario</span>
+    <span><i class="dot" style="background:#475569;border-radius:2px"></i>Other City fire/EMS station</span>
+    <span><i class="dot" style="background:#94a3b8;border-radius:2px"></i>County station (hollow = volunteer)</span>
   </div>
 </section>
 
@@ -360,21 +362,12 @@ const hospital = {
     coordinates: [39.2885, -76.6235]
 };
 
-// Major Baltimore hospitals shown for reference. Display only: dispatch destinations still come
-// from the scenario's hospitals.csv. Coordinates geocoded from OpenStreetMap (Nominatim), Nov 2026.
-const REFERENCE_HOSPITALS=[
-  {name:'The Johns Hopkins Hospital',category:'academic',address:'1800 Orleans St',lat:39.29644,lon:-76.59239},
-  {name:'University of Maryland Medical Center',category:'academic',address:'22 S Greene St',lat:39.28827,lon:-76.62439},
-  {name:'Johns Hopkins Bayview Medical Center',category:'academic',address:'4940 Eastern Ave',lat:39.29111,lon:-76.54896},
-  {name:'MedStar Union Memorial Hospital',category:'community',address:'201 E University Pkwy',lat:39.32953,lon:-76.61484},
-  {name:'MedStar Good Samaritan Hospital',category:'community',address:'5601 Loch Raven Blvd',lat:39.35755,lon:-76.58585},
-  {name:'Sinai Hospital of Baltimore',category:'community',address:'2401 W Belvedere Ave',lat:39.35290,lon:-76.66229},
-  {name:'Mercy Medical Center',category:'community',address:'345 St Paul Pl',lat:39.29327,lon:-76.61280},
-  {name:'Ascension Saint Agnes Hospital',category:'community',address:'900 S Caton Ave',lat:39.27154,lon:-76.67346},
-  {name:'UMMC Midtown Campus',category:'community',address:'827 Linden Ave',lat:39.29963,lon:-76.62084},
-];
-const REFERENCE_COLORS={academic:'#7c3aed',community:'#dc2626'};
+// Real Baltimore hospitals and fire/EMS stations (data/reference/*.csv, served by /api/reference).
+// Display only: dispatch uses the scenario's own hospitals.csv, stations.csv and response_units.csv.
+let REFERENCE={hospitals:[],stations:[]};
 const REFERENCE_MATCH_M=300; // a reference hospital this close to a scenario hospital is the same campus
+const NO_BED_LIMIT=999;      // available_beds placeholder for "no bed limit yet" (apply_real_baltimore_data.py)
+function bedsText(v){const n=Number(v);return Number.isFinite(n)&&n>=NO_BED_LIMIT?'no limit (placeholder)':String(v??'0');}
 
 const hospitalLayer=L.layerGroup().addTo(map);
 function showHospitals(){
@@ -386,11 +379,11 @@ function showHospitals(){
     const lon=Number(h.ambulance_entrance_lon || h.longitude);
     if(Number.isFinite(lat)&&Number.isFinite(lon)&&lat&&lon)scenarioPoints.push(L.latLng(lat,lon));
   }
-  for(const r of REFERENCE_HOSPITALS){
-    const p=L.latLng(r.lat,r.lon);
+  for(const r of REFERENCE.hospitals){
+    const p=L.latLng(Number(r.latitude),Number(r.longitude));
     if(scenarioPoints.some(q=>map.distance(p,q)<REFERENCE_MATCH_M))continue;
-    L.circleMarker(p,{radius:7,color:REFERENCE_COLORS[r.category],weight:3,fillColor:'#fff',fillOpacity:1})
-      .bindPopup(`<b>${escapeHtml(r.name)}</b><br>${escapeHtml(r.address)}<br>${r.category==='academic'?'Academic medical center':'Community / regional hospital'}<br><i>Reference only: not a destination in this scenario</i>`)
+    L.circleMarker(p,{radius:7,color:'#64748b',weight:3,fillColor:'#fff',fillOpacity:1})
+      .bindPopup(`<b>${escapeHtml(r.name)}</b><br>${escapeHtml(r.county)} · trauma: ${escapeHtml(r.trauma_level||'none')}<br>Licensed beds (FY2026): ${escapeHtml(r.licensed_beds_fy2026||'?')}<br><i>Not a destination in this scenario</i>`)
       .addTo(hospitalLayer);
   }
   for(const h of rows){
@@ -398,10 +391,43 @@ function showHospitals(){
     const lon=Number(h.ambulance_entrance_lon || h.longitude);
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||!lat||!lon)continue;
     const marker=L.circleMarker([lat,lon],{radius:10,color:'#fff',weight:2,fillColor:traumaColor(h.trauma_level),fillOpacity:1});
-    marker.bindPopup(`<b>${escapeHtml(h.name||h.hospital_id)}</b><br>Trauma: ${escapeHtml(h.trauma_level||'Unknown')}<br>Initial beds: ${escapeHtml(h.available_beds||'0')}`);
+    marker.bindPopup(`<b>${escapeHtml(h.name||h.hospital_id)}</b><br>Trauma: ${escapeHtml(h.trauma_level||'Unknown')}<br>MCI beds: ${escapeHtml(bedsText(h.available_beds))}`);
     marker.addTo(hospitalLayer);
   }
 }
+
+// Every fire/EMS station in stations_baltimore.csv; stations with a unit in this scenario are blue.
+map.createPane('stations').style.zIndex=450; // above routes and hospitals, below vehicle markers
+const stationLayer=L.layerGroup().addTo(map);
+function stationIcon(border,fill){return L.divIcon({className:'',html:`<div style="width:11px;height:11px;border:2px solid ${border};background:${fill};border-radius:2px;box-shadow:0 0 1px #000"></div>`,iconSize:[11,11],iconAnchor:[6,6]});}
+function scenarioUnits(){
+  const t=activeScenario?.tables||{};
+  const ru=t['response_units.csv']?.rows||[];
+  return ru.length?ru:(t['ambulances.csv']?.rows||[]).map(a=>({unit_id:a.ambulance_id,unit_type:'AMBULANCE',station_id:a.station_id}));
+}
+function showStations(){
+  stationLayer.clearLayers();
+  const byStation={};
+  for(const u of scenarioUnits())(byStation[u.station_id]=byStation[u.station_id]||[]).push(u);
+  for(const s of REFERENCE.stations){
+    const here=byStation[s.station_id]||[];
+    const county=s.jurisdiction!=='Baltimore City', volunteer=s.staffing==='Volunteer';
+    const shade=county?'#94a3b8':'#475569';
+    const icon=here.length?stationIcon('#fff','#2563eb'):stationIcon(shade,volunteer?'#fff':shade);
+    const list=here.map(u=>`${escapeHtml(u.unit_id)} (${String(u.unit_type).toUpperCase()==='AMBULANCE'?'ambulance, placement assumed':'fire engine'})`).join(', ');
+    L.marker([Number(s.latitude),Number(s.longitude)],{icon,pane:'stations'})
+      .bindPopup(`<b>${escapeHtml(s.station_name)}</b><br>${escapeHtml(s.street_address)}, ${escapeHtml(s.city)}<br>${escapeHtml(s.jurisdiction)} · ${escapeHtml(s.staffing)}<br>${list?'In this scenario: '+list:'<i>No units in this scenario</i>'}`)
+      .addTo(stationLayer);
+  }
+}
+function showScenarioCounts(){
+  const n=scenarioUnits().filter(u=>String(u.unit_type).toUpperCase()==='AMBULANCE').length;
+  $('ovAmb').textContent=n?String(n).padStart(2,'0'):'—';
+}
+fetch('/api/reference').then(r=>r.ok?r.json():Promise.reject(new Error(`HTTP ${r.status}`)))
+  .then(d=>{REFERENCE=d;showHospitals();showStations();})
+  .catch(e=>console.warn('Reference hospitals/stations unavailable:',e));
+
 function traumaColor(level){const l=String(level||'').trim().toUpperCase();return l==='PARC'||l==='I'?'#9f1d2b':l==='II'?'#e5484d':'#f59e0b';}
 function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
@@ -543,6 +569,8 @@ async function loadSelectedScenario() {
 
   renderScenarioTable();
   showHospitals();
+  showStations();
+  showScenarioCounts();
   scenarioMessage(`Loaded ${id}`);
 
   // Restore the station vehicle exit from stations.csv.
@@ -770,6 +798,8 @@ document.getElementById(
 
     scenarioDirty = false;
     showHospitals();
+    showStations();
+    showScenarioCounts();
     scenarioMessage("Scenario saved successfully");
 
   } catch (error) {
@@ -980,7 +1010,7 @@ function renderSimResults(){
   const beds={};for(const h of activeScenario?.tables?.['hospitals.csv']?.rows||[])beds[h.hospital_id]={name:h.name,beds:h.available_beds};
   const byH={};for(const a of rows){const k=a.hospital_id||'?';(byH[k]=byH[k]||{n:0,last:0}).n++;byH[k].last=Math.max(byH[k].last,Number(a.hospital_arrival_min)||0);}
   let html='<table class="tbl"><tr><th>Hospital</th><th>Delivered</th><th>Initial beds</th><th>Last arrival</th></tr>'+
-    Object.entries(byH).map(([h,v])=>`<tr><td title="${esc(beds[h]?.name||'')}">${esc(h)}</td><td>${v.n}</td><td>${esc(beds[h]?.beds??'–')}</td><td>${simTime(v.last)}</td></tr>`).join('')+'</table>';
+    Object.entries(byH).map(([h,v])=>`<tr><td title="${esc(beds[h]?.name||'')}">${esc(h)}</td><td>${v.n}</td><td>${esc(beds[h]?bedsText(beds[h].beds):'–')}</td><td>${simTime(v.last)}</td></tr>`).join('')+'</table>';
   html+='<table class="tbl"><tr><th>Patient</th><th>Triage</th><th>Amb</th><th>Hospital</th><th>Arrive</th><th>P(survive)</th></tr>'+
     rows.slice().sort((a,b)=>(Number(a.hospital_arrival_min)||1e9)-(Number(b.hospital_arrival_min)||1e9)).map(a=>{const t=String(a.triage||'UNKNOWN').toUpperCase();
       return `<tr><td>${esc(a.patient_id||'?')}</td><td><span class="tri ${esc(t)}">${esc(t)}</span></td><td>${esc(a.ambulance_id||'–')}</td><td>${esc(a.hospital_id||'?')}</td><td>${a.hospital_arrival_min==null?'pending':simTime(a.hospital_arrival_min)}</td><td>${num(a.survival)}</td></tr>`;}).join('')+'</table>';

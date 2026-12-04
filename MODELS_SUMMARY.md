@@ -231,6 +231,7 @@ $$M \ge 0$$
 - **Model 2 runs with one ambulance in practice.** The static engine marks only one ambulance (default `A001`) as `AVAILABLE_AT_MCI`, so $\lvert A\rvert = 1$ and the batch structure is not used.
 - **The models use different objectives.** The report should state which one it presents. Per the team's decision, `dynamic_mci` is the reference implementation, which makes Model 1 the main model.
 - **Waiting is measured from first triage, not from injury.** In Model 1, $w_p$ starts at $r_p$, the time the initial triage became visible.
+- **Bed capacity does not bind for now.** Every scenario sets `available_beds` to a placeholder of 999 (no limit) until a dynamic bed model is added; see `TODO.md`. So in Model 1 the free-bed check $C_h \ge 1$ in $F$ and constraint (B2) never exclude anything, and in Model 2 constraint (2.3) never binds.
 - **TBD: patient ties are broken by file order.** Suppose two patients have the same triage and exactly the same wait. Same triage means the same compatible hospitals and the same nearest one, so they also tie on drive time. Objective 4 then sends the patient listed first in `patients.csv`, which in every current scenario is the lower patient ID. That order has no clinical meaning. It has not decided any dispatch so far (0 of 170 dispatches across 73 saved runs), but the rule still has to be settled. Options:
   1. Keep it, and describe it as a reproducibility rule.
   2. Replace it with a seeded random order, so no patient is favored by ID.

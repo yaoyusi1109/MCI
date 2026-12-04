@@ -10,7 +10,6 @@ Compiled November 2026 from a user-supplied resource summary, then verified as d
 |---|---|
 | `hospitals.csv` | 12 hospitals: 11 receiving EDs plus the Baltimore VA as a reserve site. Address, coordinates, MCI tier, trauma level, specialty designations, which triage colours each takes, and the source for each designation. |
 | `ems_resources.csv` | Transport resources: BCFD ALS medic units and BLS ambulances, mutual aid, hospital critical-care transport, Maryland State Police helicopters, private BLS, and MTA buses. Counts are ranges with a confidence rating. |
-| `make_citywide_scenario.py` | Builds the `camden_yards_citywide` scenario from `hospitals.csv` (see "Use in the simulation"). |
 
 ## Hospital designations: what was verified
 
@@ -50,29 +49,25 @@ The "2022 map" is the Trauma and Specialty Referral Centers map (November 2022) 
   - YELLOW goes to trauma centers and general EDs.
   - GREEN goes to general EDs and Union Memorial, keeping trauma centers free for critical patients.
   - This follows the tiering in the supplied summary. It is a modelling choice, not a MIEMSS rule.
-- **`available_beds` in the citywide scenario is an assumed MCI intake per hospital** (`TIER_INTAKE` in the script): 5 for PARC and Level I, 3 for every other hospital. Real intake numbers come from the hospitals during an event through MIEMSS hospital resource tracking.
+- **The scenarios have no bed limit for now.** `available_beds` is set to a placeholder of 999 in every scenario until a dynamic bed model is added. Real intake numbers come from the hospitals during an event through MIEMSS hospital resource tracking.
 
 ## Use in the simulation
 
+The scenarios no longer read this folder directly. `../apply_real_baltimore_data.py` builds every Camden Yards scenario from `../hospitals_baltimore.csv` (14 hospitals) and `../stations_baltimore.csv` (99 stations):
+
 ```bash
 cd dynamic_mci
-../.venv/bin/python data/reference/baltimore_mci_resources/make_citywide_scenario.py
+.venv/bin/python data/reference/apply_real_baltimore_data.py
 ```
 
-The script creates `data/scenarios/camden_yards_citywide`, a copy of `camden_yards_multi_unit` (four fire engines) that uses the 11 receiving hospitals. It overwrites that scenario's hospital tables and fleet files on every run.
+What it takes from this folder:
 
-It also adds three BCFD medic units, so the scenario runs with four ambulances:
+- **The routing rule** above, applied by trauma level: RED to trauma centers, YELLOW anywhere, GREEN to hospitals that are not trauma centers.
+- **The ambulance count.** Each scenario gets 12 ambulances, the low end of the 12–20 BCFD units committable to one MCI in `ems_resources.csv`.
 
-| Unit | Station |
-|---|---|
-| A001 | 800 Light St (from the base scenario) |
-| A002 | Fire Station 23 |
-| A003 | Fire Station 34 |
-| A004 | Fire Station 26 |
+The ambulances sit at the 12 Baltimore City career stations nearest each scenario's pickup point. Which stations really house medic units is still unverified (see `TODO.md` at the repo root), so this placement is an assumption.
 
-Each unit has two paramedics. Which stations actually house medic units was not verified, so this placement is an assumption (`EXTRA_AMBULANCES` in the script).
-
-The dynamic engine dispatches any number of ambulances. `ems_resources.csv` is not read automatically: it is the reference for how many units a larger scenario could plausibly add.
+**Hospital IDs differ between the two lists.** The scenarios use the IDs in `../hospitals_baltimore.csv`. In this folder's `hospitals.csv`, H001–H003 match, but from H004 on the same ID names a different hospital.
 
 ## Sources
 
