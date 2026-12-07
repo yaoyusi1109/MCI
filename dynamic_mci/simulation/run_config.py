@@ -1,0 +1,85 @@
+"""Shared configuration and deterministic inventory selection for dynamic runs."""
+import csv
+import json
+import math
+import shutil
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parents[1]
+DEFAULTS = dict(optimization_mode='SEQUENTIAL_DISPATCH', gurobi_mip_gap=0.0,
+                gurobi_mip_gap_abs=0.0, gurobi_reporting_enabled=True,
+                hospital_assignment_policy='NORMAL', patient_count=None,
+                ambulance_count=None, planning_horizon_min=120,
+                reoptimization_interval_min=15, reoptimize_on_state_change=True)
+
+
+def read_rows(path):
+    with Path(path).open(encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def load_config(scenario):
+    config = DEFAULTS.copy()
+    for path in (BASE / 'config/model_defaults.json', Path(scenario) / 'config.json'):
+        if path.exists():
+            config.update(json.loads(path.read_text(encoding='utf-8-sig')))
+    for key in ('patient_count', 'ambulance_count'):
+        n = config[key]
+        if n is not None and (type(n) is not int or n < 1):
+            raise ValueError(f'{key} must be a positive integer or null')
+    for key in ('gurobi_mip_gap', 'gurobi_mip_gap_abs'):
+        n = config[key]
+        if type(n) not in (int, float) or not math.isfinite(n) or n < 0:
+            raise ValueError(f'Invalid {key}')
+    if type(config['gurobi_reporting_enabled']) is not bool:
+        raise ValueError('gurobi_reporting_enabled must be boolean')
+    if config['hospital_assignment_policy'] not in ('NORMAL', 'FAIR'):
+        raise ValueError('Invalid hospital_assignment_policy')
+    if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
+        raise ValueError('Only SEQUENTIAL_DISPATCH is implemented in this checkpoint')
+    return config
+
+
+def select_inventory(scenario, config):
+    scenario = Path(scenario)
+    patients = read_rows(scenario / 'patients.csv')
+    ambulances = read_rows(scenario / 'ambulances.csv')
+    units = read_rows(scenario / 'response_units.csv')
+    people = read_rows(scenario / 'ems_personnel.csv')
+    dynamics = read_rows(scenario / 'patient_dynamics.csv')
+    for records, key in ((patients,'patient_id'), (ambulances,'ambulance_id'), (units,'unit_id'), (people,'personnel_id'), (dynamics,'patient_id')):
+        ids = [r[key] for r in records]
+        if len(ids) != len(set(ids)):
+            raise ValueError(f'Duplicate {key}')
+    p = patients[:config['patient_count']]
+    a = ambulances[:config['ambulance_count']]
+    pids = {r['patient_id'] for r in p}
+    aids = {r['ambulance_id'] for r in a}
+    u = [r for r in units if r['unit_type'].upper() != 'AMBULANCE' or r['unit_id'] in aids]
+    if {r['unit_id'] for r in u if r['unit_type'].upper() == 'AMBULANCE'} != aids:
+        raise ValueError('Selected ambulance inventory does not match response_units.csv')
+    uids = {r['unit_id'] for r in u}
+    d = [r for r in dynamics if r['patient_id'] in pids]
+    if {r['patient_id'] for r in d} != pids:
+        raise ValueError('Missing selected patient dynamics')
+    selected = {'patients.csv':p, 'ambulances.csv':a, 'response_units.csv':u,
+                'ems_personnel.csv':[r for r in people if r['unit_id'] in uids], 'patient_dynamics.csv':d}
+    meta = dict(patients_requested=config['patient_count'], patients_available=len(patients), patients_selected=len(p),
+                ambulances_requested=config['ambulance_count'], ambulances_available=len(ambulances), ambulances_selected=len(a),
+                patient_ids=[r['patient_id'] for r in p], ambulance_ids=[r['ambulance_id'] for r in a], selection_policy='FIRST_N')
+    return selected, meta
+
+
+def save_inputs(scenario, out, config, selected, meta):
+    out = Path(out)
+    snapshot = out / 'scenario_snapshot'
+    shutil.copytree(scenario, snapshot)
+    for name, records in selected.items():
+        with (Path(scenario)/name).open(encoding='utf-8-sig', newline='') as f:
+            fields = next(csv.reader(f))
+        with (snapshot/name).open('w', encoding='utf-8', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader(); writer.writerows(records)
+    for name, value in [('resolved_config.json', config), ('inventory_selection.json', meta)]:
+        (out/name).write_text(json.dumps(value, indent=2), encoding='utf-8')
+    (snapshot/'config.json').write_text(json.dumps(config, indent=2), encoding='utf-8')

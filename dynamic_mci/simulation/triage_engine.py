@@ -31,6 +31,8 @@ from simulation.engine import (
     location,
 )
 
+from simulation.run_config import load_config, select_inventory, save_inputs
+
 BASE = Path(__file__).resolve().parents[1]
 DEFAULT_SCENARIO = (
     BASE / "data" / "scenarios" / "camden_yards_dynamic"
@@ -71,9 +73,11 @@ def run_triage(
 ):
     scenario_dir = Path(scenario_dir).resolve()
 
-    patients = load_csv(scenario_dir / "patients.csv")
-    units = load_csv(scenario_dir / "response_units.csv")
-    people = load_csv(scenario_dir / "ems_personnel.csv")
+    config = load_config(scenario_dir)
+    selected, inventory = select_inventory(scenario_dir, config)
+    patients = selected["patients.csv"]
+    units = selected["response_units.csv"]
+    people = selected["ems_personnel.csv"]
     stations = load_csv(scenario_dir / "stations.csv")
     incidents = load_csv(scenario_dir / "incidents.csv")
 
@@ -519,6 +523,7 @@ def run_triage(
 
     result = {
         "scenario": scenario_dir.name,
+        "inventory_selection": inventory,
         "mode": (
             "AMBULANCE_PLUS_FIRE"
             if include_fire else "AMBULANCE_ONLY"
@@ -586,10 +591,7 @@ def run_triage(
             encoding="utf-8"
         )
 
-        shutil.copytree(
-            scenario_dir,
-            run_dir / "scenario_snapshot"
-        )
+        save_inputs(scenario_dir, run_dir, config, selected, inventory)
 
         print("Saved:", run_dir / "triage_results.json")
 

@@ -20,7 +20,9 @@ from simulation.engine import (
     passes_near,
 )
 from simulation.gurobi_dispatch import choose_dispatch
+from simulation.run_config import load_config, select_inventory, save_inputs
 from simulation import road_events
+from simulation.route_precalculator import publish_routes
 
 BASE = Path(__file__).resolve().parents[1]
 STEP = 0.75
@@ -168,15 +170,21 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         raise ValueError('Triage result scenario or validation mismatch')
     if horizon <= 0:
         raise ValueError('Horizon must be positive')
-    patients = rows(scenario / 'patients.csv')
-    dynamics = {x['patient_id']: x for x in rows(scenario / 'patient_dynamics.csv')}
-    people = rows(scenario / 'ems_personnel.csv')
-    units = {x['unit_id']: x for x in rows(scenario / 'response_units.csv')}
+    config = load_config(scenario)
+    selected, inventory = select_inventory(scenario, config)
+    if triage.get('inventory_selection') != inventory:
+        raise ValueError('Inventory differs from triage results; rerun rolling triage')
+    patients = selected['patients.csv']
+    dynamics = {x['patient_id']: x for x in selected['patient_dynamics.csv']}
+    people = selected['ems_personnel.csv']
+    units = {x['unit_id']: x for x in selected['response_units.csv']}
     stations = {x['station_id']: x for x in rows(scenario / 'stations.csv')}
     hospitals = rows(scenario / 'hospitals.csv')
     compatible = {(x['triage'].upper(), x['hospital_id']) for x in rows(scenario / 'hospital_compatibility.csv') if flag(x['compatible'])}
     incident = rows(scenario / 'incidents.csv')[0]
-    config = json.loads((scenario / 'config.json').read_text(encoding='utf-8-sig'))
+    if config.get('optimization_mode', 'SEQUENTIAL_DISPATCH') != 'SEQUENTIAL_DISPATCH':
+        raise ValueError('Only SEQUENTIAL_DISPATCH is implemented in this checkpoint')
+    last_hospital = None
     observation_policy = str(
         config.get("optimizer_observation_policy", "NORMAL")
     ).upper()
@@ -187,6 +195,17 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         raise ValueError("Invalid optimizer observation policy")
 
     pickup = location(incident['pickup_latitude'], incident['pickup_longitude'])
+    # External decision information only; existing routing remains independent.
+    out = None
+    matrix_version = 0
+    if save:
+        run_id = 'integrated_' + datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S') + '_' + uuid4().hex[:8]
+        out = BASE / 'outputs' / scenario.name / 'integrated_tests' / run_id
+        out.mkdir(parents=True)
+        save_inputs(scenario, out, config, selected, inventory)
+        publish_routes(out / 'routing', stations, hospitals, pickup)
+        if config.get("gurobi_reporting_enabled", True):
+            (out / "gurobi").mkdir()
     commander = triage.get('incident_commander')
     assessments = {x['patient_id']: x for x in triage['assessments']}
     if len(assessments) != len(patients) or set(assessments) != {x['patient_id'] for x in patients}:
@@ -389,7 +408,13 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
     def apply_closure(c, t):
         """A road closes at time t: re-route a moving ambulance that would cross it, refresh legs."""
         name = road_events.label(c)
+        nonlocal matrix_version
         road_events.add_closure(c)
+        if out is not None:
+            matrix_version += 1
+            publish_routes(out / 'routing', stations, hospitals, pickup,
+                           version=matrix_version, simulation_time_min=t,
+                           reason='ROAD_CLOSED')
         log(t, 'ROAD_CLOSED', closure_id=c.get('id'), road=name)
         points = [(loc['lat'], loc['lon']) for loc in c['exclude_locations']]
         for aid in ambulance_ids:
@@ -572,7 +597,8 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                 decision, decision_log = choose_dispatch(
                     optimizer_inputs, snapshot, compatible,
                     {hid: legs[hid][0]['travel_minutes'] for hid in legs},
-                    aid, decision_time_min=t)
+                    aid, decision_time_min=t, config=config, last_hospital=last_hospital,
+                    report_dir=(out / 'gurobi' / f'decision_{len(optimizer_decisions)+1:03d}') if out is not None else None)
                 decision_log['available_beds_snapshot'] = snapshot.copy()
                 decision_log['patient_registry'] = patient_registry
                 decision_log['registry_patient_count'] = len(
@@ -602,6 +628,7 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                     # Commit the bed reservation BEFORE crew/ambulance mutation.
                     # A failed reservation cannot create a phantom assignment.
                     bed_ledger.reserve(pid, hid, t)
+                    last_hospital = hid
                     log(t, 'BED_RESERVED', patient_id=pid, hospital_id=hid)
                     for wid in crews[aid]:
                         w = staff[wid]
@@ -674,11 +701,13 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
               'hospital_capacity_final': bed_ledger.snapshot(),
               'hospital_capacity_for_optimizer': {hid: bed_ledger.available(hid) for hid in bed_ledger.initial}}
     if save:
-        run_id = 'integrated_' + datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S') + '_' + uuid4().hex[:8]
-        out = BASE / 'outputs' / scenario.name / 'integrated_tests' / run_id
-        out.mkdir(parents=True)
+        if config.get('gurobi_reporting_enabled', True):
+            fields = ['decision_time_min','ambulance_id','optimizer_status','selected_patient_id','selected_hospital_id','solve_time_ms','solver_runtime_sec','mip_gap_configured','mip_gap_abs_configured','hospital_assignment_policy','last_hospital','fair_pairs_excluded','fair_repeat_exception']
+            with (out / 'gurobi' / 'gurobi_summary.csv').open('w', newline='', encoding='utf-8') as f:
+                writer = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
+                writer.writeheader()
+                writer.writerows(optimizer_decisions)
         (out / 'integrated_results.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
-        shutil.copytree(scenario, out / 'scenario_snapshot')
         from reporting.integrated_report import generate
         generate(out, result)
         print('Saved:', out)

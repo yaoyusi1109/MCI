@@ -19,6 +19,10 @@ not a full multi-trip scheduling model.
 """
 
 from time import perf_counter
+from pathlib import Path
+import csv
+import json
+import math
 
 import gurobipy as gp
 from gurobipy import GRB
@@ -92,6 +96,7 @@ def choose_dispatch(
     travel_minutes,
     ambulance_id,
     decision_time_min=0.0,
+    *, config=None, last_hospital=None, report_dir=None,
 ):
     """
     Select one patient-hospital assignment.
@@ -108,6 +113,22 @@ def choose_dispatch(
     """
 
     start = perf_counter()
+    config = config or {}
+    policy = str(config.get("hospital_assignment_policy", "NORMAL")).upper()
+    if policy not in ("NORMAL", "FAIR"):
+        raise ValueError("Invalid hospital assignment policy")
+    gap = float(config.get("gurobi_mip_gap", 0.0001))
+    gap_abs = float(config.get("gurobi_mip_gap_abs", 1e-10))
+    if not all(math.isfinite(v) and v >= 0 for v in (gap, gap_abs)):
+        raise ValueError("Invalid MIP gap")
+    reporting = config.get("gurobi_reporting_enabled", True)
+    report_dir = Path(report_dir) if reporting and report_dir is not None else None
+    if report_dir is not None:
+        report_dir.mkdir(parents=True, exist_ok=False)
+    def write_summary(info):
+        if report_dir is not None:
+            (report_dir / "decision_summary.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+
 
     eligible = [
         p for p in patients
@@ -123,7 +144,16 @@ def choose_dispatch(
         and h in travel_minutes
     ]
 
+    original_count = len(choices)
+    alternatives = {p["id"] for p, h in choices if h != last_hospital}
+    if policy == "FAIR" and last_hospital is not None:
+        choices = [(p,h) for p,h in choices if h != last_hospital or p["id"] not in alternatives]
     info = {
+        "hospital_assignment_policy": policy,
+        "last_hospital": last_hospital,
+        "fair_pairs_excluded": original_count - len(choices),
+        "mip_gap_configured": gap,
+        "mip_gap_abs_configured": gap_abs,
         "decision_time_min": round(
             decision_time_min, 4
         ),
@@ -135,21 +165,32 @@ def choose_dispatch(
     }
 
     if not choices:
-        return None, {
+        info.update({
             **info,
             "optimizer_status": "NO_FEASIBLE_PAIR",
             "objective_value": None,
             "solve_time_ms": 0.0,
-        }
+        })
+        write_summary(info)
+        return None, info
 
     with gp.Env(empty=True) as env:
-        env.setParam("OutputFlag", 0)
+        env.setParam("OutputFlag", int(reporting))
+        if report_dir is not None:
+            env.setParam("LogFile", str(report_dir / "gurobi.log"))
         env.start()
 
         with gp.Model(
             "mci_next_dispatch", env=env
         ) as model:
 
+            model.setParam("MIPGap", gap)
+            model.setParam("MIPGapAbs", gap_abs)
+            if report_dir is not None:
+                with (report_dir / "variable_mapping.csv").open("w", newline="", encoding="utf-8") as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["variable", "patient_id", "hospital_id"])
+                    writer.writerows((f"assign[{i}]", p["id"], h) for i,(p,h) in enumerate(choices))
             x = model.addVars(
                 len(choices),
                 vtype=GRB.BINARY,
@@ -234,7 +275,11 @@ def choose_dispatch(
                 reltol=0.0,
             )
 
+            if report_dir is not None:
+                model.write(str(report_dir / "model.lp"))
             model.optimize()
+            if report_dir is not None and model.SolCount:
+                model.write(str(report_dir / "solution.sol"))
 
             status = (
                 "OPTIMAL"
@@ -255,6 +300,16 @@ def choose_dispatch(
                 ),
             )
 
+            info.update(solver_runtime_sec=model.Runtime, model_variables=model.NumVars,
+                        model_constraints=model.NumConstrs, solution_count=model.SolCount)
+            if model.SolCount:
+                values = {}
+                for i in range(model.NumObj):
+                    model.Params.ObjNumber = i
+                    values[model.ObjNName] = model.ObjNVal
+                model.Params.ObjNumber = 0
+                info["objective_values"] = values
+            write_summary(info)
             if model.Status != GRB.OPTIMAL:
                 raise RuntimeError(
                     f"Gurobi dispatch status: "
@@ -284,11 +339,19 @@ def choose_dispatch(
                 4,
             )
 
+            info.update(selected_patient_id=patient["id"], selected_hospital_id=hospital,
+                        fair_repeat_exception=policy == "FAIR" and hospital == last_hospital)
             info["explanation"] = _explain(
                 eligible, capacity, compatible, travel_minutes,
                 decision_time_min, patient, hospital,
             )
+            if policy == "FAIR":
+                info["explanation"]["rule"] += "; consecutive hospital restriction applied per patient"
+                for entry in info["explanation"]["hospitals"]:
+                    if entry["id"] == last_hospital and patient["id"] in alternatives:
+                        entry["why"] = "excluded by FAIR consecutive-assignment policy"
 
+            write_summary(info)
             return {
                 "patient_id": patient["id"],
                 "hospital_id": hospital,
