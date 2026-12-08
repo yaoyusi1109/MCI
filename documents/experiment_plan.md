@@ -112,9 +112,16 @@ One 300-patient run currently takes about 40 s of computation.
 - Raw runs, local and git-ignored: `dynamic_mci/outputs/<scenario copy>/integrated_tests/<run_id>/`,
   with triage previews in `.../triage_tests/<run_id>/` and isolated inputs and backups under
   `dynamic_mci/outputs/<controls>/<token>/`.
-- Published screened copies, committed to git:
-  `dynamic_mci/results/final_report_experiments/<E1_capacity|E2_ambulances|E2_timing|E4_robustness>/<setting>_<normal|fair>/<run_id>/`,
-  plus `comparison.csv`, `comparison.xlsx` and `README.md` per experiment and an index `README.md`.
+- Published screened copies, committed to git: each run once under
+  `dynamic_mci/results/final_report_experiments/runs/<run_key>/<run_id>/`, where `<run_key>` encodes the
+  setting and policy, e.g. `frac029_N49_req00_P300_fair`. Settings shared by several experiments
+  (for example the 0.29 / 49-ambulance baseline) are run once and reused.
+- Per experiment: `dynamic_mci/results/final_report_experiments/<experiment>/comparison.csv`,
+  `paired_differences.csv` (FAIR minus NORMAL) and `comparison.xlsx`, plus an index `README.md`.
+- Commands, from `dynamic_mci/`:
+  `python -B -m experiments.run_final_report_matrix --run all`, then
+  `python -B -m reporting.final_report_comparison`.
+- The runner currently defines 38 runs; the 1,000-patient pair is added once its draws are approved.
 
 ## 4. Readiness check on `clean` (2026-12-08)
 
@@ -131,6 +138,26 @@ One 300-patient run currently takes about 40 s of computation.
   (the published runs used 13.0.3).
 - Changing the capacity fraction requires recomputing `hospitals.csv` in each isolated copy;
   the code rejects a mismatch.
+
+### Smoke test (2026-12-08, scratch results, not published)
+11 runs, all with audit PASS (59 checks each):
+- 0.15 capacity, NORMAL and FAIR;
+- 2 ambulances, NORMAL and FAIR;
+- private request at 15 min, NORMAL;
+- GREEN hold off, NORMAL and FAIR;
+- DELAYED observation, NORMAL and FAIR;
+- 100 patients, NORMAL and FAIR.
+
+The generalised audit re-checked the published FAIR run and gave an identical summary and tables.
+Its only failure was the expected code-hash check, because the simulation code has changed since that run.
+
+Findings to keep in mind:
+- At 0.29 capacity, NORMAL and FAIR fill the same compatible beds, so total outbound travel and hospital
+  load spread are identical. FAIR changes which patient goes where and when, so compare delivery times
+  and expectant counts.
+- With 2 ambulances there are no deliveries between minute 14 and minute 803. The four ambulance crew
+  members are busy reassessing waiting patients (3,945 person-minutes), and a crew must be free before
+  it can load. This is existing shared-personnel behaviour, not a runner fault.
 
 ## 5. Outputs for every run (current format, unchanged)
 

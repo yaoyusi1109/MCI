@@ -24,8 +24,8 @@ Every configuration runs as a NORMAL/FAIR pair on the same 300 patients, resourc
 
 Setup
 - [x] Route replay instead of live Valhalla: `routing_mode: "REPLAY"` (reproduces the published FAIR run event-for-event); record the Gurobi version used
-- [ ] Matrix runner: per run, an isolated scenario copy, recomputed capacity (`experiments/hospital_capacity.calculate`), resolved config, triage preview, integrated run, audit, publication
-- [ ] Comparison script: one NORMAL/FAIR side-by-side table (CSV + XLSX) per experiment, including hospital load spread
+- [x] Matrix runner `experiments/run_final_report_matrix.py` (`--list`, `--run all`): isolated copy, recomputed capacity, resolved config, triage preview, integrated run, audit, publication. Smoke-tested on 11 runs, all PASS
+- [x] Comparison script `reporting/final_report_comparison.py`: per-experiment comparison, paired FAIR minus NORMAL, XLSX, index README
 
 Runs
 - [ ] E1 Capacity: fraction 0.15 / 0.29 / 0.45 / 0.60 (8 runs)

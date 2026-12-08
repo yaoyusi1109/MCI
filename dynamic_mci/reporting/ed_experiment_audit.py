@@ -20,6 +20,12 @@ LABELS=('RED','YELLOW','GREEN','BLACK')
 SPACES=('MONITORED','NON_MONITORED')
 REQUIRED={'RED':'MONITORED','YELLOW':'MONITORED','GREEN':'NON_MONITORED'}
 EPS=1e-4
+# Settings of the originally approved FAIR ED run. A run_preflight.json may override any of these
+# under 'audit_expectations' (the final-report matrix runner records them per run).
+DEFAULT_EXPECTED={'hospital_assignment_policy':'FAIR','optimizer_observation_policy':'NORMAL',
+    'green_hold_enabled':True,'simulation_horizon_min':1440,'mci_availability_fraction':'0.29',
+    'patients':300,'ambulances':49,'personnel':110,'fire_ems_units':3,'transport_required':297,
+    'prepositioned_ambulances':2,'route_exports':149}
 
 
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -228,7 +234,7 @@ def export_no_dispatch_evidence(directory):
     return {name:len(rows) for name,rows in tables.items()}
 
 
-def create(directory):
+def create(directory,expected=None):
     out=Path(directory).resolve()
     if (out/'ed_experiment_summary.json').exists():raise FileExistsError('ED experiment audit already exists')
     def load(name,default=None):
@@ -236,6 +242,10 @@ def create(directory):
         return json.loads(p.read_text(encoding='utf-8-sig')) if p.exists() else default
     r=load('integrated_results.json');config=load('resolved_config.json');manifest=load('run_manifest.json',{})
     preflight=load('run_preflight.json',load('baseline_preflight.json',{}));stages=load('stage_execution.json',{})
+    E={**DEFAULT_EXPECTED,**preflight.get('audit_expectations',{}),**(expected or {})}
+    from decimal import Decimal,ROUND_FLOOR
+    rate=Decimal(str(E['mci_availability_fraction']))
+    def floor_rate(n):return int((Decimal(str(n))*rate).to_integral_value(rounding=ROUND_FLOOR))
     snapshot=out/'scenario_snapshot';hospitals=read_rows(snapshot/'hospitals.csv')
     people=read_rows(snapshot/'ems_personnel.csv');ambulances=read_rows(snapshot/'ambulances.csv')
     units=read_rows(snapshot/'response_units.csv');source_patients=read_rows(snapshot/'patients.csv')
@@ -247,15 +257,15 @@ def create(directory):
     checks={}
     def check(name,value):checks[name]=bool(value)
     check('internal_validation',r['summary']['validation']=={'status':'PASS','issues':[]})
-    check('approved_fair_ed_configuration',config['hospital_assignment_policy']=='FAIR' and config['capacity_method']=='ED_TREATMENT_SPACE_ESTIMATE'
-        and config.get('optimizer_observation_policy','NORMAL')=='NORMAL' and config['optimization_mode']=='SEQUENTIAL_DISPATCH'
-        and config['green_hold_enabled'] and config['gurobi_mip_gap']==config['gurobi_mip_gap_abs']==0.0
-        and config['gurobi_reporting_enabled'] and horizon==1440)
-    check('approved_inventory_counts',len(hospitals)==len(hbyid)==14 and len(ambulances)==49 and len(people)==110
-          and sum(u['unit_type']=='FIRE_EMS' for u in units)==3 and len(source_patients)==300)
-    check('all_300_patients_accounted',len(patients)==len({p['id'] for p in patients})==300 and {p['id'] for p in patients}=={p['patient_id'] for p in source_patients})
+    check('approved_ed_experiment_configuration',config['hospital_assignment_policy']==E['hospital_assignment_policy'] and config['capacity_method']=='ED_TREATMENT_SPACE_ESTIMATE'
+        and config.get('optimizer_observation_policy','NORMAL')==E['optimizer_observation_policy'] and config['optimization_mode']=='SEQUENTIAL_DISPATCH'
+        and config['green_hold_enabled']==E['green_hold_enabled'] and config['gurobi_mip_gap']==config['gurobi_mip_gap_abs']==0.0
+        and config['gurobi_reporting_enabled'] and horizon==float(E['simulation_horizon_min']))
+    check('approved_inventory_counts',len(hospitals)==len(hbyid)==14 and len(ambulances)==E['ambulances'] and len(people)==E['personnel']
+          and sum(u['unit_type']=='FIRE_EMS' for u in units)==E['fire_ems_units'] and len(source_patients)==E['patients'])
+    check('all_selected_patients_accounted',len(patients)==len({p['id'] for p in patients})==E['patients'] and {p['id'] for p in patients}=={p['patient_id'] for p in source_patients})
     check('no_duplicate_transports',len(commits)==len({e['patient_id'] for e in commits}) and len(deliveries)==len({e['patient_id'] for e in deliveries}))
-    check('all_initial_nonblack_transport_flags_retained',sum(str(p.get('requires_transport','TRUE')).upper() in ('TRUE','1','YES') for p in source_patients)==297)
+    check('all_initial_nonblack_transport_flags_retained',sum(str(p.get('requires_transport','TRUE')).upper() in ('TRUE','1','YES') for p in source_patients)==E['transport_required'])
     check('seed_and_persisted_distribution_config',config.get('random_seed')==42 and config.get('deterioration_randomization',{}).get('seed')==42)
     check('snapshot_resolved_configuration',load('scenario_snapshot/config.json')==config and (not preflight.get('resolved_config') or preflight['resolved_config']==config))
     expected_compat={(t,h['hospital_id']) for h in hospitals for t in LABELS if allowed_category(t,h)}
@@ -263,22 +273,22 @@ def create(directory):
     check('assignment_designation_and_type_compatibility',all((e['optimizer_known_triage'],e['hospital_id']) in compatible and REQUIRED.get(e['optimizer_known_triage'])==e.get('space_type') for e in commits))
     h001=hbyid.get('H001',{})
     check('h001_single_shared_inventory_no_trauma_bay_addition',int(h001.get('ed_monitored_spaces',-1))==72 and int(h001.get('ed_non_monitored_spaces',-1))==17
-        and int(h001.get('available_monitored_beds',-1))==20 and int(h001.get('available_non_monitored_beds',-1))==4
+        and int(h001.get('available_monitored_beds',-1))==floor_rate(72) and int(h001.get('available_non_monitored_beds',-1))==floor_rate(17)
         and sum((h.get('parent_hospital_id') or h['hospital_id'])=='H001' for h in hospitals)==1)
     check('h001_destinations_separated_without_green_trauma',all(e.get('receiving_destination')==('H001_ED' if e['optimizer_known_triage']=='GREEN' else 'H001_TRU') for e in commits if e['hospital_id']=='H001'))
     final=r['hospital_capacity_by_space_final'];space_timeline=r['hospital_capacity_by_space_timeline']
     expected_initial={(h['hospital_id'],s):int(h['available_monitored_beds' if s=='MONITORED' else 'available_non_monitored_beds']) for h in hospitals for s in SPACES}
     check('initial_type_capacity_exact',len(final)==28 and {(h['hospital_id'],h['space_type']):h['initial'] for h in final}==expected_initial
-          and sum(h['initial'] for h in final)==234)
+          and sum(h['initial'] for h in final)==sum(floor_rate(h['ed_monitored_spaces'])+floor_rate(h['ed_non_monitored_spaces'])
+                                                    for h in read_rows(BASE/'data/reference/hospital_capacity_review/mhcc_table13_ed_capacity.csv')))
     verified=read_rows(BASE/'data/reference/hospital_capacity_review/mhcc_table13_ed_capacity.csv')
     check('published_ed_inventory_matches_verified_source',
         {(h['hospital_id'],int(h['ed_monitored_spaces']),int(h['ed_non_monitored_spaces']),h['ed_capacity_reference_date']) for h in hospitals}
         =={(h['hospital_id'],int(h['ed_monitored_spaces']),int(h['ed_non_monitored_spaces']),h['ed_capacity_reference_date']) for h in verified})
-    from decimal import Decimal,ROUND_FLOOR
-    check('separately_floored_29_percent_pools',all(
-        h.get('mci_availability_fraction')=='0.29'
-        and int(h['available_monitored_beds'])==int((Decimal(h['ed_monitored_spaces'])*Decimal('0.29')).to_integral_value(rounding=ROUND_FLOOR))
-        and int(h['available_non_monitored_beds'])==int((Decimal(h['ed_non_monitored_spaces'])*Decimal('0.29')).to_integral_value(rounding=ROUND_FLOOR))
+    check('separately_floored_fraction_pools',all(
+        Decimal(str(h.get('mci_availability_fraction')))==rate
+        and int(h['available_monitored_beds'])==floor_rate(h['ed_monitored_spaces'])
+        and int(h['available_non_monitored_beds'])==floor_rate(h['ed_non_monitored_spaces'])
         and int(h['available_beds'])==int(h['available_monitored_beds'])+int(h['available_non_monitored_beds']) for h in hospitals))
     check('separate_type_capacity_conservation',all(min(row[k] for k in ('available','reserved','occupied'))>=0 and row['available']+row['reserved']+row['occupied']==row['initial'] for row in space_timeline))
     by_pool=defaultdict(list)
@@ -313,19 +323,23 @@ def create(directory):
     check('command_ambulance_waits_for_handoff',len(command)>=2 and all(e['time_min']>=command[1]['time_min'] for e in commits if e['ambulance_id']==command[0]['unit_id']))
     triage=r['triage_results'];completion=triage['triage_completion_min']
     releases=[e['time_min'] for e in events['GREEN_HOLD_RELEASED'] if e['reason']=='INITIAL_TRIAGE_COMPLETE']
-    check('actual_triage_completed_for_all_patients',completion is not None and len(triage['assessments'])==300 and triage['execution_source']=='SHARED_PERSONNEL_INTEGRATED_SCHEDULER')
-    check('green_hold_uses_actual_triage_completion',releases==[completion] and all(e['time_min']>=completion for e in commits if e['optimizer_known_triage']=='GREEN'))
+    check('actual_triage_completed_for_all_patients',completion is not None and len(triage['assessments'])==E['patients'] and triage['execution_source']=='SHARED_PERSONNEL_INTEGRATED_SCHEDULER')
+    if E['green_hold_enabled']:
+        check('green_hold_uses_actual_triage_completion',releases==[completion] and all(e['time_min']>=completion for e in commits if e['optimizer_known_triage']=='GREEN'))
+    else:
+        check('green_hold_disabled_never_activates',not events['GREEN_HOLD_ACTIVATED'] and not releases)
     tasks={(e['personnel_id'],e['patient_id'],e['start_min'],e['end_min']) for e in r['staff_timeline'] if e['role']=='TRIAGING'}
     check('initial_triage_tasks_match_executed_completion',all((a['personnel_id'],a['patient_id'],a['triage_start_min'],a['triage_complete_min']) in tasks for a in triage['assessments']))
     check('urgent_transports_before_initial_triage_complete',any(e['time_min']<completion and e['optimizer_known_triage'] in ('RED','YELLOW') for e in commits))
     check('independent_preview_not_used',stages.get('preview_supplied_to_integrated_scheduler',False) is False)
     check('initial_travel_and_mobilization_not_double_counted',all(close(x['arrival_min'],x['request_min']+x['mobilization_delay_min']+x['travel_minutes']) for x in responses.values())
-          and sum(x['prepositioned'] and x['arrival_min']==x['travel_minutes']==0 for x in responses.values())==2)
+          and sum(x['prepositioned'] and x['arrival_min']==x['travel_minutes']==0 for x in responses.values())==E['prepositioned_ambulances'])
     fair_summary,fair_rows,fair_checks=fair_decision_audit(decisions,hospitals,compatible)
     checks.update(fair_checks)
+    delayed=E['optimizer_observation_policy']=='DELAYED'
     check('optimizer_inputs_match_known_observations',all(
-        d.get('observation_policy')=='NORMAL'
-        and all(label in REQUIRED and label==d.get('ems_observed_snapshot',{}).get(pid)
+        d.get('observation_policy')==E['optimizer_observation_policy']
+        and all(label in REQUIRED and (delayed or label==d.get('ems_observed_snapshot',{}).get(pid))
                 and label==next((row['known_triage'] for row in d.get('patient_registry',[]) if row['patient_id']==pid),None)
                 for pid,label in d.get('optimizer_input_snapshot',{}).items()) for d in decisions))
     check('each_commit_has_auditable_solver_decision',len(fair_rows)==len(commits)
@@ -349,13 +363,25 @@ def create(directory):
     check('four_objective_values_recorded',all(set(d.get('objective_values',{}))=={'triage_priority','waiting_time','travel_time','deterministic_tiebreak'} for d in actual_solves))
     route_files=[out/'routing/route_matrix_current.json',*sorted((out/'routing/history').glob('route_matrix_v*.json'))]
     route_payloads=[json.loads(p.read_text()) for p in route_files]
-    check('all_external_route_exports_successful',bool(route_payloads) and all(v['route_count']==v['successful_routes']==149 for v in route_payloads))
+    check('all_external_route_exports_successful',bool(route_payloads) and all(v['route_count']==v['successful_routes']==E['route_exports'] for v in route_payloads))
     check('runtime_simulation_code_hashes_match',bool(manifest.get('simulation_code_sha256')) and all(sha(BASE/'simulation'/name)==value for name,value in manifest['simulation_code_sha256'].items()))
     actual_hashes=preflight.get('experiment_input_sha256',preflight.get('installed_scenario_sha256',{}))
-    check('exact_hospital_and_ambulance_snapshot_match_execution',bool(actual_hashes) and all(sha(snapshot/name)==actual_hashes.get(name) for name in ('hospitals.csv','ambulances.csv')))
     source_hashes=preflight.get('source_scenario_sha256',{})
     draw_names=('patients.csv','patient_dynamics.csv','patient_generation.json','deterioration_randomization.json')
-    check('original_cohort_and_deterioration_draws_unchanged',bool(source_hashes) and all(sha(snapshot/name)==source_hashes.get(name) for name in draw_names))
+    source_dir=preflight.get('source_scenario_relative_to_application')
+    if source_dir:
+        # First-N selection: the snapshot must hold exactly the first N source rows, unchanged.
+        source_dir=BASE/source_dir
+        experiment_dir=BASE/preflight['experiment_scenario_relative_to_application']
+        check('source_scenario_unchanged',all(sha(source_dir/name)==value for name,value in source_hashes.items()))
+        check('exact_hospital_and_ambulance_snapshot_match_execution',bool(actual_hashes) and sha(snapshot/'hospitals.csv')==actual_hashes.get('hospitals.csv')
+              and read_rows(snapshot/'ambulances.csv')==read_rows(experiment_dir/'ambulances.csv')[:E['ambulances']])
+        check('original_cohort_and_deterioration_draws_unchanged',bool(source_hashes)
+              and all(read_rows(snapshot/name)==read_rows(source_dir/name)[:E['patients']] for name in ('patients.csv','patient_dynamics.csv'))
+              and all(sha(snapshot/name)==source_hashes.get(name) for name in draw_names[2:]))
+    else:
+        check('exact_hospital_and_ambulance_snapshot_match_execution',bool(actual_hashes) and all(sha(snapshot/name)==actual_hashes.get(name) for name in ('hospitals.csv','ambulances.csv')))
+        check('original_cohort_and_deterioration_draws_unchanged',bool(source_hashes) and all(sha(snapshot/name)==source_hashes.get(name) for name in draw_names))
     changed_black={e['patient_id'] for e in events['PATIENT_STATE_CHANGED'] if e['to_triage']=='BLACK'}
     check('expectant_disposition_has_clinical_black_evidence',all(p['initial']=='BLACK' or p['id'] in changed_black for p in patients if p['disposition']=='EXPECTANT'))
     global_config=json.loads((BASE/'config/model_defaults.json').read_text(encoding='utf-8-sig'))
@@ -422,7 +448,8 @@ def create(directory):
         'deterioration_transitions':dict(Counter(e['from_triage']+'->'+e['to_triage'] for e in events['PATIENT_STATE_CHANGED'])),
         'observed_last_delivery_min':r['summary']['observed_makespan_min'],
         'incident_transport_clearance_complete':bool(r['summary']['completed_incident']) and not unserved,
-        'all_initial_transport_required_delivered':len(deliveries)==297,
+        'all_initial_transport_required_delivered':len(deliveries)==E['transport_required'],
+        'audit_expectations':E,
         'actual_initial_triage_completion_min':completion,'green_hold_release_times_min':releases,
         'first_urgent_assignment_min':min((e['time_min'] for e in commits if e['optimizer_known_triage'] in ('RED','YELLOW')),default=None),
         'incident_command_timeline':command,'hospital_capacity_by_space':hospital_rows,
@@ -441,8 +468,9 @@ def create(directory):
         'definitions_and_limitations':[
             'Observed last delivery is not complete incident clearance when patients remain unserved/in transport. Model transport-clearance status excludes clinical EXPECTANT dispositions; all-initial-cohort delivery is reported separately.',
             'BLACK/EXPECTANT do not establish death and delivery does not establish survival. Final true, observed and assignment-known categories are distinct retrospective measures.',
-            'H001 provisionally uses one shared UMMC source inventory of 72 monitored and17 non-monitored spaces, yielding20 and4 estimated beds. Dedicated trauma and general ED are receiving destinations, not additional capacity pools. Historical13 TRU bays are not added; source nesting remains unresolved.',
-            'Published treatment spaces are not measured staffed/free beds. The29% initial availability and conservative designation/type constraints are approved research assumptions, not universal START destination rules.',
+            f'H001 provisionally uses one shared UMMC source inventory of 72 monitored and 17 non-monitored spaces, yielding {floor_rate(72)} and {floor_rate(17)} estimated beds.'
+            ' Dedicated trauma and general ED are receiving destinations, not additional capacity pools. Historical13 TRU bays are not added; source nesting remains unresolved.',
+            f'Published treatment spaces are not measured staffed/free beds. The {float(rate):.0%} initial availability and conservative designation/type constraints are approved research assumptions, not universal START destination rules.',
             'Pools are non-reusable. occupied/admitted means cumulative admissions, not measured real-time occupancy. A saturation time of zero for an initially zero pool indicates no initial modeled availability.',
             'A MONITORED_CAPACITY blockage means the designation-compatible monitored pool is exhausted, even if monitored capacity remains at non-trauma general EDs. Zero designation-only blockages does not mean designation constraints had no effect.',
             'Blockage counts are unique patients per reason and may overlap across reasons. Coalesced observations record first/last observations and counts, not continuous blockage duration or patient waiting-time exposure.',
@@ -450,7 +478,7 @@ def create(directory):
             'FAIR additional outbound travel sums local same-patient decision-time differences, respecting designation, required space, remaining beds and routes. It is not a paired NORMAL simulation or a causal estimate of incident outcome differences.',
             'Ambulance utilization includes loading, outbound travel, turnover and return through minute1440, divided by post-arrival fleet minutes. Personnel utilization uses recorded post-arrival person-minutes including availability/command after final delivery; initial response travel is excluded.',
             'The sequential optimizer retains its four lexicographic objectives. Zero configured gaps with OPTIMAL termination establish only individual-dispatch MILP optimality, not global incident optimality.',
-            'This is one replay of the saved seed42 deterioration draws, not an uncertainty or resource sensitivity analysis. Initial assessment starts exposure and transport commitment freezes exposure as in the preserved clinical model.']}
+            'Each run is one replay of the saved seed42 deterioration draws; a single run is not an uncertainty analysis. Initial assessment starts exposure and transport commitment freezes exposure as in the preserved clinical model.']}
     validation={'status':summary['validation_status'],'checks':checks,'personnel_audit':personnel,'run_id':out.name,
         'scope':'Independent saved-run audit; no optimization, simulation, report correction of task overlaps, or capacity adjustment.'}
     tables={'ed_delivery_statistics.csv':delivery_stats(patients),'ed_outcome_transitions.csv':outcome_rows(patients),

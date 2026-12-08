@@ -1,0 +1,259 @@
+"""Final-report experiment matrix: NORMAL/FAIR pairs over capacity, fleet, timing and robustness.
+
+Every run:
+1. copies camden_yards_dynamic to an isolated scenario under outputs/final_report_controls/;
+2. recomputes ED capacity for its availability fraction (experiments.hospital_capacity.calculate);
+3. writes its resolved configuration (routing_mode REPLAY, so no live Valhalla is needed);
+4. records a preflight with input hashes, code hashes and the audit expectations for this run;
+5. runs a fresh independent triage preview, then the integrated simulation (run_scenario.execute);
+6. runs the independent ED audit (reporting.ed_experiment_audit) with this run's expectations;
+7. publishes a screened copy (reporting.publish_results) under the chosen results root.
+
+The source scenario, global defaults and the Gurobi formulation are never modified.
+Existing outputs are never overwritten: every run gets a fresh run ID.
+
+From dynamic_mci:
+    python -B -m experiments.run_final_report_matrix --list
+    python -B -m experiments.run_final_report_matrix --run all
+    python -B -m experiments.run_final_report_matrix --run 'E1_*' --results-root PATH
+"""
+import argparse
+import contextlib
+from datetime import datetime, timezone
+import fnmatch
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import time
+import traceback
+from uuid import uuid4
+
+from experiments.run_scenario import BASE, execute, hashes
+from experiments.hospital_capacity import calculate
+from simulation.run_config import load_config, select_inventory, read_rows
+from simulation.treatment_spaces import capacity_inputs
+
+SOURCE = BASE / 'data/scenarios/camden_yards_dynamic'
+ROUTE_CACHE = 'data/route_cache/camden_yards_valhalla_routes.json'
+DEFAULT_RESULTS = BASE / 'results/final_report_experiments'
+CONTROLS = BASE / 'outputs/final_report_controls'
+POLICIES = ('NORMAL', 'FAIR')
+BASELINE = {'fraction': 0.29, 'ambulances': 49, 'request_min': 0, 'green_hold': True,
+            'observation': 'NORMAL', 'patients': 300}
+DRAW_FILES = ('patients.csv', 'patient_dynamics.csv', 'patient_generation.json',
+              'deterioration_randomization.json')
+
+
+def setting_key(s):
+    parts = [f"frac{int(round(s['fraction'] * 100)):03d}", f"N{s['ambulances']:02d}",
+             f"req{s['request_min']:02d}", f"P{s['patients']}"]
+    if not s['green_hold']:
+        parts.append('greenhold_off')
+    if s['observation'] != 'NORMAL':
+        parts.append(s['observation'].lower())
+    return '_'.join(parts)
+
+
+def matrix():
+    """Settings per experiment. A setting shared by experiments is run once and reused."""
+    def s(**changes):
+        return {**BASELINE, **changes}
+    experiments = {
+        'E1_capacity': [s(fraction=f) for f in (0.15, 0.29, 0.45, 0.60)],
+        'E2_ambulances': [s(fraction=f, ambulances=n) for f in (0.29, 0.60) for n in (2, 6, 12, 24, 49)],
+        'E2_timing': [s(fraction=f, request_min=r) for f in (0.29, 0.60) for r in (0, 15, 30)],
+        'E4_robustness': [s(), s(green_hold=False), s(observation='DELAYED'), s(patients=100)],
+    }
+    runs = {}
+    for name, settings in experiments.items():
+        for setting in settings:
+            for policy in POLICIES:
+                key = f'{setting_key(setting)}_{policy.lower()}'
+                runs.setdefault(key, {'key': key, 'policy': policy, 'setting': setting, 'experiments': []})
+                runs[key]['experiments'].append(name)
+    return experiments, runs
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def gurobi_version():
+    try:
+        import gurobipy
+        return '.'.join(map(str, gurobipy.gurobi.version()))
+    except Exception as exc:  # recorded, never fatal for preparation
+        return f'unavailable: {type(exc).__name__}'
+
+
+def prepare(spec, batch):
+    setting, policy = spec['setting'], spec['policy']
+    control = CONTROLS / batch / spec['key']
+    isolated = control / 'inputs' / f"frx_{spec['key']}"
+    control.mkdir(parents=True, exist_ok=False)
+    source_hashes = hashes(SOURCE)
+    shutil.copytree(SOURCE, isolated)
+    base = load_config(SOURCE)
+    effective = {**base,
+                 'hospital_assignment_policy': policy,
+                 'patient_count': setting['patients'],
+                 'ambulance_count': setting['ambulances'],
+                 'mci_availability_fraction': setting['fraction'],
+                 'green_hold_enabled': setting['green_hold'],
+                 'optimizer_observation_policy': setting['observation'],
+                 'resource_request_times_min': {**base['resource_request_times_min'],
+                                                'HOSPITAL_STAGED_PRIVATE': setting['request_min'],
+                                                'PRIVATE_DEPOT': setting['request_min']},
+                 'optimization_mode': 'SEQUENTIAL_DISPATCH', 'gurobi_mip_gap': 0.0, 'gurobi_mip_gap_abs': 0.0,
+                 'gurobi_reporting_enabled': True, 'simulation_horizon_min': 1440,
+                 'routing_mode': 'REPLAY', 'route_replay_file': ROUTE_CACHE}
+    # Recompute both ED pools for this fraction; the code rejects a mismatch at run time.
+    hospitals = read_rows(isolated / 'hospitals.csv')
+    rows, issues = calculate(hospitals, effective)
+    fields = list(hospitals[0])
+    with (isolated / 'hospitals.csv').open('w', encoding='utf-8', newline='') as f:
+        import csv
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction='raise')
+        writer.writeheader()
+        writer.writerows(rows)
+    (isolated / 'config.json').write_text(json.dumps(effective, indent=2) + '\n', encoding='utf-8')
+    resolved = load_config(isolated)
+    assert resolved == effective, 'Resolved configuration differs from the intended settings'
+    capacity = capacity_inputs(read_rows(isolated / 'hospitals.csv'), resolved)
+    selected, inventory = select_inventory(isolated, resolved)
+    for name in DRAW_FILES:
+        assert sha(isolated / name) == source_hashes[name], name
+    units = selected['response_units.csv']
+    expectations = {
+        'hospital_assignment_policy': policy,
+        'optimizer_observation_policy': setting['observation'],
+        'green_hold_enabled': setting['green_hold'],
+        'simulation_horizon_min': 1440,
+        'mci_availability_fraction': str(setting['fraction']),
+        'patients': len(selected['patients.csv']),
+        'ambulances': len(selected['ambulances.csv']),
+        'personnel': len(selected['ems_personnel.csv']),
+        'fire_ems_units': sum(u['unit_type'] == 'FIRE_EMS' for u in units),
+        'transport_required': sum(str(p.get('requires_transport', 'TRUE')).upper() in ('TRUE', '1', 'YES')
+                                  for p in selected['patients.csv']),
+        'prepositioned_ambulances': sum(str(a.get('prepositioned', '')).upper() == 'TRUE'
+                                        for a in selected['ambulances.csv']),
+        'route_exports': len(read_rows(isolated / 'stations.csv')) + 2 * len(rows),
+    }
+    record = {
+        'status': 'PREFLIGHT_PASS', 'matrix_batch': batch, 'run_key': spec['key'],
+        'experiments': spec['experiments'], 'setting': setting, 'policy': policy,
+        'scenario': isolated.name,
+        'source_scenario_relative_to_application': SOURCE.relative_to(BASE).as_posix(),
+        'experiment_scenario_relative_to_application': isolated.relative_to(BASE).as_posix(),
+        'source_scenario_sha256': source_hashes, 'experiment_input_sha256': hashes(isolated),
+        'resolved_config': resolved, 'inventory_selection': inventory,
+        'audit_expectations': expectations,
+        'initial_capacity_by_space': {h: c for h, c in capacity.items()},
+        'capacity_preparation_issues': issues,
+        'routing': {'routing_mode': 'REPLAY', 'route_replay_file': ROUTE_CACHE,
+                    'route_replay_sha256': sha(BASE / ROUTE_CACHE),
+                    'note': 'Routes replayed from recorded Valhalla answers; no live Valhalla call.'},
+        'gurobi_version': gurobi_version(),
+        'parent_checkpoint': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=BASE, text=True).strip(),
+        'working_tree_has_uncommitted_changes': bool(subprocess.check_output(
+            ['git', 'status', '--porcelain', '--', 'simulation', 'experiments', 'reporting', 'data'],
+            cwd=BASE, text=True).strip()),
+        'simulation_code_sha256': {p.name: sha(p) for p in sorted((BASE / 'simulation').glob('*.py'))},
+        'created_at_utc': datetime.now(timezone.utc).isoformat()}
+    path = control / 'run_preflight.json'
+    path.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+    return path
+
+
+def execute_run(preflight_path):
+    preflight_path = Path(preflight_path).resolve()
+    record = json.loads(preflight_path.read_text())
+    scenario = BASE / record['experiment_scenario_relative_to_application']
+    assert hashes(scenario) == record['experiment_input_sha256']
+    assert load_config(scenario) == record['resolved_config']
+    assert all(sha(BASE / 'simulation' / n) == v for n, v in record['simulation_code_sha256'].items())
+    started = time.perf_counter()
+    console = preflight_path.parent / 'execution.log'
+    with console.open('x', encoding='utf-8') as stream, contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
+        from simulation.triage_engine import run_triage
+        t0 = time.perf_counter()
+        preview = run_triage(scenario_dir=scenario, include_fire=True, save=True)
+        preview_seconds = time.perf_counter() - t0
+        assert preview['validation']['status'] == 'PASS'
+        out = execute(scenario.name, horizon=1440, scenario_path=scenario)
+    assert hashes(scenario) == record['experiment_input_sha256']
+    shutil.copy2(preflight_path, out / 'run_preflight.json')
+    stages = {'preview_run_id': preview['run_id'], 'preview_completion_min': preview['triage_completion_min'],
+              'preview_runtime_seconds': preview_seconds,
+              'total_fresh_stages_runtime_seconds': time.perf_counter() - started,
+              'integrated_run_id': out.name, 'preview_supplied_to_integrated_scheduler': False,
+              'initial_triage_execution': 'Shared actual personnel clock, never independent preview times.'}
+    (out / 'stage_execution.json').write_text(json.dumps(stages, indent=2) + '\n', encoding='utf-8')
+    (out / 'triage_preview').mkdir()
+    preview_dir = BASE / 'outputs' / scenario.name / 'triage_tests' / preview['run_id']
+    for name in ('triage_results.json', 'resolved_config.json', 'inventory_selection.json'):
+        shutil.copy2(preview_dir / name, out / 'triage_preview' / name)
+    return out
+
+
+def run_one(spec, batch, results_root, publish=True):
+    from reporting.ed_experiment_audit import create as audit
+    from reporting.publish_results import publish_runs
+    status = {'key': spec['key'], 'policy': spec['policy'], 'setting': spec['setting'],
+              'experiments': spec['experiments'], 'started_at_utc': datetime.now(timezone.utc).isoformat()}
+    try:
+        preflight = prepare(spec, batch)
+        out = execute_run(preflight)
+        status.update(run_id=out.name, raw_output=out.relative_to(BASE).as_posix())
+        summary = audit(out)
+        status.update(validation=summary['validation_status'], delivered=summary['delivered'],
+                      expectant=summary['expectant'], unserved=summary['unserved_or_in_transport'],
+                      last_delivery_min=summary['observed_last_delivery_min'])
+        if publish:
+            destination = Path(results_root) / 'runs' / spec['key']
+            publish_runs([(out, None)], destination)
+            status['published'] = (destination / out.name).as_posix()
+        status['status'] = 'DONE'
+    except Exception as exc:
+        status.update(status='FAILED', error=f'{type(exc).__name__}: {exc}',
+                      traceback=traceback.format_exc(limit=6))
+    status['finished_at_utc'] = datetime.now(timezone.utc).isoformat()
+    return status
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--list', action='store_true', help='print the matrix and exit')
+    parser.add_argument('--run', nargs='+', metavar='KEY_GLOB', help="run keys or globs, or 'all'")
+    parser.add_argument('--results-root', type=Path, default=DEFAULT_RESULTS)
+    parser.add_argument('--no-publish', action='store_true')
+    args = parser.parse_args()
+    experiments, runs = matrix()
+    if args.list or not args.run:
+        for key, spec in runs.items():
+            print(key, ','.join(spec['experiments']))
+        print(f'{len(runs)} runs; experiments:', {k: len(v) * 2 for k, v in experiments.items()})
+        return
+    chosen = [spec for key, spec in runs.items()
+              if 'all' in args.run or any(fnmatch.fnmatch(key, g) for g in args.run)]
+    if not chosen:
+        raise SystemExit('No run matches')
+    batch = datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S') + '_' + uuid4().hex[:8]
+    log = CONTROLS / batch / 'matrix_status.jsonl'
+    log.parent.mkdir(parents=True, exist_ok=False)
+    for i, spec in enumerate(chosen, 1):
+        status = run_one(spec, batch, args.results_root, publish=not args.no_publish)
+        with log.open('a', encoding='utf-8') as f:
+            f.write(json.dumps(status) + '\n')
+        print(f"[{i}/{len(chosen)}] {spec['key']}: {status['status']}"
+              + (f" {status.get('validation')} delivered={status.get('delivered')} "
+                 f"expectant={status.get('expectant')} unserved={status.get('unserved')}"
+                 if status['status'] == 'DONE' else f" {status['error']}"), flush=True)
+    print('status log:', log.relative_to(BASE).as_posix())
+
+
+if __name__ == '__main__':
+    main()
