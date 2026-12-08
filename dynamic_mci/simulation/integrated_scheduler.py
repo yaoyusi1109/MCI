@@ -27,6 +27,7 @@ from simulation.patient_progression import advance_patient, read_patient_stage_i
 from simulation.green_hold import evaluate_green_hold
 from simulation.resource_response import initial_response
 from reporting.personnel_audit import audit_personnel
+from simulation.treatment_spaces import capacity_inputs, compatibility_rows, TreatmentSpaceBedLedger, feasible_assignments, receiving_destination
 
 BASE = Path(__file__).resolve().parents[1]
 STEP = 0.75
@@ -184,6 +185,12 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
     stations = {x['station_id']: x for x in rows(scenario / 'stations.csv')}
     hospitals = rows(scenario / 'hospitals.csv')
     compatible = {(x['triage'].upper(), x['hospital_id']) for x in rows(scenario / 'hospital_compatibility.csv') if flag(x['compatible'])}
+    space_capacity=capacity_inputs(hospitals,config)
+    hospital_parents={h['hospital_id']:h.get('parent_hospital_id') or h['hospital_id'] for h in hospitals}
+    hospital_by_id={h['hospital_id']:h for h in hospitals}
+    if space_capacity is not None:
+        expected={(r['triage'],r['hospital_id']) for r in compatibility_rows(hospitals) if r['compatible']}
+        if compatible!=expected:raise ValueError('ED hospital compatibility must match the approved designation/service policy')
     incident = rows(scenario / 'incidents.csv')[0]
     if config.get('optimization_mode', 'SEQUENTIAL_DISPATCH') != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Only SEQUENTIAL_DISPATCH is implemented in this checkpoint')
@@ -257,10 +264,15 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                       'status': 'UNASSESSED', 'care_min': 0.0, 'reassessments': 0,
                       'transition_count': 0, 'arrival': None, 'hospital': None,
                       'disposition': 'PENDING', 'requires_transport': flag(x.get('requires_transport', 'TRUE'))}
-    bed_ledger = HospitalBedLedger(hospitals)
+    bed_ledger = HospitalBedLedger(hospitals) if space_capacity is None else TreatmentSpaceBedLedger(space_capacity)
+    def optimizer_capacity():
+        return ({hid:bed_ledger.available(hid) for hid in bed_ledger.initial}
+                if space_capacity is None else bed_ledger.for_optimizer())
     events, routes, assignments, conflicts = [], [], [], []
     optimizer_decisions = []
     optimizer_patient_registry_history = []
+    no_dispatch_checks=[]
+    no_dispatch_observations={}
     green_hold_state={'active':False,'reason':'NOT_EVALUATED','activations':0,'releases':0}
     pending_triage=set(state)
 
@@ -322,7 +334,7 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
         # Count only released/known casualties, not future arrivals or assessments.
         untriaged=sum(p['observed'] is None and p['ready']<=time+EPS for p in state.values())
         eligible,info=evaluate_green_hold(offered,untriaged,
-            {hid:bed_ledger.available(hid) for hid in bed_ledger.initial},compatible,
+            optimizer_capacity(),compatible,
             {hid:legs[hid][0]['travel_minutes'] for hid in legs},config['green_hold_enabled'])
         changed=info['active']!=green_hold_state['active']
         if changed or (info['active'] and info['reason']!=green_hold_state['reason']):
@@ -363,7 +375,10 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
             )
 
         dests[hid] = dest
-        legs[hid] = (get_route(pickup, dest, explain=True), get_route(dest, pickup, explain=True))
+        try:legs[hid] = (get_route(pickup, dest, explain=True), get_route(dest, pickup, explain=True))
+        except Exception as exc:
+            if space_capacity is None:raise
+            log(0,'HOSPITAL_ROUTE_UNAVAILABLE',hospital_id=hid,reason=type(exc).__name__)
 
     # Finite-state ambulance: ON_SCENE -> LOADING -> TO_HOSPITAL -> TURNOVER -> RETURN -> ON_SCENE.
     # `route` is the route record the ambulance is currently driving (for re-routing).
@@ -478,8 +493,15 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                 patient_id=amb['patient'], hospital_id=amb['hospital'])
         changed = {}
         for hid, dest in dests.items():
-            old = legs[hid]
-            legs[hid] = (get_route(pickup, dest, explain=True), get_route(dest, pickup, explain=True))
+            old = legs.get(hid)
+            try:legs[hid] = (get_route(pickup, dest, explain=True), get_route(dest, pickup, explain=True))
+            except Exception as exc:
+                if space_capacity is None or old is not None:raise
+                log(t,'HOSPITAL_ROUTE_UNAVAILABLE',hospital_id=hid,reason=type(exc).__name__)
+                continue
+            if old is None:
+                log(t,'HOSPITAL_ROUTE_RESTORED',hospital_id=hid)
+                continue
             d_to = legs[hid][0]['travel_minutes'] - old[0]['travel_minutes']
             d_back = legs[hid][1]['travel_minutes'] - old[1]['travel_minutes']
             if abs(d_to) > 0.01 or abs(d_back) > 0.01:
@@ -555,8 +577,10 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                 p = state[pid]
                 bed_ledger.occupy(pid, hid, t)
                 log(t, 'BED_OCCUPIED', patient_id=pid, hospital_id=hid)
+                if space_capacity is not None:events[-1].update(space_type=p['space_type'],receiving_destination=p['receiving_destination'])
                 p.update(status='DELIVERED', disposition='DELIVERED', arrival=t)
                 assignments.append({'patient_id': pid, 'triage_at_assignment': p['observed'], 'hospital_id': hid, 'hospital_arrival_min': round(t, 4), 'ambulance_id': aid})
+                if space_capacity is not None:assignments[-1].update(space_type=p['space_type'],receiving_destination=p['receiving_destination'],parent_hospital_id=hospital_parents[hid])
                 log(t, 'PATIENT_DELIVERED', patient_id=pid, hospital_id=hid, ambulance_id=aid)
                 amb['phase'] = 'TURNOVER'
                 amb['route'] = None
@@ -610,10 +634,7 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                           and p['observed'] in ('RED', 'YELLOW', 'GREEN') and p['id'] in allowed_ids]
 
             if candidates:
-                snapshot = {
-                    hid: bed_ledger.available(hid)
-                    for hid in bed_ledger.initial
-                }
+                snapshot = optimizer_capacity()
 
                 optimizer_inputs = [
                     {
@@ -623,6 +644,27 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                     }
                     for patient in candidates
                 ]
+
+                # Recompute from current communicated state and available typed
+                # pools on EVERY availability check. Empty F would not construct
+                # a MILP; avoid retaining duplicate 300-patient registries for it.
+                if space_capacity is not None:
+                    feasible,blocked=feasible_assignments(optimizer_inputs,snapshot,compatible,
+                        {h:legs[h][0]['travel_minutes'] for h in legs})
+                    if not feasible:
+                        counts=Counter(reason for row in blocked for reason in row['reasons'])
+                        check={'time_min':round(t,4),'ambulance_id':aid,'eligible_patient_count':len(optimizer_inputs),
+                            'blocked_patient_count':len(blocked),'monitored_capacity_count':counts['MONITORED_CAPACITY'],
+                            'non_monitored_capacity_count':counts['NON_MONITORED_CAPACITY'],
+                            'designation_count':counts['HOSPITAL_DESIGNATION'],'route_count':counts['ROUTE_AVAILABILITY']}
+                        no_dispatch_checks.append(check)
+                        log(t,'NO_DISPATCH',reason='NO_FEASIBLE_PATIENT_HOSPITAL_SPACE',**{k:v for k,v in check.items() if k!='time_min'})
+                        for row in blocked:
+                            key=(row['patient_id'],row['optimizer_known_triage'],row['required_space_type'],tuple(row['reasons']))
+                            if key not in no_dispatch_observations:
+                                no_dispatch_observations[key]={**row,'first_seen_min':round(t,4),'last_seen_min':round(t,4),'observation_count':0}
+                            record=no_dispatch_observations[key];record['last_seen_min']=round(t,4);record['observation_count']+=1
+                        break
 
                 patient_registry = build_optimizer_registry(t)
 
@@ -647,8 +689,19 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                     aid, decision_time_min=t,
                     config={k:config[k] for k in ('hospital_assignment_policy','gurobi_mip_gap','gurobi_mip_gap_abs','gurobi_reporting_enabled')},
                     last_hospital=last_hospital,
-                    report_dir=(out / 'gurobi' / f'decision_{len(optimizer_decisions)+1:03d}') if out is not None else None)
+                    report_dir=(out / 'gurobi' / f'decision_{len(optimizer_decisions)+1:03d}') if out is not None else None,
+                    **({'hospital_parent_ids':hospital_parents} if space_capacity is not None else {}))
                 decision_log['available_beds_snapshot'] = snapshot.copy()
+                decision_log['outbound_travel_snapshot']={h:legs[h][0]['travel_minutes'] for h in legs}
+                if space_capacity is not None and decision is not None:
+                    known=next(p['observed'] for p in optimizer_inputs if p['id']==decision['patient_id'])
+                    decision['receiving_destination']=receiving_destination(hospital_by_id[decision['hospital_id']],known)
+                    decision_log['receiving_destination']=decision['receiving_destination']
+                if space_capacity is not None and out is not None and config.get('gurobi_reporting_enabled',True):
+                    # Enrich this new run's native summary before large registry
+                    # audit fields are added. Native solver logs remain untouched.
+                    native_path=out/'gurobi'/f'decision_{len(optimizer_decisions)+1:03d}'/'decision_summary.json'
+                    native_path.write_text(json.dumps(decision_log,indent=2),encoding='utf-8')
                 decision_log.update(green_hold_enabled=config['green_hold_enabled'],
                                     green_hold_active=hold_info['active'],green_hold_reason=hold_info['reason'],
                                     known_untriaged_count=hold_info['known_untriaged_count'])
@@ -679,9 +732,14 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                     p = state[pid]
                     # Commit the bed reservation BEFORE crew/ambulance mutation.
                     # A failed reservation cannot create a phantom assignment.
-                    bed_ledger.reserve(pid, hid, t)
-                    last_hospital = hid
+                    if space_capacity is None:bed_ledger.reserve(pid, hid, t)
+                    else:
+                        p['space_type']=decision['space_type']
+                        p['receiving_destination']=decision['receiving_destination']
+                        bed_ledger.reserve(pid,hid,t,decision['space_type'])
+                    last_hospital = hospital_parents[hid] if space_capacity is not None else hid
                     log(t, 'BED_RESERVED', patient_id=pid, hospital_id=hid)
+                    if space_capacity is not None:events[-1].update(space_type=decision['space_type'],receiving_destination=p['receiving_destination'])
                     for wid in crews[aid]:
                         w = staff[wid]
                         if w['role']!='AVAILABLE':raise RuntimeError('Cannot load an incomplete or busy crew')
@@ -696,10 +754,18 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                         observed_triage=p['observed'],
                         optimizer_known_triage=p['optimizer_known'],
                         optimizer='GUROBI')
+                    if space_capacity is not None:
+                        events[-1]['space_type']=decision['space_type']
+                        events[-1]['receiving_destination']=p['receiving_destination']
+                        decision_log['selected_space_type']=decision['space_type']
+                        decision_log['receiving_destination']=p['receiving_destination']
                     decision_log.update(selected_patient_id=pid,
                                         selected_hospital_id=hid)
                 optimizer_decisions.append(decision_log)
                 if decision is None:
+                    if space_capacity is not None:
+                        log(t,'NO_DISPATCH',ambulance_id=aid,reason='NO_FEASIBLE_PATIENT_HOSPITAL_SPACE',
+                            blocked_patient_count=len(decision_log.get('blocked_patients',[])))
                     break  # nothing feasible now; the next free ambulance would get the same answer
         # Assign only actual, arrived/free workers. Pending jobs are not tied to
         # a future departing crew; another worker can pick them up next boundary.
@@ -790,7 +856,29 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                   optimizer_patient_registry_history,
               'hospital_capacity_timeline': bed_ledger.timeline,
               'hospital_capacity_final': bed_ledger.snapshot(),
-              'hospital_capacity_for_optimizer': {hid: bed_ledger.available(hid) for hid in bed_ledger.initial}}
+              'hospital_capacity_for_optimizer': optimizer_capacity()}
+    if space_capacity is not None:
+        result['hospital_capacity_by_space_timeline']=bed_ledger.space_timeline
+        result['hospital_capacity_by_space_final']=bed_ledger.snapshot_by_space()
+        for row in [*result['hospital_capacity_by_space_timeline'],*result['hospital_capacity_by_space_final']]:
+            row['parent_hospital_id']=hospital_parents[row['hospital_id']]
+        result['dispatch_blockages']=[{'time_min':d['decision_time_min'],'ambulance_id':d['ambulance_id'],
+            **p,'reasons':';'.join(p['reasons'])} for d in optimizer_decisions for p in d.get('blocked_patients',[])]
+        waiting=[{'id':p['id'],'observed':p['optimizer_known']} for p in state.values()
+                 if p['status'] in ('WAITING','REASSESSING') and p['requires_transport']]
+        result['unserved_capacity_reasons_at_horizon']=feasible_assignments(waiting,optimizer_capacity(),compatible,
+            {h:leg[0]['travel_minutes'] for h,leg in legs.items()})[1]
+        result['unserved_patients_at_horizon']=[{'patient_id':p['id'],'status':p['status'],
+            'clinical_disposition':p['disposition'],'optimizer_known_triage':p['optimizer_known']}
+            for p in state.values() if p['requires_transport'] and p['status'] not in ('DELIVERED','EXPECTANT')]
+        for row in result['patients']:
+            row['space_type']=state[row['id']].get('space_type')
+            row['parent_hospital_id']=hospital_parents.get(row['hospital'])
+            row['receiving_destination']=state[row['id']].get('receiving_destination')
+        result['no_dispatch_checks']=no_dispatch_checks
+        result['no_dispatch_observations']=list(no_dispatch_observations.values())
+        result['no_dispatch_observation_semantics']='First/last observed checks and sample counts; not continuous blocked durations.'
+        summary['capacity_method']=config['capacity_method']
     result.update(triage_results=actual_triage,command_history=command_history,
         personnel_validation=personnel_validation,
         resource_response_timeline=[{k:v for k,v in r.items() if k not in ('route','dispatch_logged','arrival_logged')}
@@ -813,10 +901,12 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
         (out/'ambulance_utilization.json').write_text(json.dumps(utilization,indent=2),encoding='utf-8')
         if config.get('gurobi_reporting_enabled', True):
             fields = ['decision_time_min','ambulance_id','optimizer_status','selected_patient_id','selected_hospital_id','solve_time_ms','solver_runtime_sec','mip_gap_configured','mip_gap_abs_configured','hospital_assignment_policy','last_hospital','fair_pairs_excluded','fair_repeat_exception']
+            if space_capacity is not None:fields.extend(['selected_space_type','selected_parent_hospital_id','objective_values'])
             with (out / 'gurobi' / 'gurobi_summary.csv').open('w', newline='', encoding='utf-8') as f:
                 writer = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
                 writer.writeheader()
-                writer.writerows(optimizer_decisions)
+                writer.writerows(({**d,'objective_values':json.dumps(d.get('objective_values'))} for d in optimizer_decisions)
+                                 if space_capacity is not None else optimizer_decisions)
         (out / 'integrated_results.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
         from reporting.integrated_report import generate
         generate(out, result)

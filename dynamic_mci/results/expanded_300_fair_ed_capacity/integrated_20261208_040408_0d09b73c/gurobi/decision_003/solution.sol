@@ -1,0 +1,5 @@
+# Solution for model mci_next_dispatch
+# Objective value = 2
+assign[0] 1
+assign[1] 0
+assign[2] 0

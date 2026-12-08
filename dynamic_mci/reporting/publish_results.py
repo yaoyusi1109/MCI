@@ -42,7 +42,7 @@ SENSITIVE = re.compile(
     r'(?i:password|api[_-]?key|access[_-]?token|client[_-]?secret)'
     r'[\s\"\x27]*[:=]\s*[\"\x27]?[^\s\"\x27,}]+|'
     r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|'
-    r'(?i:[A-Z]:[\\/]+Users[\\/]|/Users/|/home/)|'
+    r'(?i:[A-Z]:[\\/]+Users[\\/]|(?<![A-Za-z0-9._:/-])/(?:Users|home)/)|'
     r'\b\d{3}-\d{2}-\d{4}\b'
 )
 
@@ -95,6 +95,23 @@ def prepare_run(source, expected=None):
     optional.append('scenario_snapshot/deterioration_randomization.json')
     optional.append('scenario_snapshot/reference_data_provenance.json')
     optional.append('scenario_snapshot/resource_expansion_provenance.json')
+    optional.extend(('capacity_by_space.csv','space_capacity_timeline.csv','dispatch_blockages.csv',
+                     'unserved_capacity_reasons.csv','unserved_patients.csv'))
+    optional.extend(('run_preflight.json','ed_experiment_summary.json','ed_experiment_validation.json',
+        'ed_experiment_report.txt','MCI_ED_Experiment_Analysis.xlsx',
+        'ed_delivery_statistics.csv','ed_outcome_transitions.csv','ed_hospital_space_utilization.csv',
+        'ed_ambulance_category_utilization.csv','ed_personnel_activity_utilization.csv',
+        'ed_personnel_utilization.csv','ed_fair_decisions.csv','ed_blockage_counts.csv',
+        'ed_unserved_patients.csv','ed_no_dispatch_checks.csv','ed_no_dispatch_observations.csv',
+        'software_test_evidence.json','README.md',
+        'analysis_revisions/publication_screening_fix/software_test_evidence.json',
+        'source_provenance/README.md','source_provenance/mhcc_table13_ed_capacity.csv',
+        'source_provenance/original_source_verification.json',
+        'source_provenance/static_feasibility.csv','source_provenance/capacity_by_fraction.csv',
+        'source_provenance/hospital_capacity_comparison.csv',
+        'source_provenance/trauma_designation_audit.csv',
+        'source_provenance/review_manifest.json','source_provenance/Hospital_Capacity_Review.xlsx',
+        'source_provenance/implementation_changed_files.txt'))
     optional.extend(('baseline_preflight.json','stage_execution.json','baseline_summary.json',
         'baseline_validation.json','baseline_report.txt','baseline_analysis_manifest.json',
         'MCI_Baseline_Analysis.xlsx','patient_outcome_transitions.csv','delivery_statistics.csv',
@@ -154,6 +171,8 @@ def prepare_run(source, expected=None):
         raise ValueError('Personnel feasibility validation failed')
     if 'baseline_validation.json' in files and load('baseline_validation.json')['status']!='PASS':
         raise ValueError('Full baseline validation failed')
+    if 'ed_experiment_validation.json' in files and load('ed_experiment_validation.json')['status']!='PASS':
+        raise ValueError('ED experiment validation failed')
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Unsupported optimizer')
     if load('scenario_snapshot/config.json') != config:

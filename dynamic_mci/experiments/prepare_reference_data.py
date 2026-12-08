@@ -1,7 +1,8 @@
 """Authoritative, non-destructive reference-to-scenario data preparation.
 
 Default is review-only. --write backs up affected scenario files before applying.
-This pipeline never creates/repositions vehicles or crews and never estimates beds.
+This pipeline never creates/repositions vehicles or crews. Capacity recalculation
+is explicit and defaults to a review-only preview; ordinary regeneration preserves it.
 """
 import argparse
 import csv
@@ -12,6 +13,8 @@ import json
 from pathlib import Path
 import shutil
 from uuid import uuid4
+from experiments.hospital_capacity import calculate
+from simulation.treatment_spaces import ED_FIELDS,ED,LEGACY,H001_PROVISIONAL,compatibility_rows
 
 BASE=Path(__file__).resolve().parents[1]
 REFERENCE=BASE/'data/reference'
@@ -59,7 +62,7 @@ def merge_rows(existing,reference,key,protected):
     return [{field:row.get(field,'') for field in fields} for row in rows],field_sources
 
 
-def build_reference_inventory(scenario,reference_dir=None):
+def build_reference_inventory(scenario,reference_dir=None,capacity_config=None,ed_source=None):
     scenario=Path(scenario);reference_dir=Path(reference_dir) if reference_dir else REFERENCE
     sources={name:reference_dir/f'{name}_baltimore.csv' for name in ('hospitals','stations')}
     existing={name:read(scenario/f'{name}.csv') for name in sources}
@@ -71,7 +74,7 @@ def build_reference_inventory(scenario,reference_dir=None):
         if previous and any(abs(float(previous[k])-float(reference[k]))>0.005 for k in ('latitude','longitude')):
             raise ValueError(f"Hospital identity/location mismatch for {reference['hospital_id']}; explicit crosswalk required")
     hospitals,hospital_sources=merge_rows(existing['hospitals'],references['hospitals'],'hospital_id',
-        {'available_beds','trauma_level','latitude','longitude','ambulance_entrance_lat','ambulance_entrance_lon'})
+        {'available_beds','licensed_beds_fy2026','imap_license_capacity','trauma_level','latitude','longitude','ambulance_entrance_lat','ambulance_entrance_lon',*ED_FIELDS})
     stations,station_sources=merge_rows(existing['stations'],references['stations'],'station_id',
         {'latitude','longitude','vehicle_exit_lat','vehicle_exit_lon'})
     for h in hospitals:
@@ -106,6 +109,19 @@ def build_reference_inventory(scenario,reference_dir=None):
         'clinical_policy':'Preserve existing trauma, coordinates and entrance/exit overrides. Compatibility is read/validated, never regenerated.',
         'inventory_policy':'No ambulances, response units, personnel, patients or dynamics generated, deleted or relocated.',
         'capacity_fields':'Retain both licensed capacity source columns, available_beds and every additional source/scenario column.'}
+    if capacity_config is not None:
+        hospitals,issues=calculate(hospitals,capacity_config,read(ed_source) if ed_source else None)
+        report['capacity_preparation_issues']=issues
+        report['capacity_method']=capacity_config['capacity_method']
+        report['available_beds_policy']='Explicit requested recalculation with source-backed, separately documented method; ordinary regeneration preserves approved values.'
+        if capacity_config['capacity_method']==ED:
+            report['clinical_policy']='Approved ED designation matrix generated only for explicit verified or user-approved provisional installation. Trauma labels, coordinates and entrances/exits remain preserved; unsupported receiving scope blocks installation.'
+        report['capacity_fields']='Licensed inpatient sources preserved; ED counts, two estimated pools, source/date/definition and provenance retained.'
+        if ed_source:report['source_files'][Path(ed_source).name]={'sha256':sha(ed_source),'role':'SOURCE_DERIVED_ED_REVIEW'}
+        for h in hospitals:
+            origins=report['field_sources']['hospitals'][h['hospital_id']]
+            for key in (*ED_FIELDS,'available_beds'):
+                if key in h:origins[key]='EXPLICIT_CAPACITY_PREPARATION'
     return hospitals,stations,report
 
 
@@ -115,17 +131,29 @@ def csv_bytes(rows):
     return stream.getvalue().encode('utf-8')
 
 
-def prepare_scenario(scenario,write=False,reference_dir=None,backup_root=None):
+def prepare_scenario(scenario,write=False,reference_dir=None,backup_root=None,capacity_config=None,ed_source=None):
     scenario=Path(scenario)
-    hospitals,stations,report=build_reference_inventory(scenario,reference_dir)
+    hospitals,stations,report=build_reference_inventory(scenario,reference_dir,capacity_config,ed_source)
     products={'hospitals.csv':csv_bytes(hospitals),'stations.csv':csv_bytes(stations)}
-    changed=[name for name,data in products.items() if (scenario/name).read_bytes()!=data]
+    if capacity_config and capacity_config['capacity_method']==ED and not report.get('capacity_preparation_issues'):
+        products['hospital_compatibility.csv']=csv_bytes(compatibility_rows(hospitals))
+    if capacity_config:
+        config_path=scenario/'config.json'
+        updated_config=json.loads(config_path.read_text(encoding='utf-8-sig')) if config_path.exists() else {}
+        for key in ('capacity_method','mci_availability_fraction','hospital_availability_fractions','h001_capacity_representation'):
+            if key in capacity_config:updated_config[key]=capacity_config[key]
+        products['config.json']=(json.dumps(updated_config,indent=2)+'\n').encode('utf-8')
+    changed=[name for name,data in products.items() if not (scenario/name).exists() or (scenario/name).read_bytes()!=data]
     summary={'scenario':scenario.name,'mode':'APPLY' if write else 'DRY_RUN',
         'hospitals':len(hospitals),'stations':len(stations),'changed_data_files':changed,
         'source_files':report['source_files'],'provenance_file':'reference_data_provenance.json',
         'resources_and_patients_modified':False}
+    if capacity_config:
+        summary['hospital_capacity_preview']=[{k:h.get(k) for k in ('hospital_id','capacity_method','available_beds','available_monitored_beds','available_non_monitored_beds','capacity_scope_status')} for h in hospitals]
+        summary['capacity_preparation_issues']=report.get('capacity_preparation_issues',[])
     if not write:
         return summary
+    if report.get('capacity_preparation_issues'):raise ValueError('Do not install unsupported capacity: '+'; '.join(report['capacity_preparation_issues']))
     provenance=scenario/'reference_data_provenance.json'
     if not changed and provenance.exists() and json.loads(provenance.read_text())==report:
         summary['idempotent_no_changes']=True
@@ -145,7 +173,8 @@ def prepare_scenario(scenario,write=False,reference_dir=None,backup_root=None):
         finally:temp.unlink(missing_ok=True)
     assert all(sha(scenario/name)==value for name,value in protected.items())
     for name,info in report['source_files'].items():
-        assert sha((Path(reference_dir) if reference_dir else REFERENCE)/name)==info['sha256']
+        path=Path(ed_source) if ed_source and name==Path(ed_source).name else (Path(reference_dir) if reference_dir else REFERENCE)/name
+        assert sha(path)==info['sha256']
     summary['backup_directory']=str(backup)
     return summary
 
@@ -154,9 +183,21 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--scenario',default='camden_yards_dynamic')
     parser.add_argument('--write',action='store_true',help='Apply after backup; default only reviews proposed output')
+    parser.add_argument('--capacity-method',choices=(LEGACY,ED),help='Explicit capacity recalculation; omitted preserves existing approved capacity')
+    parser.add_argument('--availability-fraction',type=float)
+    parser.add_argument('--ed-source',type=Path)
+    parser.add_argument('--h001-capacity-representation',choices=(H001_PROVISIONAL,),help='Explicit approved provisional shared UMMC/trauma inventory; never adds TRU bays')
     args=parser.parse_args()
     if Path(args.scenario).name!=args.scenario:parser.error('Use a scenario name, not a path')
-    print(json.dumps(prepare_scenario(BASE/'data/scenarios'/args.scenario,args.write),indent=2))
+    scenario=BASE/'data/scenarios'/args.scenario
+    config=None
+    if args.capacity_method:
+        from simulation.run_config import load_config
+        config=load_config(scenario);config['capacity_method']=args.capacity_method
+        if args.availability_fraction is not None:config['mci_availability_fraction']=args.availability_fraction
+        if args.h001_capacity_representation is not None:config['h001_capacity_representation']=args.h001_capacity_representation
+    elif args.availability_fraction is not None or args.ed_source or args.h001_capacity_representation:parser.error('Capacity options require an explicit --capacity-method')
+    print(json.dumps(prepare_scenario(scenario,args.write,capacity_config=config,ed_source=args.ed_source),indent=2))
 
 
 if __name__=='__main__':main()

@@ -25,6 +25,26 @@ def workbook(text):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_public_source_url_home_path_is_not_a_personal_directory(self):
+        publisher.screen(b'https://www.miemss.org/home/hospitals/specialty-referral-centers', 'source URL')
+
+    def test_actual_user_home_paths_are_still_rejected(self):
+        for value in (b'/home/example/data', b'"/Users/example/data"', b'C:/Users/example/data', b'C:\\Users\\example\\data'):
+            with self.subTest(path_type=value[:7]), self.assertRaisesRegex(ValueError,'Sensitive content'):
+                publisher.screen(value,'local path fixture')
+
+    def test_failed_ed_audit_blocks_publication_despite_internal_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            summary={'validation':{'status':'PASS','issues':[]}}
+            files={'integrated_results.json':{'summary':summary},'simulation_summary.json':summary,
+                   'resolved_config.json':{},'inventory_selection.json':{},
+                   'ed_experiment_validation.json':{'status':'FAIL'}}
+            for name,value in files.items():(root/name).write_text(json.dumps(value),encoding='utf-8')
+            with patch.object(publisher,'ARTIFACTS',tuple(n for n in files if n!='ed_experiment_validation.json')),patch.object(publisher,'SNAPSHOT',()):
+                with self.assertRaisesRegex(ValueError,'ED experiment validation failed'):
+                    publisher.prepare_run(root)
+
     def test_failed_full_baseline_audit_blocks_publication_despite_internal_pass(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)

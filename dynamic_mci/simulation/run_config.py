@@ -6,12 +6,14 @@ import shutil
 from pathlib import Path
 from simulation.patient_progression import validate_stage_intervals, validate_randomization
 from simulation.resource_response import yes
+from simulation.treatment_spaces import LEGACY,ED,fraction
 
 BASE = Path(__file__).resolve().parents[1]
 DEFAULTS = dict(optimization_mode='SEQUENTIAL_DISPATCH', gurobi_mip_gap=0.0,
                 gurobi_mip_gap_abs=0.0, gurobi_reporting_enabled=True,
                 hospital_assignment_policy='NORMAL', patient_count=None,
-                ambulance_count=None, green_hold_enabled=True,prepositioned_ambulance_count=None)
+                ambulance_count=None, green_hold_enabled=True,prepositioned_ambulance_count=None,
+                capacity_method=LEGACY,mci_availability_fraction=0.29)
 
 # Ignore retired controls when replaying old input snapshots; never rewrite them.
 RETIRED_SETTINGS=('planning_horizon_min','reoptimization_interval_min','reoptimize_on_state_change')
@@ -51,6 +53,11 @@ def load_config(scenario):
             raise ValueError(f'Invalid {key}')
     if config['hospital_assignment_policy'] not in ('NORMAL', 'FAIR'):
         raise ValueError('Invalid hospital_assignment_policy')
+    if config['capacity_method'] not in (LEGACY,ED):raise ValueError('Invalid capacity_method')
+    fraction(config['mci_availability_fraction'])
+    overrides=config.get('hospital_availability_fractions',{})
+    if not isinstance(overrides,dict):raise ValueError('Invalid hospital_availability_fractions')
+    for value in overrides.values():fraction(value)
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Only SEQUENTIAL_DISPATCH is implemented in this checkpoint')
     validate_stage_intervals(config.get('deterioration_minutes_by_triage'))

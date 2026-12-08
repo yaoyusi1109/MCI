@@ -31,7 +31,8 @@ def write_rows(path,records):
 def reproduce(green_hold_enabled=False,second_ready_min=0,second_assessment_min=20):
     with tempfile.TemporaryDirectory() as temp:
         scenario=Path(temp)/'command_triage_reproduction'
-        shutil.copytree(BASE/'data/scenarios/camden_yards_dynamic',scenario)
+        # Pin the legacy regression fixture; active inputs may now use ED pools.
+        shutil.copytree(BASE/'results/expanded_resource_acceptance/integrated_20261208_021552_c86e5838/scenario_snapshot',scenario)
         config=json.loads((scenario/'config.json').read_text())
         config.update(patient_count=None,ambulance_count=None,hospital_assignment_policy='NORMAL',green_hold_enabled=green_hold_enabled)
         (scenario/'config.json').write_text(json.dumps(config),encoding='utf-8')

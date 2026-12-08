@@ -70,10 +70,22 @@ def validate(directory):
     pairs = {(r['triage'], r['hospital_id']) for r in comp}
     if len(pairs) != len(comp) or pairs != {(t,h) for t in ('RED','YELLOW','GREEN','BLACK') for h in hospitals}:
         raise ValueError('Incomplete or duplicate compatibility matrix')
+    config_path = directory / 'config.json'
+    config = json.loads(config_path.read_text(encoding='utf-8-sig')) if config_path.exists() else {}
+    from simulation.treatment_spaces import ED, capacity_inputs, compatibility_rows
+    if config.get('capacity_method') == ED:
+        capacity_inputs(tables['hospitals'], config)
+        expected = {(r['triage'], r['hospital_id']): bool(r['compatible'])
+                    for r in compatibility_rows(tables['hospitals'])}
+    else:
+        expected = {}
+        for h, hospital in hospitals.items():
+            trauma = hospital['trauma_level'] in ('PARC','I','II')
+            expected.update({(t,h): allowed for t,allowed in
+                {'RED':trauma,'YELLOW':True,'GREEN':not trauma,'BLACK':False}.items()})
     for r in comp:
-        trauma = hospitals[r['hospital_id']]['trauma_level'] in ('PARC','I','II')
-        if (r['compatible'] == '1') != {'RED':trauma,'YELLOW':True,'GREEN':not trauma,'BLACK':False}[r['triage']]:
-            raise ValueError('Compatibility differs from existing assumptions')
+        if r['compatible'] not in ('0','1') or (r['compatible'] == '1') != expected[r['triage'],r['hospital_id']]:
+            raise ValueError('Compatibility differs from configured capacity policy')
     return {**{name: len(rows) for name, rows in tables.items()},
             'fire_ems_units': sum(r['unit_type'] == 'FIRE_EMS' for r in units.values()),
             'active_stations': len({r['station_id'] for r in units.values()}),

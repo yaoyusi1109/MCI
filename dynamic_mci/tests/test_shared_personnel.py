@@ -17,7 +17,7 @@ BASE=Path(__file__).resolve().parents[1]
 class SharedPersonnelTests(unittest.TestCase):
     def test_concurrency_command_green_hold_and_optimizer_information_boundary(self):
         with tempfile.TemporaryDirectory() as tmp:
-            scenario=Path(tmp)/'shared_personnel';shutil.copytree(BASE/'data/scenarios/camden_yards_dynamic',scenario)
+            scenario=Path(tmp)/'shared_personnel';shutil.copytree(BASE/'results/expanded_resource_acceptance/integrated_20261208_021552_c86e5838/scenario_snapshot',scenario)
             config=json.loads((scenario/'config.json').read_text());config.update(patient_count=20,green_hold_enabled=True)
             (scenario/'config.json').write_text(json.dumps(config),encoding='utf-8')
             captured=[]

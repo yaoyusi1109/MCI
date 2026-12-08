@@ -1,4 +1,5 @@
 """Operational eligibility gate using communicated triage and released census only."""
+from simulation.treatment_spaces import feasible_assignments
 
 
 def evaluate_green_hold(patients, known_untriaged, capacity, compatible, travel, enabled=True):
@@ -10,8 +11,8 @@ def evaluate_green_hold(patients, known_untriaged, capacity, compatible, travel,
     """
     green=[p for p in patients if p['observed']=='GREEN']
     urgent=[p for p in patients if p['observed'] in ('RED','YELLOW')]
-    feasible_urgent=[p for p in urgent if any(
-        n>0 and (p['observed'],h) in compatible and h in travel for h,n in capacity.items())]
+    feasible_ids={p['id'] for p,_,_ in feasible_assignments(urgent,capacity,compatible,travel)[0]}
+    feasible_urgent=[p for p in urgent if p['id'] in feasible_ids]
     # Hold GREEN eligibility, not urgent ambulance departures. Keeping the gate
     # active while urgent patients move avoids a transient GREEN release event.
     active=bool(enabled and known_untriaged>0 and green)

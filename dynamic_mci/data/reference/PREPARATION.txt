@@ -31,3 +31,38 @@ reference preparation preserves it and the two original licensed source fields.
 
 This pipeline prepares source data; it does not establish operational personnel
 feasibility or mathematical compatibility between branches/models.
+
+Approved ED-space revision (not installed)
+
+Default preparation still preserves all approved scenario capacities. Existing
+licensed source columns, ED monitored/non-monitored/total counts, per-type available
+counts, source/date/definition, capacity method/provenance and service scope are
+protected against silent loss. The wrapper entry point accepts the same options.
+
+Explicit comparison preview from dynamic_mci:
+python -m experiments.prepare_reference_data --scenario camden_yards_dynamic --capacity-method ED_TREATMENT_SPACE_ESTIMATE --ed-source data/reference/hospital_capacity_review/mhcc_table13_ed_capacity.csv --availability-fraction 0.29
+
+The ED method floors each type separately; available_beds is their reporting sum.
+Python configuration defaults to LICENSED_INPATIENT_ESTIMATE and 0.29 availability,
+with hospital_availability_fractions mapping for explicit per-hospital overrides.
+Explicit installation synchronizes scenario capacity method/configuration and the
+approved designation matrix, and backs up every changed file. H001 unresolved
+service scope causes installation to fail before any write, even with --write.
+No ED values have been installed. Keep the original published snapshot's capacity
+AND compatibility files together when reproducing the licensed diagnostic run.
+
+Subsequent approved installation (supersedes the pending status above)
+
+The user approved provisional H001 combined source scope explicitly. The active
+Dynamic scenario now uses the verified ED inventories with 29% separate flooring;
+NORMAL remains active/default. One isolated FAIR experiment is authorized.
+Reproduce the approved data transformation using:
+python -m experiments.prepare_reference_data --scenario camden_yards_dynamic --capacity-method ED_TREATMENT_SPACE_ESTIMATE --ed-source data/reference/hospital_capacity_review/mhcc_table13_ed_capacity.csv --availability-fraction 0.29 --h001-capacity-representation PROVISIONAL_COMBINED_MHCC
+Review before adding --write. The two entry points use this same implementation.
+H001 has one 72/17 published inventory, estimated20/4, with destination labels
+H001_TRU and H001_ED sharing its physical pools. The 13 historical trauma bays
+are not added; source overlap remains unresolved and is explicitly provisional.
+No resources, patients or draws are generated. Explicit ED preparation updates
+compatibility to the approved policy; ordinary preparation preserves it. The
+legacy 1,371-bed experiment remains reproducible from its complete immutable
+snapshot, not by toggling a method while retaining ED compatibility.
