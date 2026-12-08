@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "checks": {
+    "active_inputs_unchanged": true,
+    "original_patient_cohort_and_draws_unchanged": true,
+    "internal_validation": true,
+    "independent_personnel_intervals": true,
+    "all_resources_selected": true,
+    "medstar_initial_command": true,
+    "fire_command_transfer": true,
+    "transport_before_initial_triage_complete": true,
+    "actual_initial_triage_recorded": true,
+    "green_waits_for_actual_triage": true,
+    "command_ambulance_stays_until_transfer": true,
+    "green_hold_events": true,
+    "initial_travel_added_once": true,
+    "two_time_zero_medstar": true,
+    "approved_private_delays": true,
+    "external_routes_complete": true,
+    "external_zero_route_explicit": true,
+    "external_route_history": true,
+    "native_solver_reports": true,
+    "bed_conservation": true,
+    "all_admissions_match_reservations": true,
+    "approved_capacity_formula": true,
+    "complete_crews_reserved_at_loading": true,
+    "ambulance_cycles_returned": true,
+    "full_transport_cycle_phases_recorded": true,
+    "initial_triage_tasks_match_completions": true,
+    "native_optimal_solutions_per_assignment": true,
+    "all_solver_terminations_optimal": true,
+    "sequential_formulation_unchanged": true
+  },
+  "run_directory": "outputs/expanded_acceptance_50_20261208_021548_62878828/integrated_tests/integrated_20261208_021552_c86e5838",
+  "summary": {
+    "scenario": "expanded_acceptance_50_20261208_021548_62878828",
+    "mode": "AMBULANCE_PLUS_FIRE",
+    "horizon_min": 180,
+    "patients_total": 50,
+    "delivered": 49,
+    "expectant": 1,
+    "deceased": 0,
+    "deceased_note": "No explicit death process modeled",
+    "still_awaiting_or_in_transport": 0,
+    "observed_makespan_min": 77.25,
+    "completed_incident": true,
+    "ambulances": "A001, A002, A003, A004, A005, A006, A007, A008, A009, A010, A011, A012, A_DEPOT_001, A_DEPOT_002, A_DEPOT_003, A_DEPOT_004, A_DEPOT_005, A_DEPOT_006, A_DEPOT_007, A_EVT_001, A_EVT_002, A_HOSP_H001_01, A_HOSP_H001_02, A_HOSP_H002_01, A_HOSP_H002_02, A_HOSP_H003_01, A_HOSP_H003_02, A_HOSP_H004_01, A_HOSP_H004_02, A_HOSP_H005_01, A_HOSP_H005_02, A_HOSP_H006_01, A_HOSP_H006_02, A_HOSP_H007_01, A_HOSP_H007_02, A_HOSP_H008_01, A_HOSP_H008_02, A_HOSP_H009_01, A_HOSP_H009_02, A_HOSP_H010_01, A_HOSP_H010_02, A_HOSP_H011_01, A_HOSP_H011_02, A_HOSP_H012_01, A_HOSP_H012_02, A_HOSP_H013_01, A_HOSP_H013_02, A_HOSP_H014_01, A_HOSP_H014_02",
+    "transport_policy": "Gurobi rolling single-dispatch MILP, one decision per free ambulance in ambulance-id order; not full-horizon optimal",
+    "validation": {
+      "status": "PASS",
+      "issues": []
+    },
+    "optimizer_observation_policy": "NORMAL",
+    "green_hold_enabled": true,
+    "green_hold_activations": 1,
+    "green_hold_releases": 1,
+    "green_hold_active_at_horizon": false,
+    "green_hold_final_reason": "INITIAL_TRIAGE_COMPLETE",
+    "operational_policy_version": "sequential_shared_personnel_v1",
+    "personnel_schedule_mode": "SHARED_ACTUAL_AVAILABILITY",
+    "initial_triage_complete": true,
+    "initial_triage_completion_min": 8.25,
+    "personnel_validation_status": "PASS",
+    "optimizer_observation_release_min": 120.0
+  },
+  "command_history": [
+    {
+      "time_min": 0.0,
+      "personnel_id": "A_EVT_001_ALS",
+      "unit_id": "A_EVT_001",
+      "action": "ESTABLISHED"
+    },
+    {
+      "time_min": 4.5,
+      "personnel_id": "FIRE21",
+      "unit_id": "F002",
+      "action": "TRANSFERRED"
+    }
+  ],
+  "runtime_seconds": {
+    "total_including_imports_triage_routing_solver_reports": 11.303140999982134,
+    "triage": null,
+    "integrated_simulation": 10.677527999971062,
+    "summed_gurobi_solver": 0.22699904441833496
+  },
+  "scope": "50 existing patient records, all approved resources; not the full 300-patient experiment."
+}

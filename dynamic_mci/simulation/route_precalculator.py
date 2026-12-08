@@ -38,7 +38,11 @@ def publish_routes(directory, stations, hospitals, pickup, *, version=0,
             origin, destination = origin_fn(), destination_fn()
             rec.update(origin_lat=origin[0], origin_lon=origin[1],
                        destination_lat=destination[0], destination_lon=destination[1])
-            route = get_route(origin, destination)
+            if tuple(origin)==tuple(destination):
+                route={'travel_minutes':0.0,'distance_miles':0.0,'coordinates':[list(origin),list(destination)]}
+                rec['routing_provider']='EXACT_ZERO_DISTANCE'
+            else:
+                route = get_route(origin, destination)
             for key in ('travel_minutes', 'distance_miles'):
                 if not math.isfinite(float(route[key])) or float(route[key]) < 0:
                     raise ValueError(f'Invalid {key}')

@@ -24,6 +24,9 @@ from simulation.run_config import load_config, select_inventory, save_inputs
 from simulation import road_events
 from simulation.route_precalculator import publish_routes
 from simulation.patient_progression import advance_patient, read_patient_stage_intervals
+from simulation.green_hold import evaluate_green_hold
+from simulation.resource_response import initial_response
+from reporting.personnel_audit import audit_personnel
 
 BASE = Path(__file__).resolve().parents[1]
 STEP = 0.75
@@ -158,21 +161,21 @@ def position_on(rec, t):
     return [a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part], j, target
 
 
-def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
+def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=None):
     """timed_closures: road closures that start during the run, each {id, road|label, at_min,
     exclude_locations}. At `at_min` the closure is added to routing; an ambulance whose remaining
     path crosses it re-routes from its current position, and later trips use updated travel times.
     The first response leg (station to scene) is fixed by the triage stage and is not re-routed.
     """
     scenario = Path(scenario).resolve()
-    triage = json.loads(Path(triage_file).read_text(encoding='utf-8'))
-    if triage['scenario'] != scenario.name or triage['validation']['status'] != 'PASS':
+    triage = json.loads(Path(triage_file).read_text(encoding='utf-8')) if triage_file else {}
+    if triage and triage['scenario'] != scenario.name:
         raise ValueError('Triage result scenario or validation mismatch')
     if horizon <= 0:
         raise ValueError('Horizon must be positive')
     config = load_config(scenario)
     selected, inventory = select_inventory(scenario, config)
-    if triage.get('inventory_selection') != inventory:
+    if triage and triage.get('inventory_selection') != inventory:
         raise ValueError('Inventory differs from triage results; rerun rolling triage')
     patients = selected['patients.csv']
     dynamics = {x['patient_id']: x for x in selected['patient_dynamics.csv']}
@@ -195,6 +198,10 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         raise ValueError("Invalid optimizer observation policy")
 
     pickup = location(incident['pickup_latitude'], incident['pickup_longitude'])
+    selected_units=set(triage.get('units',units))
+    if not selected_units<=set(units):raise ValueError('Response preview contains unselected units')
+    responses={uid:initial_response(units[uid],stations[units[uid]['station_id']],pickup,
+                                    config,get_route,get_station_location) for uid in sorted(selected_units)}
     # External decision information only; existing routing remains independent.
     out = None
     matrix_version = 0
@@ -206,11 +213,11 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         publish_routes(out / 'routing', stations, hospitals, pickup)
         if config.get("gurobi_reporting_enabled", True):
             (out / "gurobi").mkdir()
-    commander = triage.get('incident_commander')
-    assessments = {x['patient_id']: x for x in triage['assessments']}
-    if len(assessments) != len(patients) or set(assessments) != {x['patient_id'] for x in patients}:
-        raise ValueError('Missing or duplicate initial triage assessments')
-    selected_units = set(triage['units'])
+    # A preview's final commander and assessments are not executed actions.
+    commander=None
+    command_history=[]
+    assessments={}
+    triage_started={}
     # Fleet: every selected ambulance runs the same state machine; each has a two-person crew.
     ambulance_ids = sorted(u for u in selected_units if units[u]['unit_type'].upper() == 'AMBULANCE')
     if not ambulance_ids:
@@ -225,11 +232,10 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         if x['unit_id'] not in selected_units:
             continue
         wid = x['personnel_id']
-        staff[wid] = {'unit': x['unit_id'], 'role': 'COMMAND' if wid == commander else 'AVAILABLE',
+        staff[wid] = {'unit': x['unit_id'], 'role': 'AVAILABLE',
                       'patient': None, 'triage': flag(x['triage_capable']), 'stabilize': flag(x['stabilization_capable']),
-                      'arrival': float(triage['unit_arrivals_min'][x['unit_id']]), 'until': 0.0}
-    if commander not in staff:
-        raise ValueError('Commander absent from selected personnel')
+                      'command_eligible':flag(x['command_eligible']),
+                      'arrival': responses[x['unit_id']]['arrival_min'], 'until': 0.0}
     state = {}
     for x in patients:
         pid = x['patient_id']
@@ -240,8 +246,9 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
             raise ValueError(f'Invalid threshold: {pid}')
         if not 0 < mult <= 1:
             raise ValueError(f'Invalid multiplier: {pid}')
-        assessed = float(assessments[pid]['triage_complete_min'])
+        assessed = float('inf')
         state[pid] = {'id': pid, 'initial': x['triage'].upper(), 'true': x['triage'].upper(),
+                      'ready': float(x.get('ready_min') or 0),
                       'stage_intervals': read_patient_stage_intervals(
                           d, config.get('deterioration_randomization'),
                           required=bool(config.get('deterioration_randomization')) and x['triage'].upper() != 'BLACK'),
@@ -254,6 +261,8 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
     events, routes, assignments, conflicts = [], [], [], []
     optimizer_decisions = []
     optimizer_patient_registry_history = []
+    green_hold_state={'active':False,'reason':'NOT_EVALUATED','activations':0,'releases':0}
+    pending_triage=set(state)
 
     def build_optimizer_registry(time):
         registry = []
@@ -281,6 +290,8 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                 known_status = 'DELIVERED'
             elif status == 'EXPECTANT':
                 known_status = 'EXPECTANT'
+            elif status == 'REASSESSING':
+                known_status = 'ASSESSMENT_IN_PROGRESS'
             else:
                 known_status = 'WAITING'
 
@@ -304,6 +315,26 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         return registry
     def log(t, kind, **fields):
         events.append({'time_min': round(t, 4), 'event': kind, **fields})
+    def green_hold_inputs(time):
+        offered=[{'id':p['id'],'observed':p['optimizer_known'],'ready_min':p['assessed']}
+                 for p in state.values() if p['status']=='WAITING' and p['requires_transport']
+                 and p['observed'] in ('RED','YELLOW','GREEN')]
+        # Count only released/known casualties, not future arrivals or assessments.
+        untriaged=sum(p['observed'] is None and p['ready']<=time+EPS for p in state.values())
+        eligible,info=evaluate_green_hold(offered,untriaged,
+            {hid:bed_ledger.available(hid) for hid in bed_ledger.initial},compatible,
+            {hid:legs[hid][0]['travel_minutes'] for hid in legs},config['green_hold_enabled'])
+        changed=info['active']!=green_hold_state['active']
+        if changed or (info['active'] and info['reason']!=green_hold_state['reason']):
+            if changed:
+                event='GREEN_HOLD_ACTIVATED' if info['active'] else 'GREEN_HOLD_RELEASED'
+                green_hold_state['activations' if info['active'] else 'releases']+=1
+            else:event='GREEN_HOLD_REASON_CHANGED'
+            log(time,event,reason=info['reason'],known_untriaged_count=info['known_untriaged_count'],
+                green_waiting_count=info['green_waiting_count'],urgent_waiting_count=info['urgent_waiting_count'],
+                urgent_feasible_patient_count=info['urgent_feasible_patient_count'])
+        green_hold_state.update(active=info['active'],reason=info['reason'])
+        return eligible,info
     # Route matrix: no fabricated travel times. Valhalla must be available.
     legs = {}
     dests = {}
@@ -344,21 +375,36 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         station_id = ambulance_unit['station_id']
         if station_id not in stations:
             raise ValueError(f"Unknown station {station_id} for {aid}")
-        initial_route = get_route(get_station_location(stations[station_id]), pickup, explain=True)
-        dispatch_min = float(ambulance_unit.get('dispatch_min') or 0)
-        arrival_min = float(triage['unit_arrivals_min'][aid])
+        initial_route = responses[aid]['route']
+        dispatch_min = responses[aid]['dispatch_min']
+        arrival_min = responses[aid]['arrival_min']
         if arrival_min < dispatch_min:
             raise ValueError("Ambulance arrival precedes dispatch")
         routes.append({'purpose': 'STATION_TO_MCI', 'ambulance_id': aid, **initial_route,
                        'start_min': dispatch_min, 'end_min': arrival_min})
         fleet[aid] = {'phase': 'BEFORE_ARRIVAL', 'until': arrival_min, 'patient': None, 'hospital': None,
                       'trip': 0, 'route': None}
-    # An ambulance whose crew holds incident command cannot leave: block it rather than silently
-    # abandoning command (there is no command transfer to a non-transport unit in this stage).
-    command_blocked = {aid for aid in ambulance_ids if commander in crews[aid]}
-    for aid in sorted(command_blocked):
-        log(0, 'COMMAND_CONTINUITY_WARNING', ambulance_id=aid,
-            reason='Ambulance crew holds incident command; transport blocked')
+    def update_command(time):
+        nonlocal commander
+        eligible=sorted((wid for wid,w in staff.items() if w['command_eligible']
+                        and w['arrival']<=time+EPS and w['role'] in ('AVAILABLE','STABILIZING')),
+                        key=lambda wid:(units[staff[wid]['unit']]['unit_type']=='AMBULANCE',staff[wid]['unit'],wid))
+        if not eligible:return
+        candidate=eligible[0]
+        if commander is not None:
+            if units[staff[commander]['unit']]['unit_type']!='AMBULANCE' or units[staff[candidate]['unit']]['unit_type']=='AMBULANCE':return
+            previous=commander
+            staff[previous].update(role='AVAILABLE',patient=None)
+            log(time,'INCIDENT_COMMAND_TRANSFERRED',from_personnel_id=previous,to_personnel_id=candidate)
+            log(time,'PERSONNEL_RELEASED_FROM_COMMAND',personnel_id=previous)
+            action='TRANSFERRED'
+        else:
+            action='ESTABLISHED'
+            log(time,'INCIDENT_COMMAND_ESTABLISHED',personnel_id=candidate,unit_id=staff[candidate]['unit'])
+        commander=candidate
+        staff[candidate].update(role='COMMAND',patient=None)
+        command_history.append({'time_min':round(time,4),'personnel_id':candidate,
+                                'unit_id':staff[candidate]['unit'],'action':action})
     def advance(p, start, end, stabilizing):
         advance_patient(p, start, end, stabilizing, log,
                         config.get('deterioration_minutes_by_triage'))
@@ -367,26 +413,23 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
             staff[wid]['role'] = 'AVAILABLE'
             staff[wid]['patient'] = None
             log(t, 'CREW_RETURNED', personnel_id=wid, ambulance_id=aid)
-    # Who is doing what, as intervals (reporting only): initial triage from the triage stage, then the
-    # role each on-scene worker holds in every step (command, stabilising, re-assessing, transport).
+    # These intervals now record executed tasks only, including initial triage.
     triage_minutes = float(triage.get('triage_duration_seconds', 45)) / 60
-    staff_timeline = [{'personnel_id': a['personnel_id'], 'unit_id': staff[a['personnel_id']]['unit'],
-                       'role': 'TRIAGING', 'patient_id': a['patient_id'],
-                       'start_min': round(float(a['triage_complete_min']) - triage_minutes, 4),
-                       'end_min': round(float(a['triage_complete_min']), 4)}
-                      for a in triage['assessments'] if a.get('personnel_id') in staff]
+    if triage_minutes<=0:raise ValueError('Initial triage duration must be positive')
+    staff_timeline=[]
     open_task = {}
 
     def track(t, end):
         for wid, w in staff.items():
             if w['arrival'] > t + EPS:
                 continue
+            phase=fleet[w['unit']]['phase'] if w['role']=='TRANSPORT_RESERVED' else w['role']
             rec = open_task.get(wid)
-            if rec and (rec['role'], rec['patient_id']) == (w['role'], w['patient']) and abs(rec['end_min'] - t) < EPS:
+            if rec and (rec['role'], rec['patient_id'],rec['phase']) == (w['role'], w['patient'],phase) and abs(rec['end_min'] - t) < EPS:
                 rec['end_min'] = end
             else:
                 open_task[wid] = {'personnel_id': wid, 'unit_id': w['unit'], 'role': w['role'],
-                                  'patient_id': w['patient'], 'start_min': t, 'end_min': end}
+                                  'patient_id': w['patient'], 'phase':phase,'start_min': t, 'end_min': end}
                 staff_timeline.append(open_task[wid])
 
     pending_closures = sorted((dict(c) for c in (timed_closures or [])), key=lambda c: float(c['at_min']))
@@ -451,13 +494,34 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
     t = 0.0
     while t < horizon - EPS:
         end = min(horizon, t + STEP)
+        for uid,response in responses.items():
+            if not response.get('dispatch_logged') and response['dispatch_min']<=t+EPS:
+                log(response['dispatch_min'],'RESOURCE_DISPATCHED',unit_id=uid,
+                    provider=response['provider'],resource_category=response['resource_category'],
+                    request_min=response['request_min'],mobilization_delay_min=response['mobilization_delay_min'])
+                response['dispatch_logged']=True
+            if not response.get('arrival_logged') and response['arrival_min']<=t+EPS:
+                log(t,'RESOURCE_AVAILABLE',unit_id=uid,physical_arrival_min=response['arrival_min'],
+                    prepositioned=response['prepositioned'],provider=response['provider'],resource_category=response['resource_category'])
+                response['arrival_logged']=True
         # Road closures that start now (flood reports after the MCI start, or user road blocks).
         while pending_closures and float(pending_closures[0]['at_min']) <= t + EPS:
             apply_closure(pending_closures.pop(0), t)
         # Process all due task completions and ambulance transitions at the slot boundary.
         for wid, w in staff.items():
+            if w['role']=='TRIAGING' and w['until']<=t+EPS:
+                p=state[w['patient']]
+                p.update(assessed=t,observed=p['true'],optimizer_known=p['true'],status='WAITING',due=t+15.0)
+                assessments[p['id']]={'patient_id':p['id'],'personnel_id':wid,'triage':p['observed'],
+                    'triage_start_min':triage_started[p['id']],'triage_complete_min':round(t,4)}
+                log(t,'TRIAGE_COMPLETED',patient_id=p['id'],personnel_id=wid,observed_triage=p['observed'])
+                log(t,'INITIAL_TRIAGE_VISIBLE',patient_id=p['id'],observed_triage=p['observed'])
+                if p['observed']=='BLACK':p.update(status='EXPECTANT',disposition='EXPECTANT')
+                w.update(role='AVAILABLE',patient=None)
             if w['role'] == 'REASSESSING' and w['until'] <= t + EPS:
                 p = state[w['patient']]
+                if p['status']!='REASSESSING':raise RuntimeError('Stale reassessment task')
+                p['status']='WAITING'
                 old = p['observed']
                 p['observed'] = p['true']
                 if observation_policy == "NORMAL" or t >= release_min:
@@ -508,16 +572,7 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                 amb.update(phase='ON_SCENE', patient=None, hospital=None, route=None)
                 release_crew(aid, t)
                 log(t, 'AMBULANCE_RETURNED', ambulance_id=aid)
-        for p in state.values():
-            if p['observed'] is None and p['assessed'] <= t + EPS:
-                p.update(
-                    observed=p['true'],
-                    optimizer_known=p['true'],
-                    status='WAITING'
-                )
-                log(t, 'INITIAL_TRIAGE_VISIBLE', patient_id=p['id'], observed_triage=p['observed'])
-                if p['observed'] == 'BLACK':
-                    p.update(status='EXPECTANT', disposition='EXPECTANT')
+        update_command(t)
         # Release continuous stabilization before task reallocation.
         for w in staff.values():
             if w['role'] == 'STABILIZING':
@@ -530,6 +585,7 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                 continue
             wid = free[0]
             staff[wid].update(role='REASSESSING', patient=p['id'], until=end)
+            p['status']='REASSESSING'
             log(t, 'REASSESSMENT_STARTED', patient_id=p['id'], personnel_id=wid)
             p['due'] = float('inf')
         # Gurobi selects one patient/hospital at each ambulance availability event.
@@ -539,14 +595,19 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                     patient['optimizer_known'] = patient['observed']
 
         # Bed capacity comes only from the live ledger, never from hospitals.csv.
+        # Evaluate each tick to release promptly even if every ambulance is busy.
+        green_hold_inputs(t)
         # Each ambulance free at the CCP gets one Gurobi dispatch, in ambulance-id order; a patient or
         # bed taken by an earlier ambulance in the same step is no longer offered to the next one.
         for aid in ambulance_ids:
-            if fleet[aid]['phase'] != 'ON_SCENE' or aid in command_blocked:
+            if (fleet[aid]['phase'] != 'ON_SCENE' or commander is None
+                or any(staff[wid]['role']!='AVAILABLE' or staff[wid]['arrival']>t+EPS for wid in crews[aid])):
                 continue
+            allowed_inputs,hold_info=green_hold_inputs(t)
+            allowed_ids={p['id'] for p in allowed_inputs}
             candidates = [p for p in state.values()
                           if p['status'] == 'WAITING' and p['requires_transport']
-                          and p['observed'] in ('RED', 'YELLOW', 'GREEN')]
+                          and p['observed'] in ('RED', 'YELLOW', 'GREEN') and p['id'] in allowed_ids]
 
             if candidates:
                 snapshot = {
@@ -583,9 +644,14 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                 decision, decision_log = choose_dispatch(
                     optimizer_inputs, snapshot, compatible,
                     {hid: legs[hid][0]['travel_minutes'] for hid in legs},
-                    aid, decision_time_min=t, config=config, last_hospital=last_hospital,
+                    aid, decision_time_min=t,
+                    config={k:config[k] for k in ('hospital_assignment_policy','gurobi_mip_gap','gurobi_mip_gap_abs','gurobi_reporting_enabled')},
+                    last_hospital=last_hospital,
                     report_dir=(out / 'gurobi' / f'decision_{len(optimizer_decisions)+1:03d}') if out is not None else None)
                 decision_log['available_beds_snapshot'] = snapshot.copy()
+                decision_log.update(green_hold_enabled=config['green_hold_enabled'],
+                                    green_hold_active=hold_info['active'],green_hold_reason=hold_info['reason'],
+                                    known_untriaged_count=hold_info['known_untriaged_count'])
                 decision_log['patient_registry'] = patient_registry
                 decision_log['registry_patient_count'] = len(
                     patient_registry
@@ -618,10 +684,7 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                     log(t, 'BED_RESERVED', patient_id=pid, hospital_id=hid)
                     for wid in crews[aid]:
                         w = staff[wid]
-                        if w['role'] == 'REASSESSING':
-                            q = state[w['patient']]
-                            q['due'] = t
-                            log(t, 'REASSESSMENT_INTERRUPTED', patient_id=q['id'], personnel_id=wid)
+                        if w['role']!='AVAILABLE':raise RuntimeError('Cannot load an incomplete or busy crew')
                         w.update(role='TRANSPORT_RESERVED', patient=pid)
                         log(t, 'CREW_RESERVED', ambulance_id=aid,
                             personnel_id=wid, patient_id=pid)
@@ -629,6 +692,7 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                     fleet[aid].update(phase='LOADING', patient=pid, hospital=hid,
                                       until=t + float(config.get('loading_minutes', 5)))
                     log(t, 'PATIENT_ASSIGNED', patient_id=pid, hospital_id=hid,
+                        ambulance_id=aid,
                         observed_triage=p['observed'],
                         optimizer_known_triage=p['optimizer_known'],
                         optimizer='GUROBI')
@@ -637,6 +701,16 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                 optimizer_decisions.append(decision_log)
                 if decision is None:
                     break  # nothing feasible now; the next free ambulance would get the same answer
+        # Assign only actual, arrived/free workers. Pending jobs are not tied to
+        # a future departing crew; another worker can pick them up next boundary.
+        ready=sorted((state[pid] for pid in pending_triage if state[pid]['ready']<=t+EPS),
+                     key=lambda p:(p['ready'],p['id']))
+        free=sorted(wid for wid,w in staff.items() if w['role']=='AVAILABLE' and w['triage'] and w['arrival']<=t+EPS)
+        for wid,p in zip(free,ready):
+            pending_triage.remove(p['id'])
+            staff[wid].update(role='TRIAGING',patient=p['id'],until=t+triage_minutes)
+            triage_started[p['id']]=round(t,4)
+            log(t,'TRIAGE_STARTED',patient_id=p['id'],personnel_id=wid)
         # Allocate remaining personnel to stabilization.
         covered = set()
         for p in sorted((p for p in state.values() if p['status'] == 'WAITING'), key=lambda p: (RANK[p['observed']], p['id'])):
@@ -646,7 +720,7 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                 staff[wid].update(role='STABILIZING', patient=p['id'])
                 covered.add(p['id'])
         # Check task exclusivity before advancing the state.
-        assignments_by_worker = Counter(wid for wid, w in staff.items() if w['role'] in ('REASSESSING', 'STABILIZING', 'TRANSPORT_RESERVED'))
+        assignments_by_worker = Counter(wid for wid, w in staff.items() if w['role'] in ('TRIAGING','COMMAND','REASSESSING', 'STABILIZING', 'TRANSPORT_RESERVED'))
         if any(n > 1 for n in assignments_by_worker.values()):
             conflicts.append(f'Duplicate worker task at {t}')
         for aid in ambulance_ids:
@@ -661,9 +735,30 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         if p['status'] == 'WAITING' and p['observed'] == 'BLACK':
             p.update(status='EXPECTANT', disposition='EXPECTANT')
     conflicts.extend(bed_ledger.validate())
+    personnel_validation=audit_personnel({'staff_timeline':staff_timeline},
+                                         {uid:r['arrival_min'] for uid,r in responses.items()})
+    if personnel_validation['status']!='PASS':
+        conflicts.append(f"Personnel feasibility: {personnel_validation['overlapping_task_pairs']} overlaps; {len(personnel_validation['tasks_before_arrival'])} pre-arrival tasks")
+    triage_complete=len(assessments)==len(state)
+    actual_triage={'scenario':scenario.name,'inventory_selection':inventory,
+        'run_id':out.name+'_actual_triage' if out else 'UNSAVED_ACTUAL_TRIAGE',
+        'mode':'AMBULANCE_PLUS_FIRE' if any(units[u]['unit_type']=='FIRE_EMS' for u in selected_units) else 'AMBULANCE_ONLY',
+        'status':'COMPLETED' if triage_complete else 'PARTIAL','units':sorted(selected_units),
+        'unit_arrivals_min':{uid:r['arrival_min'] for uid,r in responses.items()},
+        'incident_commander':commander,'command_history':command_history,
+        'command_transfers':sum(r['action']=='TRANSFERRED' for r in command_history),
+        'patients_total':len(state),'patients_assessed':len(assessments),
+        'triage_duration_seconds':triage_minutes*60,
+        'triage_completion_min':max((a['triage_complete_min'] for a in assessments.values()),default=None) if triage_complete else None,
+        'assessments':sorted(assessments.values(),key=lambda a:(a['triage_complete_min'],a['patient_id'])),
+        'events':[e for e in events if e['event'].startswith(('TRIAGE_','INCIDENT_COMMAND','INITIAL_TRIAGE'))],
+        'validation':{'status':personnel_validation['status'],'issues':[] if personnel_validation['status']=='PASS' else ['Personnel task conflict']},
+        'execution_source':'SHARED_PERSONNEL_INTEGRATED_SCHEDULER'}
+    actual_triage['routes']=[{'unit_id':uid,'purpose':'STATION_TO_MCI','start_min':r['dispatch_min'],
+                              'end_min':r['arrival_min'],**r['route']} for uid,r in responses.items()]
     delivered = [p for p in state.values() if p['status'] == 'DELIVERED']
     remaining = [p for p in state.values() if p['requires_transport'] and p['status'] not in ('DELIVERED', 'EXPECTANT')]
-    summary = {'scenario': scenario.name, 'mode': triage['mode'], 'horizon_min': horizon,
+    summary = {'scenario': scenario.name, 'mode': actual_triage['mode'], 'horizon_min': horizon,
                'patients_total': len(state), 'delivered': len(delivered),
                'expectant': sum(p['disposition'] == 'EXPECTANT' for p in state.values()),
                'deceased': 0, 'deceased_note': 'No explicit death process modeled',
@@ -675,6 +770,16 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
                                    'in ambulance-id order; not full-horizon optimal',
                'validation': {'status': 'PASS' if not conflicts else 'FAIL', 'issues': conflicts}}
     summary['optimizer_observation_policy'] = observation_policy
+    summary['green_hold_enabled']=config['green_hold_enabled']
+    summary['green_hold_activations']=green_hold_state['activations']
+    summary['green_hold_releases']=green_hold_state['releases']
+    summary['green_hold_active_at_horizon']=green_hold_state['active']
+    summary['green_hold_final_reason']=green_hold_state['reason']
+    summary['operational_policy_version']='sequential_shared_personnel_v1'
+    summary['personnel_schedule_mode']='SHARED_ACTUAL_AVAILABILITY'
+    summary['initial_triage_complete']=triage_complete
+    summary['initial_triage_completion_min']=actual_triage['triage_completion_min']
+    summary['personnel_validation_status']=personnel_validation['status']
     summary['optimizer_observation_release_min'] = release_min
     result = {'summary': summary, 'patients': [{k: p[k] for k in ('id', 'initial', 'true', 'observed', 'status', 'disposition', 'arrival', 'hospital', 'care_min', 'reassessments', 'transition_count')} for p in state.values()],
               'assignments': assignments, 'events': sorted(events, key=lambda x: x['time_min']), 'routes': routes,
@@ -686,7 +791,26 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
               'hospital_capacity_timeline': bed_ledger.timeline,
               'hospital_capacity_final': bed_ledger.snapshot(),
               'hospital_capacity_for_optimizer': {hid: bed_ledger.available(hid) for hid in bed_ledger.initial}}
+    result.update(triage_results=actual_triage,command_history=command_history,
+        personnel_validation=personnel_validation,
+        resource_response_timeline=[{k:v for k,v in r.items() if k not in ('route','dispatch_logged','arrival_logged')}
+                                    for r in responses.values()])
+    utilization=[]
+    for aid in ambulance_ids:
+        intervals=[r for r in staff_timeline if r['personnel_id']==crews[aid][0] and r['role']=='TRANSPORT_RESERVED']
+        busy=sum(r['end_min']-r['start_min'] for r in intervals)
+        available=max(0,horizon-STEP*math.ceil(responses[aid]['arrival_min']/STEP-EPS))
+        utilization.append({'ambulance_id':aid,'provider':units[aid].get('provider',''),
+            'resource_category':units[aid].get('resource_category',''),'arrival_min':responses[aid]['arrival_min'],
+            'on_scene_or_cycle_minutes':available,'transport_cycle_busy_minutes':round(busy,6),
+            'transport_cycle_utilization':busy/available if available else 0,
+            'deliveries':sum(a['ambulance_id']==aid for a in assignments),'final_phase':fleet[aid]['phase']})
+    result['ambulance_utilization']=utilization
+    result['ambulance_final_state']=fleet
     if save:
+        (out/'triage_results.json').write_text(json.dumps(actual_triage,indent=2),encoding='utf-8')
+        (out/'personnel_validation.json').write_text(json.dumps(personnel_validation,indent=2),encoding='utf-8')
+        (out/'ambulance_utilization.json').write_text(json.dumps(utilization,indent=2),encoding='utf-8')
         if config.get('gurobi_reporting_enabled', True):
             fields = ['decision_time_min','ambulance_id','optimizer_status','selected_patient_id','selected_hospital_id','solve_time_ms','solver_runtime_sec','mip_gap_configured','mip_gap_abs_configured','hospital_assignment_policy','last_hospital','fair_pairs_excluded','fair_repeat_exception']
             with (out / 'gurobi' / 'gurobi_summary.csv').open('w', newline='', encoding='utf-8') as f:
@@ -706,7 +830,7 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--scenario', default='data/scenarios/camden_yards_dynamic')
-    ap.add_argument('--triage-results', required=True)
+    ap.add_argument('--triage-results', help='Optional legacy preview; assessment and command times are not execution facts')
     ap.add_argument('--horizon', type=float, default=240)
     args = ap.parse_args()
     run(args.scenario, args.triage_results, args.horizon)

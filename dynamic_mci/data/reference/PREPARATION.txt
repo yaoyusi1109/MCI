@@ -1,0 +1,33 @@
+Authoritative reference data preparation
+
+From dynamic_mci, review without editing:
+python -m experiments.prepare_reference_data --scenario camden_yards_dynamic
+
+Apply an approved preparation with automatic backups:
+python -m experiments.prepare_reference_data --scenario camden_yards_dynamic --write
+
+The older data/reference/apply_real_baltimore_data.py entry point delegates to this
+same pipeline. It no longer manufactures ambulance/crew inventories, relocates
+units, resets beds to 999, or rewrites every scenario by default.
+experiments.prepare_gold also uses the same reference transformation functions.
+
+Raw hospitals_baltimore.csv and stations_baltimore.csv are read-only source inputs.
+Scenario hospital output retains both licensed capacity fields, available_beds,
+trauma designations, coordinates, ambulance entrances and additional columns.
+Existing scenario availability and geographic/clinical overrides take precedence.
+A large same-ID hospital location disagreement requires an explicit crosswalk.
+New hospitals without approved available_beds or compatibility are rejected.
+Station output retains reference sites and scenario-only staging sites and exits.
+Vehicles, crews, patients, deterioration draws and compatibility rules are never
+generated or rewritten by this pipeline.
+
+reference_data_provenance.json stores source hashes, field origins and preservation
+policies. Actual input files are backed up before --write. Repeated application
+with unchanged inputs is idempotent. The separately approved 29% capacity
+calculation is installed through experiments/install_resource_expansion.py,
+not reference preparation. Its 1,371-bed total is an estimated allocatable
+simulation capacity, not measured real-time ED/trauma availability. Future
+reference preparation preserves it and the two original licensed source fields.
+
+This pipeline prepares source data; it does not establish operational personnel
+feasibility or mathematical compatibility between branches/models.

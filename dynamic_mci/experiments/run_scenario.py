@@ -22,9 +22,9 @@ def hashes(directory):
             for p in directory.iterdir() if p.is_file()}
 
 
-def execute(scenario_name, horizon=None):
-    scenario = BASE / 'data/scenarios' / scenario_name
-    if scenario.parent != BASE / 'data/scenarios' or not scenario.is_dir():
+def execute(scenario_name, horizon=None,scenario_path=None):
+    scenario = Path(scenario_path).resolve() if scenario_path else BASE / 'data/scenarios' / scenario_name
+    if not scenario.resolve().is_relative_to(BASE) or not scenario.is_dir():
         raise ValueError('Choose an existing scenario by name')
     from simulation.run_config import load_config, select_inventory
     from experiments.prepare_gold import validate
@@ -38,17 +38,10 @@ def execute(scenario_name, horizon=None):
     started = time.perf_counter()
     with (control / 'console.log').open('w', encoding='utf-8') as console:
         with contextlib.redirect_stdout(console), contextlib.redirect_stderr(console):
-            from simulation.triage_engine import run_triage
             from simulation.integrated_scheduler import run
-            stage_start = time.perf_counter()
-            triage = run_triage(scenario_dir=scenario, include_fire=True, save=True)
-            triage_seconds = time.perf_counter() - stage_start
-            if triage['validation']['status'] != 'PASS':
-                raise RuntimeError('Triage failed validation; simulation was not started')
-            triage_path = BASE / 'outputs' / scenario.name / 'triage_tests' / triage['run_id'] / 'triage_results.json'
             previous = set((BASE / 'outputs' / scenario.name / 'integrated_tests').glob('*/integrated_results.json'))
             stage_start = time.perf_counter()
-            result = run(scenario, triage_path, horizon=duration, save=True)
+            result = run(scenario, horizon=duration, save=True)
             simulation_seconds = time.perf_counter() - stage_start
     created = set((BASE / 'outputs' / scenario.name / 'integrated_tests').glob('*/integrated_results.json')) - previous
     if len(created) != 1:
@@ -56,7 +49,9 @@ def execute(scenario_name, horizon=None):
     out = created.pop().parent
     if hashes(scenario) != original:
         raise RuntimeError('Source scenario changed during execution')
-    shutil.copy2(triage_path, out / 'triage_results.json')
+    triage=result['triage_results']
+    triage_path=out/'triage_results.json'
+    triage_seconds=None  # Initial triage now executes concurrently inside the integrated clock.
     # Separate derived research metrics from the existing simulation results.
     patients = result['patients']
     transitions = [e for e in result['events'] if e['event'] == 'PATIENT_STATE_CHANGED']
@@ -69,7 +64,7 @@ def execute(scenario_name, horizon=None):
     statuses = Counter(d['optimizer_status'] for d in result['optimizer_decisions'])
     route_info = json.loads((out / 'routing/route_matrix_current.json').read_text())
     manifest = {
-        'original_run_id': out.name, 'triage_run_id': triage['run_id'],
+        'original_run_id': out.name, 'triage_run_id': out.name+'_actual_triage',
         'scenario': scenario_name, 'hospital_assignment_policy': config['hospital_assignment_policy'],
         'source_code_commit': subprocess.check_output(['git','rev-parse','HEAD'],cwd=BASE,text=True).strip(),
         'working_tree_has_uncommitted_changes': bool(subprocess.check_output(['git','status','--porcelain'],cwd=BASE,text=True).strip()),
@@ -82,6 +77,13 @@ def execute(scenario_name, horizon=None):
                             'summed_gurobi_solver': sum(d.get('solver_runtime_sec',0) for d in result['optimizer_decisions'])},
         'inventory_selection': inventory, 'available_resource_counts': resources,
         'triage_validation': triage['validation'], 'simulation_summary': result['summary'],
+        'personnel_validation':result['personnel_validation'],
+        'experiment_controls':{'quantity':config['ambulance_count'],
+            'prepositioned_composition':config.get('prepositioned_ambulance_count'),
+            'category_mobilization':config.get('resource_mobilization_delays_min',{}),
+            'unit_mobilization':config.get('mobilization_delay_overrides_min',{}),
+            'selection_policy':inventory['selection_policy'],
+            'interpretation':'Quantity uses fixed documented inventory order; composition and mobilization changes are separate controls.'},
         'initial_triage_distribution': dict(Counter(p['initial'] for p in patients)),
         'final_dispositions': dict(Counter(p['disposition'] for p in patients)),
         'initially_black': sum(p['initial']=='BLACK' for p in patients),

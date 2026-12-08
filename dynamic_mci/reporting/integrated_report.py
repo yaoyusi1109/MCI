@@ -60,10 +60,21 @@ def generate(folder, result):
                         else entry.get(k, '') for k in keys])
     else:
         opt.append(['No Gurobi decisions recorded'])
+    for name,values in [('Resource Responses',result.get('resource_response_timeline',[])),
+                        ('Incident Command',result.get('command_history',[])),
+                        ('Personnel Tasks',result.get('staff_timeline',[])),
+                        ('Ambulance Utilization',result.get('ambulance_utilization',[]))]:
+        sheet=wb.create_sheet(name)
+        if values:
+            keys=sorted({k for row in values for k in row});sheet.append(keys)
+            for row in values:sheet.append([row.get(k,'') for k in keys])
     val = wb.create_sheet('Validation')
     val.append(['Status', summary['validation']['status']])
     val.append(['Transport policy', summary['transport_policy']])
     val.append(['Clinical interpretation', 'Synthetic deterioration; BLACK does not equal death'])
+    if 'personnel_validation' in result:
+        val.append(['Personnel interval validation',result['personnel_validation']['status']])
+        val.append(['Overlapping task pairs',result['personnel_validation']['overlapping_task_pairs']])
     for issue in summary['validation']['issues']:
         val.append(['Issue', issue])
     for sheet in wb:

@@ -88,11 +88,13 @@ def rows(data):
 def prepare_run(source, expected=None):
     source = Path(source).resolve()
     files, checksums = {}, {}
-    optional = ['run_manifest.json', 'triage_results.json', 'outcome_audit.json', 'MCI_Outcome_Audit.xlsx',
+    optional = ['run_manifest.json', 'triage_results.json', 'expanded_validation.json', 'personnel_validation.json','ambulance_utilization.json','outcome_audit.json', 'MCI_Outcome_Audit.xlsx',
                 'scenario_snapshot/patient_generation.json', 'scenario_snapshot/resource_provenance.json',
                 'scenario_snapshot/fire_support_provenance.json',
                 'scenario_snapshot/research_scenario_provenance.json']
     optional.append('scenario_snapshot/deterioration_randomization.json')
+    optional.append('scenario_snapshot/reference_data_provenance.json')
+    optional.append('scenario_snapshot/resource_expansion_provenance.json')
     solver = source / 'gurobi'
     if solver.exists():
         if solver.is_symlink():
@@ -136,6 +138,8 @@ def prepare_run(source, expected=None):
         raise ValueError('Integrated and standalone summaries differ')
     if summary['validation'] != {'status': 'PASS', 'issues': []}:
         raise ValueError('Only validated runs may be published')
+    if 'personnel_validation.json' in files and load('personnel_validation.json')['status']!='PASS':
+        raise ValueError('Personnel feasibility validation failed')
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Unsupported optimizer')
     if load('scenario_snapshot/config.json') != config:
@@ -149,7 +153,7 @@ def prepare_run(source, expected=None):
         if len(ids) != inventory[f'{table}_selected']:
             raise ValueError(f'{table} count differs from selection metadata')
         requested = config[f'{stem}_count']
-        available = inventory[f'{table}_available']
+        available = inventory.get('ambulances_eligible_after_composition_filter',inventory[f'{table}_available']) if table=='ambulances' else inventory[f'{table}_available']
         if requested != inventory[f'{table}_requested'] or len(ids) != (
                 available if requested is None else min(requested, available)):
             raise ValueError(f'{table} requested/available/selected counts disagree')

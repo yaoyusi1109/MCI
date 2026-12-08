@@ -5,13 +5,16 @@ import math
 import shutil
 from pathlib import Path
 from simulation.patient_progression import validate_stage_intervals, validate_randomization
+from simulation.resource_response import yes
 
 BASE = Path(__file__).resolve().parents[1]
 DEFAULTS = dict(optimization_mode='SEQUENTIAL_DISPATCH', gurobi_mip_gap=0.0,
                 gurobi_mip_gap_abs=0.0, gurobi_reporting_enabled=True,
                 hospital_assignment_policy='NORMAL', patient_count=None,
-                ambulance_count=None, planning_horizon_min=120,
-                reoptimization_interval_min=15, reoptimize_on_state_change=True)
+                ambulance_count=None, green_hold_enabled=True,prepositioned_ambulance_count=None)
+
+# Ignore retired controls when replaying old input snapshots; never rewrite them.
+RETIRED_SETTINGS=('planning_horizon_min','reoptimization_interval_min','reoptimize_on_state_change')
 
 
 def read_rows(path):
@@ -24,6 +27,8 @@ def load_config(scenario):
     for path in (BASE / 'config/model_defaults.json', Path(scenario) / 'config.json'):
         if path.exists():
             config.update(json.loads(path.read_text(encoding='utf-8-sig')))
+    for key in RETIRED_SETTINGS:
+        config.pop(key,None)
     for key in ('patient_count', 'ambulance_count'):
         n = config[key]
         if n is not None and (type(n) is not int or n < 1):
@@ -34,6 +39,16 @@ def load_config(scenario):
             raise ValueError(f'Invalid {key}')
     if type(config['gurobi_reporting_enabled']) is not bool:
         raise ValueError('gurobi_reporting_enabled must be boolean')
+    if type(config['green_hold_enabled']) is not bool:
+        raise ValueError('green_hold_enabled must be boolean')
+    n=config['prepositioned_ambulance_count']
+    if n is not None and (type(n) is not int or n<0):
+        raise ValueError('prepositioned_ambulance_count must be nonnegative or null')
+    for key in ('resource_request_times_min','resource_mobilization_delays_min',
+                'resource_request_overrides_min','mobilization_delay_overrides_min'):
+        mapping=config.get(key,{})
+        if not isinstance(mapping,dict) or any(type(v) not in (int,float) or not math.isfinite(v) or v<0 for v in mapping.values()):
+            raise ValueError(f'Invalid {key}')
     if config['hospital_assignment_policy'] not in ('NORMAL', 'FAIR'):
         raise ValueError('Invalid hospital_assignment_policy')
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
@@ -55,7 +70,17 @@ def select_inventory(scenario, config):
         if len(ids) != len(set(ids)):
             raise ValueError(f'Duplicate {key}')
     p = patients[:config['patient_count']]
-    a = ambulances[:config['ambulance_count']]
+    event=[r for r in ambulances if yes(r.get('prepositioned',False))]
+    others=[r for r in ambulances if not yes(r.get('prepositioned',False))]
+    event_count=config.get('prepositioned_ambulance_count')
+    if event_count is not None and event_count>len(event):
+        raise ValueError('Requested event standby exceeds available inventory')
+    retained=event if event_count is None else event[:event_count]
+    n=config['ambulance_count']
+    if n is not None and n<len(retained):
+        raise ValueError('Requested ambulance count includes standby; explicitly reduce prepositioned_ambulance_count first')
+    ordered=retained+others if event else ambulances
+    a=ordered[:n]
     pids = {r['patient_id'] for r in p}
     aids = {r['ambulance_id'] for r in a}
     u = [r for r in units if r['unit_type'].upper() != 'AMBULANCE' or r['unit_id'] in aids]
@@ -70,6 +95,13 @@ def select_inventory(scenario, config):
     meta = dict(patients_requested=config['patient_count'], patients_available=len(patients), patients_selected=len(p),
                 ambulances_requested=config['ambulance_count'], ambulances_available=len(ambulances), ambulances_selected=len(a),
                 patient_ids=[r['patient_id'] for r in p], ambulance_ids=[r['ambulance_id'] for r in a], selection_policy='FIRST_N')
+    if event:
+        from collections import Counter
+        meta.update(selection_policy='FIRST_N_WITH_PREPOSITIONED_PREFIX',
+            ambulances_eligible_after_composition_filter=len(ordered),
+            prepositioned_ambulances_selected=sum(yes(r.get('prepositioned',False)) for r in a),
+            ambulances_by_category=dict(Counter(r.get('resource_category','UNSPECIFIED') for r in a)),
+            ambulances_by_provider=dict(Counter(r.get('provider','UNSPECIFIED') for r in a)))
     return selected, meta
 
 

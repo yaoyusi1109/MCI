@@ -15,6 +15,7 @@ import subprocess
 from uuid import uuid4
 
 from experiments.generate_patients import write_inventory
+from experiments.prepare_reference_data import build_reference_inventory
 
 BASE = Path(__file__).resolve().parents[1]
 
@@ -89,18 +90,7 @@ def prepare(update_dynamic=False):
         raise ValueError('Expected existing 12 ambulance units plus one fire unit and 28 people')
     refs = [BASE / f'data/reference/{name}_baltimore.csv' for name in ('hospitals','stations')]
     ref_hashes = {p.name: sha(p) for p in refs}
-    old_h = {r['hospital_id']: r for r in read(source / 'hospitals.csv')}
-    old_s = {r['station_id']: r for r in read(source / 'stations.csv')}
-    hospitals, stations = [], []
-    for r in read(refs[0]):
-        old = old_h[r['hospital_id']]
-        hospitals.append({**r, 'available_beds': old['available_beds'],
-            'ambulance_entrance_lat': old.get('ambulance_entrance_lat',''),
-            'ambulance_entrance_lon': old.get('ambulance_entrance_lon','')})
-    for r in read(refs[1]):
-        old = old_s.get(r['station_id'], {})
-        stations.append({**r, 'vehicle_exit_lat': old.get('vehicle_exit_lat') or r['latitude'],
-                         'vehicle_exit_lon': old.get('vehicle_exit_lon') or r['longitude']})
+    hospitals,stations,reference_provenance=build_reference_inventory(source)
     backup = BASE / 'outputs/input_backups' / ('dynamic_' + datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S') + '_' + uuid4().hex[:8])
     backup.mkdir(parents=True, exist_ok=False)
     original_hashes = {p.name: sha(p) for p in source.iterdir() if p.is_file()}
@@ -115,6 +105,8 @@ def prepare(update_dynamic=False):
         csv_write(directory / 'stations.csv', stations)
         effective = {**config, **({'patient_count': 1000, 'random_seed': 42} if directory == target else {})}
         (directory / 'config.json').write_text(json.dumps(effective, indent=2) + '\n', encoding='utf-8')
+        (directory / 'reference_data_provenance.json').write_text(
+            json.dumps({**reference_provenance,'scenario':directory.name},indent=2)+'\n',encoding='utf-8')
     incident = read(target / 'incidents.csv')[0]['incident_id']
     write_inventory(target, 1000, 42, incident)
     new_counts = validate(target)

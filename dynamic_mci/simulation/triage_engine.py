@@ -32,6 +32,7 @@ from simulation.engine import (
 )
 
 from simulation.run_config import load_config, select_inventory, save_inputs
+from simulation.resource_response import initial_response
 
 BASE = Path(__file__).resolve().parents[1]
 DEFAULT_SCENARIO = (
@@ -322,15 +323,10 @@ def run_triage(
                 f"Unknown station {sid} for {uid}"
             )
 
-        origin = get_station_location(
-            stations_by_id[sid]
-        )
-
-        # explain=True also returns per-vertex driving times, so the dashboard can animate the unit.
-        route = get_route(origin, pickup, explain=True)
-
-        dispatch = minutes(unit.get("dispatch_min"))
-        arrival = dispatch + route["travel_minutes"]
+        response=initial_response(unit,stations_by_id[sid],pickup,config,get_route,get_station_location)
+        route=response['route']
+        dispatch=response['dispatch_min']
+        arrival=response['arrival_min']
 
         arrivals[uid] = arrival
 
