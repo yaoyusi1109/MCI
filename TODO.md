@@ -17,6 +17,27 @@ Beds are unlimited for now: every scenario sets `available_beds` to a placeholde
 - [ ] Replace `BED_PLACEHOLDER` in `apply_real_baltimore_data.py` with that model
 - [ ] Describe bed capacity in `MODELS_SUMMARY.md`
 
+## 3. Final-report experiments (40 runs)
+
+Full plan, metrics and output format: `documents/experiment_plan.md`. Run from branch `clean`.
+Every configuration runs as a NORMAL/FAIR pair on the same 300 patients, resources and saved draws (seed 42). Baseline: 49 ambulances, ED capacity fraction 0.29, GREEN hold on, NORMAL observation, 1,440-minute horizon.
+
+Setup
+- [ ] Valhalla reachable at `localhost:8002` on the machine that runs the matrix; record its Gurobi version
+- [ ] Matrix runner: per run, an isolated scenario copy, recomputed capacity (`experiments/hospital_capacity.calculate`), resolved config, triage preview, integrated run, audit, publication
+- [ ] Comparison script: one NORMAL/FAIR side-by-side table (CSV + XLSX) per experiment, including hospital load spread
+
+Runs
+- [ ] E1 Capacity: fraction 0.15 / 0.29 / 0.45 / 0.60 (8 runs)
+- [ ] E2 Ambulance count: first N = 2 / 6 / 12 / 24 / 49, at fractions 0.29 and 0.60 (16 new runs)
+- [ ] E2 Timing: request time for hospital-staged and depot units 0 / 15 / 30 min, N = 49, both fractions (8 new runs)
+- [ ] E4 Robustness: GREEN hold off; DELAYED observation; 100 patients; 1,000 patients (8 runs)
+
+Needs approval first
+- [ ] 1,000-patient cohort: generate and save deterioration draws for patients 301–1,000 (seed 42)
+- [ ] E3 policy improvements (joint batch assignment, capacity-aware hospital choice, GREEN overflow): each is a model change
+- [ ] E1b: relax the trauma designation rule (code change in `treatment_spaces.py`)
+
 ## Owners
 
 - **Alina:** expand the current model to multiple ambulances

@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[table]{xcolor}
+\usepackage[normalem]{ulem}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+% ---------------------------------------------------------------------------
+% Change-tracking markup (remove once the revisions are accepted)
+%   \del{...}  red strike-through : midterm text to DELETE
+%   \add{...}  red text           : NEW text, parameters, objectives or
+%                                   constraints to ADD
+% ---------------------------------------------------------------------------
+\newcommand{\del}[1]{\textcolor{red}{\sout{#1}}}
+\newcommand{\add}[1]{\textcolor{red}{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{Optimizing Patient Routing in Disaster Scenarios for MCI Frameworks\\[2pt]
+\large Final Report (draft)}
+\author{EN.560.450/EN.560.650 Civil \& Systems Engineering/Operations Research\\
+Kimia Ghobadi\\
+Brianna Monti, Xuzhe Zhi, Yusi Yao, Andzani Mthenjane}
+\date{Draft started December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Revision note (remove before submission)}
+This draft carries over the \emph{Assignment Model} section of the midterm report
+and marks the changes needed to match the solver used for our dynamic results
+(repository commit \code{7fd5398}):
+\begin{itemize}[nosep]
+  \item solver: \path{dynamic_mci/simulation/gurobi_dispatch.py}, function \code{choose\_dispatch};
+  \item caller: \path{dynamic_mci/simulation/integrated_scheduler.py};
+  \item midterm batch model, still in the code:\\ \path{dynamic_mci/optimization/optimizer/mci_ambulance_gurobi.py}.
+\end{itemize}
+Markup: \del{red strike-through} = delete; \add{red text} = add; black = unchanged
+from the midterm and consistent with the code.
+
+The midterm text is kept wherever it is still correct; only changes that affect
+the model are marked.
+
+\section{Scope}
+\emph{To be written.}
+
+\section{Data}
+\emph{To be written.}
+
+\section{Methods}
+\emph{To be written.}
+
+\section{Assignment Model (Gurobi)}
+
+At each decision time $\tau$ the assignment model assigns the ambulances that
+are free at the casualty collection point (CCP) to waiting patients and
+hospitals, at most one patient per ambulance. After an ambulance delivers its
+patient and returns to the CCP, the model is re-solved with the updated
+patients, hospital beds and ambulances.
+
+\subsection{Sets and Parameters}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.2cm}p{3.3cm}L@{}}
+\toprule
+Symbol & Code & Meaning \\
+\midrule
+$p \in P_\tau$ & \code{P} & Patients triaged, waiting and needing transport at decision time $\tau$ ($r_p \le \tau$) \\
+$P^c_\tau$ & & Patients in $P_\tau$ with triage tag $c\in\{\text{RED, YELLOW, GREEN}\}$ \\
+$k \in K_\tau$ & \code{A} & Ambulances free at the CCP at time $\tau$ \\
+$h \in H_\tau$ & \code{H} & Hospitals with at least one free bed \\
+$r_p$ & \code{ready\_min} & Readiness time of patient $p$ (time its triage is complete) \\
+\add{$w_p$} & & \add{Waiting time of patient $p$, $w_p=\max(0,\tau-r_p)$} \\
+$\ell$ & \code{loading\_minutes} & Loading time at the CCP \\
+$d_h$ & \code{travel\_times[h]} & Travel time from the CCP to hospital $h$ (from Valhalla) \\
+$c_h$ & \code{available\_beds[h]} & Free beds at hospital $h$ \\
+$g_{ph}\in\{0,1\}$ & \code{compatible} & 1 if hospital $h$ may receive patient $p$'s triage tag \\
+$\tau$ & \code{current\_time} & Current decision time (minutes since start) \\
+\add{$h^{\text{last}}$} & \add{\code{last\_hospital}} & \add{Hospital of the most recent committed assignment, across the whole fleet (FAIR only)} \\
+\bottomrule
+\end{tabularx}
+}
+
+\subsection{Decision Variables}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.2cm}p{3.3cm}L@{}}
+\toprule
+Variable & Type & Meaning \\
+\midrule
+$x_{pkh}$ & Binary & 1 if ambulance $k$ takes patient $p$ to hospital $h$ in this batch \\
+$z_p$ & Binary & 1 if patient $p$ is assigned in this batch \\
+$C$ & Continuous, $\ge 0$ & Makespan: latest hospital arrival in this batch \\
+\bottomrule
+\end{tabularx}
+}
+
+\subsection{Objective}
+
+Lexicographic (Gurobi multi-objective), with priorities
+\del{(4) $>$ (1) $>$ (2) $>$ (3)}
+\add{(1) $>$ (2) $>$ (3) $>$ (5) $>$ (4) $>$ (6)}:
+\begin{align*}
+&(1)\ \max \sum_{p\in P^{\text{RED}}_\tau} z_p
+&&(2)\ \max \sum_{p\in P^{\text{YELLOW}}_\tau} z_p
+&&(3)\ \max \sum_{p\in P^{\text{GREEN}}_\tau} z_p
+&&(4)\ \min C
+\end{align*}
+\add{%
+\vspace{-1.2em}
+\begin{align*}
+&(5)\ \max \sum_{p\in P_\tau} w_p\, z_p
+&&(6)\ \min \sum_{p\in P_\tau}\sum_{k\in K_\tau}\sum_{h\in H_\tau} d_h\, x_{pkh}
+\end{align*}%
+}
+\add{Objective (5) chooses which patients to send within a triage tag
+(longest-waiting first); the midterm model left this choice arbitrary.
+Objective (6) sends every patient to its nearest feasible hospital, not only
+the patient who sets $C$. Any remaining ties are broken by a fixed
+patient/hospital order.}
+
+\subsection{Constraints}
+
+\textbf{C1.} Each patient is transported at most once. $z_p$ records whether
+patient $p$ is transported, so the lexicographic objective can leave a patient
+unserved when beds or ambulances run out.
+\[ \sum_{k\in K_\tau}\sum_{h\in H_\tau} x_{pkh} = z_p \quad \forall p\in P_\tau \]
+
+\textbf{C2.} Each ambulance carries at most one patient.
+\[ \sum_{p\in P_\tau}\sum_{h\in H_\tau} x_{pkh} \le 1 \quad \forall k\in K_\tau \]
+
+\textbf{C3.} Hospital bed capacity.
+\[ \sum_{p\in P_\tau}\sum_{k\in K_\tau} x_{pkh} \le c_h \quad \forall h\in H_\tau \]
+
+\textbf{C4.} Hospital compatibility. A hospital with no route from the CCP is
+also excluded ($x_{pkh}=0$).
+\[ x_{pkh} \le g_{ph} \quad \forall p\in P_\tau,\ k\in K_\tau,\ h\in H_\tau \]
+
+\textbf{C5.} Makespan. A patient sent to hospital $h$ at decision time $\tau$
+arrives at $\tau+\ell+d_h$. $C$ cannot be earlier than any of these arrivals,
+so it equals the latest hospital arrival in this batch.
+\[ C \ge (\tau+\ell+d_h)\, x_{pkh} \quad \forall p\in P_\tau,\ k\in K_\tau,\ h\in H_\tau \]
+
+\add{\textbf{C6. FAIR hospital policy} (optional; off under the NORMAL policy
+used in our main runs). Assignments are committed in ambulance-ID order, and
+two consecutive assignments, fleet-wide, may not go to the same hospital. The
+exception is a patient whose only feasible hospital is $h^{\text{last}}$.
+$h^{\text{last}}$ is updated when an assignment is committed, not when the
+patient arrives.}
+
+\textbf{Variable domains.} $x_{pkh}, z_p\in\{0,1\}$ and $C\ge 0$.
+
+\subsection*{\add{Solution method}}
+\add{The code solves this model sequentially rather than jointly. At time $\tau$
+the ambulances in $K_\tau$ are taken in ID order. For each ambulance $k$, a
+small Gurobi MIP selects exactly one feasible pair $(p,h)$, ranking pairs
+lexicographically by (i) triage priority (RED~3, YELLOW~2, GREEN~1),
+(ii) waiting time $w_p$, (iii) travel time $d_h$, and (iv) a fixed tie-break
+order. The bed is reserved and the patient removed from $P_\tau$ before the
+next ambulance is solved, so C1--C4 hold across the whole batch.}
+
+\add{\emph{Relation to the joint model.} Suppose no hospital runs short of beds
+and compatibility depends only on the triage tag. Then the sequential solution
+is optimal for (1)--(6): it sends as many RED, then YELLOW, then GREEN patients
+as there are free ambulances, chooses the longest-waiting patients within a
+tag, and sends each patient to the nearest hospital, which also minimises $C$.
+If beds are scarce, the sequential solution can be worse than a joint
+solution. For example, an early patient may take the last bed at a hospital
+that was the only option for a later patient. Each solve is optimal for one
+dispatch only (relative and absolute MIP gaps are 0); this does not imply
+optimality for the whole incident.}
+
+\section{Summary of changes}
+\begin{enumerate}[nosep]
+  \item Fix the priority order (the midterm listed makespan first).
+  \item Add objective (5), waiting time, and objective (6), travel time to the nearest feasible hospital.
+  \item Add constraint C6, the optional FAIR policy, and parameters $w_p$ and $h^{\text{last}}$.
+  \item Add the ``Solution method'' paragraph: sequential solves, when they match the joint model, and when they can be worse.
+\end{enumerate}
+Everything else (Sets and Parameters except $w_p$ and $h^{\text{last}}$, Decision Variables, objectives (1)--(4), constraints C1--C5) is unchanged from the midterm.
+
+\section{Results}
+\emph{To be written.}
+
+\section*{References}
+Repoussis, P.P., Paraskevopoulos, D.C., Vazacopoulos, A. and Hupert, N. (2016).
+`Optimizing emergency preparedness and resource utilization in mass-casualty
+incidents', \emph{European Journal of Operational Research}, 255, pp.~531--544.
+doi:10.1016/j.ejor.2016.05.047.
+
+\end{document}
