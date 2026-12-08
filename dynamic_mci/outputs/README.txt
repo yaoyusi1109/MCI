@@ -1,6 +1,20 @@
 Published MCI research outputs
 
-Latest 1,000-patient NORMAL run:
+Latest 300-patient Dynamic NORMAL run:
+published/dynamic_300_stage_intervals_normal/integrated_20261208_003809_1d1d9c1a/
+
+300 synthetic patients: 3 BLACK, 21 RED, 75 YELLOW, 201 GREEN.
+12 ambulance/EMS units plus three fire units, 36 personnel, 14 hospitals.
+Current-triage deterioration intervals: GREEN 360, YELLOW 180, RED 60 exposure
+minutes. Stage exposure resets after transition; stabilization slows exposure.
+108 delivered; 192 expectant; zero remaining; delivery makespan 616.5 minutes.
+Validation PASS; 108 optimal dispatch solves; 127/127 routes successful.
+These are synthetic assumptions, not clinically validated waiting-time limits.
+The earlier run used the initial category's interval for subsequent stages;
+its outcomes are not directly comparable to this current-category model.
+Nine delivered patients reached modeled true BLACK; see MCI_Outcome_Audit.xlsx.
+
+Earlier 1,000-patient NORMAL run (preserved):
 published/gold_normal/integrated_20261208_000248_caa7dc25/
 
 Open or download MCI_Dynamic_Results.xlsx for the simulation report.
@@ -8,7 +22,7 @@ Open MCI_Outcome_Audit.xlsx for the distinction between modeled BLACK states,
 expectant dispositions and delivered patients. GitHub requires downloading Excel
 workbooks; use its Download raw file control.
 
-Run: 1,000 synthetic patients, seed 42; 12 ambulance/EMS units plus one fire unit,
+Earlier run: 1,000 synthetic patients, seed 42; 12 ambulance/EMS units plus one fire unit,
 28 personnel, 14 hospitals and 99 reference station locations (12 active stations).
 NORMAL policy, sequential Gurobi dispatch, zero configured relative/absolute gaps.
 72 delivered; 928 expectant; zero remaining; delivery makespan 402.75 minutes.

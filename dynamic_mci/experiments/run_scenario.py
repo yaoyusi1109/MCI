@@ -75,6 +75,8 @@ def execute(scenario_name, horizon=None):
         'working_tree_has_uncommitted_changes': bool(subprocess.check_output(['git','status','--porcelain'],cwd=BASE,text=True).strip()),
         'scenario_sha256': original,
         'execution_tool_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'simulation_code_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                   for p in sorted((BASE / 'simulation').glob('*.py'))},
         'runtime_seconds': {'total_including_imports_triage_routing_solver_reports': time.perf_counter()-started,
                             'triage': triage_seconds, 'integrated_simulation': simulation_seconds,
                             'summed_gurobi_solver': sum(d.get('solver_runtime_sec',0) for d in result['optimizer_decisions'])},

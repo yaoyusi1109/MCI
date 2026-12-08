@@ -4,6 +4,7 @@ import json
 import math
 import shutil
 from pathlib import Path
+from simulation.patient_progression import validate_stage_intervals
 
 BASE = Path(__file__).resolve().parents[1]
 DEFAULTS = dict(optimization_mode='SEQUENTIAL_DISPATCH', gurobi_mip_gap=0.0,
@@ -37,6 +38,7 @@ def load_config(scenario):
         raise ValueError('Invalid hospital_assignment_policy')
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Only SEQUENTIAL_DISPATCH is implemented in this checkpoint')
+    validate_stage_intervals(config.get('deterioration_minutes_by_triage'))
     return config
 
 

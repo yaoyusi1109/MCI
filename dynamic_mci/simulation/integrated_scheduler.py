@@ -23,11 +23,11 @@ from simulation.gurobi_dispatch import choose_dispatch
 from simulation.run_config import load_config, select_inventory, save_inputs
 from simulation import road_events
 from simulation.route_precalculator import publish_routes
+from simulation.patient_progression import advance_patient
 
 BASE = Path(__file__).resolve().parents[1]
 STEP = 0.75
 EPS = 1e-7
-NEXT = {'GREEN': 'YELLOW', 'YELLOW': 'RED', 'RED': 'BLACK'}
 RANK = {'RED': 0, 'YELLOW': 1, 'GREEN': 2, 'BLACK': 3}
 
 
@@ -357,25 +357,8 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
         log(0, 'COMMAND_CONTINUITY_WARNING', ambulance_id=aid,
             reason='Ambulance crew holds incident command; transport blocked')
     def advance(p, start, end, stabilizing):
-        if p['true'] == 'BLACK' or p['status'] in ('DELIVERED', 'IN_TRANSPORT', 'EXPECTANT', 'LOADING'):
-            return
-        t = max(start, p['assessed'])
-        if t >= end - EPS:
-            return
-        factor = p['mult'] if stabilizing else 1.0
-        if stabilizing:
-            p['care_min'] += end - t
-        while t < end - EPS and p['true'] != 'BLACK':
-            dt = min(end - t, max(0.0, (p['threshold'] - p['exposure']) / factor))
-            p['exposure'] += dt * factor
-            t += dt
-            if p['exposure'] >= p['threshold'] - EPS:
-                old = p['true']
-                p['true'] = NEXT[old]
-                p['transition_count'] += 1
-                p['exposure'] = 0.0
-                log(t, 'PATIENT_STATE_CHANGED', patient_id=p['id'], from_triage=old, to_triage=p['true'], observed_triage=p['observed'])
-                # Do not use hidden true state to remove a patient from the observed queue.
+        advance_patient(p, start, end, stabilizing, log,
+                        config.get('deterioration_minutes_by_triage'))
     def release_crew(aid, t):
         for wid in crews[aid]:
             staff[wid]['role'] = 'AVAILABLE'

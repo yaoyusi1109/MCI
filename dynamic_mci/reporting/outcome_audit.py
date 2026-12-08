@@ -29,7 +29,7 @@ def summarize(result):
             'The existing simulator can deliver a patient whose true or observed state is BLACK; this report does not change commitment or observation behavior.',
             'Final observed triage is not necessarily the optimizer-known triage at assignment.',
             'Neither BLACK nor expectant establishes death; delivery does not establish survival.',
-            'Clinical simulation and sequential optimizer are unchanged.'],
+            'This audit only reports outcomes; it does not change the simulation or optimizer.'],
     }
 
 

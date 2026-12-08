@@ -1,0 +1,58 @@
+{
+  "active_scenario": "camden_yards_dynamic",
+  "user_authorized_patient_replacement": true,
+  "source_patient_cohort": "camden_yards_gold first 300 patients, seed 42",
+  "copied_from_prepared_scenario": "camden_yards_gold_300_slower",
+  "patient_count": 300,
+  "initial_triage_distribution": {
+    "GREEN": 201,
+    "YELLOW": 75,
+    "RED": 21,
+    "BLACK": 3
+  },
+  "stabilization_multiplier": 0.5,
+  "parameter_classification": "Synthetic current-triage deterioration intervals; not clinically validated. Legacy per-patient intervals remain the default for scenarios without the explicit map.",
+  "backup_relative_to_application": "outputs/input_backups/dynamic_300_20261208_003323_f45a2317",
+  "original_dynamic_sha256": {
+    "ambulances.csv": "b98966e2bdca5af60073e51084adbabe0a66caf1a86e8b5475ca7c843c997562",
+    "config.json": "737f64e9856d8176214b5c5f6545789b679cce35adad34df8f64944d2f713f0d",
+    "ems_personnel.csv": "49e049b0c478e5ac11a3b52b5358eb65a6ffeb33084b99dfb3c83d44658151d0",
+    "fire_support_provenance.json": "d5c15a4660390ff2840be48cd57e1cf3c24896e377e995b9e84dfd590068ed50",
+    "hospitals.csv": "7394b80077a89a386971c8d1dceff159b55b37fa9ce58a2607f9bc4ccc25b04d",
+    "hospital_compatibility.csv": "20b9ed00a1ee74583401a3be8928687eb617373f632de349cdbb34302276f8ea",
+    "incidents.csv": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467",
+    "patients.csv": "df253d8c175c1118ec070636b8efd384c71528e5118c7595ef55431d8e957309",
+    "patient_dynamics.csv": "d13e2146994902f99317c6f71afc0ac378498f8d624c2fb8689db5ca1ab5ee27",
+    "resource_requests.csv": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67",
+    "response_units.csv": "67dec60df47bb1ec1f9f21353e7b12e228c5a781e5954ab06993219c1bbe4c2a",
+    "road_conditions.csv": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b",
+    "stations.csv": "4bfd91b72b478433ce7343581f8c970d8336279e127d2db16c91bbf31dd6d19d"
+  },
+  "unchanged_resource_files": [
+    "ambulances.csv",
+    "response_units.csv",
+    "ems_personnel.csv",
+    "stations.csv",
+    "hospitals.csv",
+    "hospital_compatibility.csv",
+    "incidents.csv"
+  ],
+  "updated_input_sha256": {
+    "patients.csv": "77798f3283212d6b03858a928cef30bcdb3739f068e3b5a198e057ff46e7e349",
+    "patient_dynamics.csv": "7c1add21421ef1481a321b2c92164599f67f05d0ea5dd4b75829834864bf12b9",
+    "patient_generation.json": "d655235412de68260cc456e1941236c1961827d7af939d0fed01aa2c02b39909",
+    "config.json": "21c604534d8cfa69e0917d796c8bebebf5c674d6dd49f7c7bdf9c9c1b5c1a6a1"
+  },
+  "resources": {
+    "ambulances": 12,
+    "fire_ems_units": 3,
+    "personnel": 36
+  },
+  "hospital_assignment_policy": "NORMAL",
+  "deterioration_minutes_by_current_triage": {
+    "GREEN": 360,
+    "YELLOW": 180,
+    "RED": 60
+  },
+  "stage_interval_update_backup": "outputs/input_backups/dynamic_stage_clocks_20261208_003757_aaa16a2c"
+}
