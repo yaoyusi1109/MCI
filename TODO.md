@@ -17,7 +17,7 @@ Beds are unlimited for now: every scenario sets `available_beds` to a placeholde
 - [ ] Replace `BED_PLACEHOLDER` in `apply_real_baltimore_data.py` with that model
 - [ ] Describe bed capacity in `MODELS_SUMMARY.md`
 
-## 3. Final-report experiments (40 runs)
+## 3. Final-report experiments (40 runs) — done 2026-12-08
 
 Full plan, metrics and output format: `documents/experiment_plan.md`. Run from branch `clean`.
 Every configuration runs as a NORMAL/FAIR pair on the same 300 patients, resources and saved draws (seed 42). Baseline: 49 ambulances, ED capacity fraction 0.29, GREEN hold on, NORMAL observation, 1,440-minute horizon.
@@ -28,14 +28,22 @@ Setup
 - [x] Comparison script `reporting/final_report_comparison.py`: per-experiment comparison, paired FAIR minus NORMAL, XLSX, index README
 
 Runs
-- [ ] E1 Capacity: fraction 0.15 / 0.29 / 0.45 / 0.60 (8 runs)
-- [ ] E2 Ambulance count: first N = 2 / 6 / 12 / 24 / 49, at fractions 0.29 and 0.60 (16 new runs)
-- [ ] E2 Timing: request time for hospital-staged and depot units 0 / 15 / 30 min, N = 49, both fractions (8 new runs)
-- [ ] E4 Robustness: GREEN hold off; DELAYED observation; 100 patients; 1,000 patients (8 runs)
+- [x] E1 Capacity: fraction 0.15 / 0.29 / 0.45 / 0.60 (8 runs)
+- [x] E2 Ambulance count: first N = 2 / 6 / 12 / 24 / 49, at fractions 0.29 and 0.60 (16 new runs)
+- [x] E2 Timing: request time for hospital-staged and depot units 0 / 15 / 30 min, N = 49, both fractions (8 new runs)
+- [x] E4 Robustness: GREEN hold off; DELAYED observation; 100 patients; 1,000 patients (8 runs)
+
+Results
+- [x] All 40 runs audited PASS (59 checks each); 5,679 Gurobi solves, all OPTIMAL
+- [x] Comparison tables: `dynamic_mci/results/final_report_experiments/<experiment>/comparison.csv|xlsx`, `paired_differences.csv`
+- [x] Findings and tables: `documents/experiment_results.md`; Results draft in `documents/final_report/final_report.tex`
+- [ ] Repeat the main comparisons over several random seeds (single-seed results cannot separate small effects from noise)
+- [ ] Decide how to treat crew reassessment vs transport priority at low fleet sizes (N = 2, 6)
+- [ ] Push the local commits on `clean`
 
 Needs approval first
-- [ ] 1,000-patient cohort: generate and save deterioration draws for patients 301–1,000 (seed 42)
-- [ ] E3 policy improvements (joint batch assignment, capacity-aware hospital choice, GREEN overflow): each is a model change
+- [x] 1,000-patient cohort: separate scenario `camden_yards_dynamic_1000` (`experiments/build_cohort_1000.py`); patients 1–300 and their draws identical to Dynamic
+- [ ] E3 policy improvements (joint batch assignment, capacity-aware hospital choice, GREEN overflow): each is a model change. Results point to GREEN overflow into unused monitored spaces as the largest lever
 - [ ] E1b: relax the trauma designation rule (code change in `treatment_spaces.py`)
 
 ## Owners

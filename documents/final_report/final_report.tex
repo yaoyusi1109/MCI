@@ -182,7 +182,67 @@ optimality for the whole incident.}
 Everything else (Sets and Parameters except $w_p$ and $h^{\text{last}}$, Decision Variables, objectives (1)--(4), constraints C1--C5) is unchanged from the midterm.
 
 \section{Results}
-\emph{To be written.}
+\emph{Draft generated from the 40-run matrix (details in \path{documents/experiment_results.md}).
+Each cell gives NORMAL / FAIR on the same patients and seed-42 deterioration draws (1{,}440-minute
+horizon). Each configuration is a single run, so differences of a few patients or minutes are within
+noise. Expectant is a modelled disposition, not death.}
+
+{\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\linewidth}{@{}Lrrrcrr@{}}
+\toprule
+Setting & Delivered & Expectant & Unserved & Cleared & Last delivery & Mean RED delivery \\
+ & & & & & (min) & (min) \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{E1: capacity fraction, 49 ambulances}}\\
+0.15 & 68 / 68 & 153 / 153 & 79 / 79 & no & 159.8 / 158.2 & 38.0 / 37.2 \\
+0.29 & 133 / 133 & 97 / 98 & 70 / 69 & no & 264.8 / 264.8 & 31.7 / 32.1 \\
+0.45 & 213 / 213 & 40 / 40 & 47 / 47 & no & 426.8 / 440.2 & 28.2 / 32.1 \\
+0.60 & 279 / 279 & 3 / 3 & 18 / 18 & no & 1417.5 / 1401.8 & 28.2 / 32.1 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{E2: ambulances / capacity fraction}}\\
+2 / 0.29 & 13 / 12 & 254 / 254 & 33 / 34 & no & 1418.2 / 1424.2 & 14.2 / 22.5 \\
+6 / 0.29 & 61 / 60 & 206 / 207 & 33 / 33 & no & 1413.0 / 1415.2 & 40.8 / 53.0 \\
+12 / 0.29 & 133 / 133 & 159 / 160 & 8 / 7 & no & 1268.2 / 1289.2 & 55.2 / 58.4 \\
+24 / 0.29 & 133 / 133 & 119 / 119 & 48 / 48 & no & 615.0 / 612.8 & 58.1 / 60.9 \\
+2 / 0.60 & 13 / 12 & 254 / 254 & 33 / 34 & no & 1418.2 / 1424.2 & 14.2 / 22.5 \\
+6 / 0.60 & 69 / 66 & 199 / 201 & 32 / 33 & no & 1437.8 / 1431.8 & 40.8 / 53.0 \\
+12 / 0.60 & 155 / 154 & 113 / 114 & 32 / 32 & no & 1428.8 / 1431.0 & 55.2 / 58.4 \\
+24 / 0.60 & 245 / 247 & 55 / 53 & 0 / 0 & yes & 1044.0 / 1040.2 & 54.5 / 60.9 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{E2: private-unit request delay (min), 49 ambulances, capacity 0.29}}\\
+15 & 133 / 133 & 100 / 100 & 67 / 67 & no & 280.5 / 278.2 & 44.4 / 44.8 \\
+30 & 133 / 133 & 102 / 101 & 65 / 66 & no & 294.8 / 293.2 & 55.2 / 55.6 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{E4: robustness, 49 ambulances, capacity 0.29}}\\
+GREEN hold off & 133 / 133 & 97 / 98 & 70 / 69 & no & 264.8 / 264.8 & 31.7 / 32.1 \\
+DELAYED observation & 133 / 133 & 97 / 98 & 70 / 69 & no & 264.8 / 264.8 & 31.7 / 32.1 \\
+100 patients & 96 / 96 & 1 / 1 & 3 / 3 & no & 1373.2 / 1373.2 & 18.5 / 22.1 \\
+1,000 patients & 133 / 133 & 697 / 697 & 170 / 170 & no & 375.0 / 372.0 & 61.6 / 72.7 \\
+\bottomrule
+\end{tabularx}
+}
+
+\medskip
+\noindent Main observations:
+\begin{itemize}[nosep]
+  \item \textbf{Capacity binds.} With 49 ambulances, deliveries rise from 68 to 279 as the availability
+    fraction rises from 0.15 to 0.60. Every patient unserved at the horizon in the 300-patient runs was
+    initially GREEN. Non-monitored space runs out, while 101--226 monitored spaces stay unused, almost all
+    at hospitals that RED/YELLOW patients may not use.
+  \item \textbf{Fleet size trades expectant for unserved once beds bind.} At 0.29, 12, 24 and 49
+    ambulances all deliver 133 patients. More ambulances lower the expectant count (159 to 97) and raise
+    the unserved count (8 to 70). With 2 or 6 ambulances, crew reassessment work limits transport.
+  \item \textbf{Request timing.} Requesting private units 15 or 30 minutes later delays mean RED delivery
+    by about 13 and 24 minutes at 0.29.
+  \item \textbf{FAIR vs NORMAL.} When all compatible beds fill, both policies fill the same beds, so total
+    travel and load spread are identical. FAIR makes mean RED delivery later by up to 12 minutes, with no
+    consistent change in delivered or expectant counts.
+  \item \textbf{GREEN hold and DELAYED observation} had no effect here: urgent patients always occupied
+    the fleet until minute 126, and no reassessment changed an observed triage before the release time.
+  \item \textbf{Computation.} 5{,}679 dispatch MILPs, all OPTIMAL with zero gaps; 6.7~ms on average per
+    solve. Optimality applies to each single dispatch, not to the incident.
+\end{itemize}
 
 \section*{References}
 Repoussis, P.P., Paraskevopoulos, D.C., Vazacopoulos, A. and Hupert, N. (2016).

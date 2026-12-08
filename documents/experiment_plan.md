@@ -1,4 +1,7 @@
-# Final-report experiment plan (draft, not yet approved to run)
+# Final-report experiment plan
+
+Status 2026-12-08: all 40 runs completed and audited PASS. Results and findings are in
+`documents/experiment_results.md`; comparison tables are in `dynamic_mci/results/final_report_experiments/`.
 
 Drafted 2026-12-07; runs start from branch `clean` (`origin/clean` at `aebf979` plus the local `.gitignore` commit `f0fb903`).
 The reference run is the published ED-capacity FAIR experiment
@@ -112,16 +115,18 @@ One 300-patient run currently takes about 40 s of computation.
 - Raw runs, local and git-ignored: `dynamic_mci/outputs/<scenario copy>/integrated_tests/<run_id>/`,
   with triage previews in `.../triage_tests/<run_id>/` and isolated inputs and backups under
   `dynamic_mci/outputs/<controls>/<token>/`.
-- Published screened copies, committed to git: each run once under
+- Published screened copies: each run once under
   `dynamic_mci/results/final_report_experiments/runs/<run_key>/<run_id>/`, where `<run_key>` encodes the
   setting and policy, e.g. `frac029_N49_req00_P300_fair`. Settings shared by several experiments
   (for example the 0.29 / 49-ambulance baseline) are run once and reused.
+  Git tracks only the lightweight files of each run. Full outputs (about 120 MB per run, 4.3 GB in total)
+  stay local; see `dynamic_mci/.gitignore`.
 - Per experiment: `dynamic_mci/results/final_report_experiments/<experiment>/comparison.csv`,
   `paired_differences.csv` (FAIR minus NORMAL) and `comparison.xlsx`, plus an index `README.md`.
 - Commands, from `dynamic_mci/`:
   `python -B -m experiments.run_final_report_matrix --run all`, then
   `python -B -m reporting.final_report_comparison`.
-- The runner currently defines 38 runs; the 1,000-patient pair is added once its draws are approved.
+- The runner defines 40 runs. The 1,000-patient pair uses the separate scenario `camden_yards_dynamic_1000`.
 
 ## 4. Readiness check on `clean` (2026-12-08)
 
