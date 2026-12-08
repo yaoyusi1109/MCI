@@ -36,6 +36,12 @@ from simulation.run_config import load_config, select_inventory, read_rows
 from simulation.treatment_spaces import capacity_inputs
 
 SOURCE = BASE / 'data/scenarios/camden_yards_dynamic'
+SOURCE_1000 = BASE / 'data/scenarios/camden_yards_dynamic_1000'  # experiments/build_cohort_1000.py
+
+
+def source_for(setting):
+    """The 300-patient active scenario, or its separate 1,000-patient extension."""
+    return SOURCE if setting['patients'] <= 300 else SOURCE_1000
 ROUTE_CACHE = 'data/route_cache/camden_yards_valhalla_routes.json'
 DEFAULT_RESULTS = BASE / 'results/final_report_experiments'
 CONTROLS = BASE / 'outputs/final_report_controls'
@@ -64,7 +70,7 @@ def matrix():
         'E1_capacity': [s(fraction=f) for f in (0.15, 0.29, 0.45, 0.60)],
         'E2_ambulances': [s(fraction=f, ambulances=n) for f in (0.29, 0.60) for n in (2, 6, 12, 24, 49)],
         'E2_timing': [s(fraction=f, request_min=r) for f in (0.29, 0.60) for r in (0, 15, 30)],
-        'E4_robustness': [s(), s(green_hold=False), s(observation='DELAYED'), s(patients=100)],
+        'E4_robustness': [s(), s(green_hold=False), s(observation='DELAYED'), s(patients=100), s(patients=1000)],
     }
     runs = {}
     for name, settings in experiments.items():
@@ -93,9 +99,10 @@ def prepare(spec, batch):
     control = CONTROLS / batch / spec['key']
     isolated = control / 'inputs' / f"frx_{spec['key']}"
     control.mkdir(parents=True, exist_ok=False)
-    source_hashes = hashes(SOURCE)
-    shutil.copytree(SOURCE, isolated)
-    base = load_config(SOURCE)
+    source = source_for(setting)
+    source_hashes = hashes(source)
+    shutil.copytree(source, isolated)
+    base = load_config(source)
     effective = {**base,
                  'hospital_assignment_policy': policy,
                  'patient_count': setting['patients'],
@@ -146,7 +153,7 @@ def prepare(spec, batch):
         'status': 'PREFLIGHT_PASS', 'matrix_batch': batch, 'run_key': spec['key'],
         'experiments': spec['experiments'], 'setting': setting, 'policy': policy,
         'scenario': isolated.name,
-        'source_scenario_relative_to_application': SOURCE.relative_to(BASE).as_posix(),
+        'source_scenario_relative_to_application': source.relative_to(BASE).as_posix(),
         'experiment_scenario_relative_to_application': isolated.relative_to(BASE).as_posix(),
         'source_scenario_sha256': source_hashes, 'experiment_input_sha256': hashes(isolated),
         'resolved_config': resolved, 'inventory_selection': inventory,
