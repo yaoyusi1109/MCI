@@ -95,6 +95,18 @@ def prepare_run(source, expected=None):
     optional.append('scenario_snapshot/deterioration_randomization.json')
     optional.append('scenario_snapshot/reference_data_provenance.json')
     optional.append('scenario_snapshot/resource_expansion_provenance.json')
+    optional.extend(('baseline_preflight.json','stage_execution.json','baseline_summary.json',
+        'baseline_validation.json','baseline_report.txt','baseline_analysis_manifest.json',
+        'MCI_Baseline_Analysis.xlsx','patient_outcome_transitions.csv','delivery_statistics.csv',
+        'hospital_utilization.csv','ambulance_category_utilization.csv',
+        'personnel_activity_utilization.csv','personnel_utilization.csv',
+        'triage_preview/triage_results.json','triage_preview/resolved_config.json',
+        'triage_preview/inventory_selection.json',
+        'analysis_revisions/initial_cycle_audit/baseline_validation.json',
+        'analysis_revisions/initial_cycle_audit/revision_reason.json',
+        'analysis_code/experiments/run_expanded_baseline.py',
+        'analysis_code/reporting/baseline_report.py',
+        'analysis_code/tests/test_baseline_report.py'))
     solver = source / 'gurobi'
     if solver.exists():
         if solver.is_symlink():
@@ -140,6 +152,8 @@ def prepare_run(source, expected=None):
         raise ValueError('Only validated runs may be published')
     if 'personnel_validation.json' in files and load('personnel_validation.json')['status']!='PASS':
         raise ValueError('Personnel feasibility validation failed')
+    if 'baseline_validation.json' in files and load('baseline_validation.json')['status']!='PASS':
+        raise ValueError('Full baseline validation failed')
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Unsupported optimizer')
     if load('scenario_snapshot/config.json') != config:

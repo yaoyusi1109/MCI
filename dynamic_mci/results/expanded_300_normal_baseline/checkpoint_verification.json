@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "verified_at_utc": "2026-12-08T02:45:08.238719+00:00",
+  "parent_checkpoint": "16c7f9d4101800f901fb989d4244427b2f411489",
+  "approved_push_target": "origin/brianna-dynamic-mci",
+  "software_tests": {
+    "original_checkpoint_tests_preserved_and_passed": 48,
+    "additional_tests_passed": 5,
+    "total_tests_passed": 53,
+    "expected_failures": 0
+  },
+  "full_run_validation": {
+    "previously_reported_primary_count": 31,
+    "actual_primary_count": 30,
+    "all_primary_checks_recomputed_and_passed": true,
+    "supplemental_reconciliation_checks": {
+      "committed_assignments_equal_reservations": true,
+      "admission_patient_hospital_pairs_equal_deliveries": true,
+      "admissions_by_hospital_equal_final_occupancy": true,
+      "all_reservations_resolved": true,
+      "all_ambulances_returned": true,
+      "all_three_excel_workbooks_open": true
+    },
+    "count_correction": "Earlier conversational and README count of 31 was incorrect. Preserved validation artifact contains 30 passing primary checks, plus six separately recorded and reverified supplemental checks."
+  },
+  "resource_counts": {
+    "patients": 300,
+    "ambulances": 49,
+    "fire_ems_units": 3,
+    "personnel": 110,
+    "estimated_allocatable_beds": 1371
+  },
+  "source_input_sha256": {
+    "ambulances.csv": "a0396327ae87a30d07b92cc4abe0c8167d84708e9ed6884327b66039698f32cb",
+    "config.json": "e06ca3ec628cbf964131af5d756da8f1f3f7d55e6bff8d87b04c17ceb29c44a6",
+    "deterioration_randomization.json": "445f1f18866ee964937b97cee7cecab9dc37d904508a6ee5ee644925556b0b4a",
+    "ems_personnel.csv": "1fa9f987234f5fbd97a1a93aca00dda0b810926e171e0107d15d8c7b9262b1fd",
+    "fire_support_provenance.json": "d5c15a4660390ff2840be48cd57e1cf3c24896e377e995b9e84dfd590068ed50",
+    "hospitals.csv": "3c54b638191109c9a48a0b2588bb9ea9df4d6a2ec8995e11b9c29271b98bcf2c",
+    "hospital_compatibility.csv": "20b9ed00a1ee74583401a3be8928687eb617373f632de349cdbb34302276f8ea",
+    "incidents.csv": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467",
+    "patients.csv": "77798f3283212d6b03858a928cef30bcdb3739f068e3b5a198e057ff46e7e349",
+    "patient_dynamics.csv": "6de0ac0bb5359a6c7978f974bb3c445b85b985677a84b78d3ca4a8ed74b589e6",
+    "patient_generation.json": "f7ed09b2df216646bb6e5c31cfc95746244a4a392453ec69eabfee343540316e",
+    "reference_data_provenance.json": "e24e092b3cbd4913b0540016e35b9a979c2a61b97884d7509960bf50d6a8f525",
+    "research_scenario_provenance.json": "ef111a16518b961fd8ebcd4203e30dd72d80f21d68cc24dcc099d49825c7d7d2",
+    "resource_expansion_provenance.json": "3ed04777b6b9623d3bb05b45974b1bb333f6c5bd32099b458251e925c3766c7b",
+    "resource_requests.csv": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67",
+    "response_units.csv": "cdee3c93d0a2cc69803b5c6ee2ba0cb4a47b913f15dcbe6df7ff1869a86109a2",
+    "road_conditions.csv": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b",
+    "stations.csv": "f3434f0f40d8597ecefd9b01eac150f97fd58d960f68ade6ce4daa6c85cc4a34"
+  },
+  "unchanged_since_parent": [
+    "simulation",
+    "optimization",
+    "config/model_defaults.json",
+    "data/scenarios/camden_yards_dynamic",
+    "experiments/prepare_reference_data.py",
+    "data/reference/apply_real_baltimore_data.py",
+    "data/reference/hospitals_baltimore.csv",
+    "data/reference/stations_baltimore.csv",
+    "results/expanded_resource_acceptance"
+  ],
+  "publications": {
+    "integrated_20261208_021552_c86e5838": {
+      "publication_manifest_sha256": "c1e7d23d84539a17d39f63f37902e05fde2dc3aef4806cabacce71bc4f6847d5",
+      "artifact_files_verified": 229,
+      "privacy_screen": "PASS",
+      "workbook_open_and_author_metadata_removal": "PASS"
+    },
+    "integrated_20261208_023023_ab90e7ce": {
+      "publication_manifest_sha256": "9b85454016a1a029dc39d692102e964ee12863f5aab3187d09b0c28372f7fb61",
+      "artifact_files_verified": 1243,
+      "privacy_screen": "PASS",
+      "workbook_open_and_author_metadata_removal": "PASS"
+    }
+  },
+  "simulation_executed_for_this_checkpoint": false,
+  "preserved_full_run_id": "integrated_20261208_023023_ab90e7ce",
+  "result": {
+    "delivered": 297,
+    "expectant": 3,
+    "remaining": 0,
+    "delivery_makespan_min": 514.5
+  }
+}

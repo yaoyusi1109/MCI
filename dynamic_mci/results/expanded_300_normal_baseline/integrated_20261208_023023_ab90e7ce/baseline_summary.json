@@ -1,0 +1,393 @@
+{
+  "run_id": "integrated_20261208_023023_ab90e7ce",
+  "initial_triage_distribution": {
+    "GREEN": 201,
+    "YELLOW": 75,
+    "RED": 21,
+    "BLACK": 3
+  },
+  "final_true_triage_distribution": {
+    "GREEN": 174,
+    "YELLOW": 101,
+    "RED": 22,
+    "BLACK": 3
+  },
+  "final_ems_observed_triage_distribution": {
+    "GREEN": 175,
+    "YELLOW": 100,
+    "RED": 22,
+    "BLACK": 3
+  },
+  "delivered_by_initial_triage": {
+    "GREEN": 201,
+    "YELLOW": 75,
+    "RED": 21
+  },
+  "delivered_by_optimizer_known_triage_at_assignment": {
+    "YELLOW": 100,
+    "RED": 22,
+    "GREEN": 175
+  },
+  "initially_black": 3,
+  "newly_deteriorated_to_black": 0,
+  "expectant": 3,
+  "final_status_counts": {
+    "DELIVERED": 297,
+    "EXPECTANT": 3
+  },
+  "remaining_unserved_or_in_transport": 0,
+  "observed_delivery_makespan_min": 514.5,
+  "completed_incident": true,
+  "actual_initial_triage_completion_min": 26.25,
+  "green_hold_release_times_min": [
+    26.25
+  ],
+  "preview_triage_completion_min": 12.234,
+  "delivery_statistics_by_initial_triage": [
+    {
+      "initial_triage": "RED",
+      "delivered": 21,
+      "mean_delivery_min": 28.178571428571427,
+      "median_delivery_min": 27.75,
+      "maximum_delivery_min": 39.0
+    },
+    {
+      "initial_triage": "YELLOW",
+      "delivered": 75,
+      "mean_delivery_min": 91.94,
+      "median_delivery_min": 98.25,
+      "maximum_delivery_min": 165.0
+    },
+    {
+      "initial_triage": "GREEN",
+      "delivered": 201,
+      "mean_delivery_min": 331.9179104477612,
+      "median_delivery_min": 342.0,
+      "maximum_delivery_min": 514.5
+    },
+    {
+      "initial_triage": "BLACK",
+      "delivered": 0,
+      "mean_delivery_min": null,
+      "median_delivery_min": null,
+      "maximum_delivery_min": null
+    }
+  ],
+  "deterioration_transitions": {
+    "YELLOW->RED": 1,
+    "GREEN->YELLOW": 27
+  },
+  "outcome_transitions": [
+    {
+      "initial_triage": "BLACK",
+      "final_true_triage": "BLACK",
+      "disposition": "EXPECTANT",
+      "patients": 3
+    },
+    {
+      "initial_triage": "GREEN",
+      "final_true_triage": "GREEN",
+      "disposition": "DELIVERED",
+      "patients": 174
+    },
+    {
+      "initial_triage": "GREEN",
+      "final_true_triage": "YELLOW",
+      "disposition": "DELIVERED",
+      "patients": 27
+    },
+    {
+      "initial_triage": "RED",
+      "final_true_triage": "RED",
+      "disposition": "DELIVERED",
+      "patients": 21
+    },
+    {
+      "initial_triage": "YELLOW",
+      "final_true_triage": "RED",
+      "disposition": "DELIVERED",
+      "patients": 1
+    },
+    {
+      "initial_triage": "YELLOW",
+      "final_true_triage": "YELLOW",
+      "disposition": "DELIVERED",
+      "patients": 74
+    }
+  ],
+  "hospital_utilization": [
+    {
+      "hospital_id": "H001",
+      "hospital_name": "University of Maryland Medical Center / R Adams Cowley Shock Trauma Center",
+      "initial": 222,
+      "available": 100,
+      "reserved": 0,
+      "occupied": 122,
+      "occupied_fraction": 0.5495495495495496
+    },
+    {
+      "hospital_id": "H002",
+      "hospital_name": "The Johns Hopkins Hospital",
+      "initial": 335,
+      "available": 335,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    },
+    {
+      "hospital_id": "H003",
+      "hospital_name": "Sinai Hospital of Baltimore",
+      "initial": 123,
+      "available": 123,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    },
+    {
+      "hospital_id": "H004",
+      "hospital_name": "Mercy Medical Center",
+      "initial": 49,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 49,
+      "occupied_fraction": 1.0
+    },
+    {
+      "hospital_id": "H005",
+      "hospital_name": "MedStar Harbor Hospital",
+      "initial": 34,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 34,
+      "occupied_fraction": 1.0
+    },
+    {
+      "hospital_id": "H006",
+      "hospital_name": "Johns Hopkins Bayview Medical Center",
+      "initial": 116,
+      "available": 116,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    },
+    {
+      "hospital_id": "H007",
+      "hospital_name": "MedStar Union Memorial Hospital",
+      "initial": 57,
+      "available": 57,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    },
+    {
+      "hospital_id": "H008",
+      "hospital_name": "MedStar Good Samaritan Hospital",
+      "initial": 50,
+      "available": 50,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    },
+    {
+      "hospital_id": "H009",
+      "hospital_name": "Ascension Saint Agnes Hospital",
+      "initial": 63,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 63,
+      "occupied_fraction": 1.0
+    },
+    {
+      "hospital_id": "H010",
+      "hospital_name": "University of Maryland Medical Center Midtown Campus",
+      "initial": 29,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 29,
+      "occupied_fraction": 1.0
+    },
+    {
+      "hospital_id": "H011",
+      "hospital_name": "Greater Baltimore Medical Center",
+      "initial": 64,
+      "available": 64,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    },
+    {
+      "hospital_id": "H012",
+      "hospital_name": "MedStar Franklin Square Medical Center",
+      "initial": 106,
+      "available": 106,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    },
+    {
+      "hospital_id": "H013",
+      "hospital_name": "Northwest Hospital Center",
+      "initial": 58,
+      "available": 58,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    },
+    {
+      "hospital_id": "H014",
+      "hospital_name": "University of Maryland St. Joseph Medical Center",
+      "initial": 65,
+      "available": 65,
+      "reserved": 0,
+      "occupied": 0,
+      "occupied_fraction": 0.0
+    }
+  ],
+  "ambulance_category_utilization": [
+    {
+      "resource_category": "EVENT_STANDBY",
+      "ambulances": 2,
+      "trips_assigned": 14,
+      "trips_delivered": 14,
+      "return_cycles_completed": 14,
+      "transport_cycle_busy_minutes": 1104.0,
+      "post_arrival_fleet_minutes": 2880.0,
+      "transport_cycle_utilization": 0.38333333333333336
+    },
+    {
+      "resource_category": "HOSPITAL_STAGED_PRIVATE",
+      "ambulances": 28,
+      "trips_assigned": 170,
+      "trips_delivered": 170,
+      "return_cycles_completed": 170,
+      "transport_cycle_busy_minutes": 13731.0,
+      "post_arrival_fleet_minutes": 39538.5,
+      "transport_cycle_utilization": 0.3472817633445882
+    },
+    {
+      "resource_category": "MUNICIPAL_EMS",
+      "ambulances": 12,
+      "trips_assigned": 83,
+      "trips_delivered": 83,
+      "return_cycles_completed": 83,
+      "transport_cycle_busy_minutes": 6597.0,
+      "post_arrival_fleet_minutes": 17182.5,
+      "transport_cycle_utilization": 0.38393714535137496
+    },
+    {
+      "resource_category": "PRIVATE_DEPOT",
+      "ambulances": 7,
+      "trips_assigned": 30,
+      "trips_delivered": 30,
+      "return_cycles_completed": 30,
+      "transport_cycle_busy_minutes": 2437.5,
+      "post_arrival_fleet_minutes": 9813.0,
+      "transport_cycle_utilization": 0.24839498624273923
+    }
+  ],
+  "personnel_activity_utilization": [
+    {
+      "activity": "AVAILABLE",
+      "person_minutes": 99082.5,
+      "fraction_of_recorded_post_arrival_minutes": 0.6349610689224262
+    },
+    {
+      "activity": "COMMAND",
+      "person_minutes": 1440.0,
+      "fraction_of_recorded_post_arrival_minutes": 0.009228107276747092
+    },
+    {
+      "activity": "LOADING",
+      "person_minutes": 3118.5,
+      "fraction_of_recorded_post_arrival_minutes": 0.01998461982120542
+    },
+    {
+      "activity": "REASSESSING",
+      "person_minutes": 3025.5,
+      "fraction_of_recorded_post_arrival_minutes": 0.019388637892915506
+    },
+    {
+      "activity": "RETURN",
+      "person_minutes": 4216.5,
+      "fraction_of_recorded_post_arrival_minutes": 0.027021051619725078
+    },
+    {
+      "activity": "STABILIZING",
+      "person_minutes": 4533.0,
+      "fraction_of_recorded_post_arrival_minutes": 0.029049312698260117
+    },
+    {
+      "activity": "TO_HOSPITAL",
+      "person_minutes": 4764.0,
+      "fraction_of_recorded_post_arrival_minutes": 0.030529654907238298
+    },
+    {
+      "activity": "TRIAGING",
+      "person_minutes": 225.0,
+      "fraction_of_recorded_post_arrival_minutes": 0.0014418917619917332
+    },
+    {
+      "activity": "TURNOVER",
+      "person_minutes": 35640.0,
+      "fraction_of_recorded_post_arrival_minutes": 0.22839565509949053
+    }
+  ],
+  "incident_command_timeline": [
+    {
+      "time_min": 0.0,
+      "personnel_id": "A_EVT_001_ALS",
+      "unit_id": "A_EVT_001",
+      "action": "ESTABLISHED"
+    },
+    {
+      "time_min": 4.5,
+      "personnel_id": "FIRE21",
+      "unit_id": "F002",
+      "action": "TRANSFERRED"
+    }
+  ],
+  "first_urgent_assignment_min": 0.75,
+  "optimizer_calls": 297,
+  "gurobi_model_solves": 297,
+  "optimizer_status_counts": {
+    "OPTIMAL": 297
+  },
+  "solver_status_counts": {
+    "OPTIMAL": 297
+  },
+  "cumulative_solver_runtime_seconds": 2.995000123977661,
+  "execution_runtime_seconds": {
+    "fresh_stages_total": 39.743245300021954,
+    "standalone_triage_preview": 2.802990199998021,
+    "total_including_imports_triage_routing_solver_reports": 36.427453400043305,
+    "triage": null,
+    "integrated_simulation": 36.16565899999114,
+    "summed_gurobi_solver": 2.995000123977661
+  },
+  "routes": {
+    "successful": 149,
+    "total": 149,
+    "providers": {
+      "valhalla": 148,
+      "EXACT_ZERO_DISTANCE": 1
+    }
+  },
+  "definitions_and_limitations": [
+    "Final triage means final simulator true state; final EMS-observed state is reported separately. Hidden true state is used only for retrospective audit.",
+    "Delivery times are minutes since incident time zero, among delivered patients only. Missing category means no deliveries, not zero-minute care.",
+    "Assignment categories use the logged optimizer-known label at committed assignment. NORMAL observation is enabled.",
+    "BLACK and expectant do not establish death; delivery does not establish survival. No explicit mortality or hospital-discharge process is modeled.",
+    "Ambulance utilization includes loading, outbound travel, hospital turnover and return, divided by recorded post-arrival fleet minutes through minute 1440.",
+    "Personnel activity uses recorded post-arrival person-minutes through minute 1440, including command/availability after the last delivery; initial response travel is excluded.",
+    "Initial triage executes in the shared clock on 0.75-minute boundaries. Pending assessments are allocated only to actually available personnel.",
+    "Deterioration exposure starts after initial assessment and freezes on transport commitment, as in the preserved clinical model. Patient-specific draws override legacy fixed category fallbacks.",
+    "Independent triage preview times are descriptive only and never govern integrated patient release or incident command.",
+    "SEQUENTIAL_DISPATCH makes one patient-hospital choice for each free ambulance, in ambulance-ID order, with four hierarchical objectives: known triage priority, waiting time, hospital travel, deterministic tie-break.",
+    "The legacy primary_objective=patient_delivery_makespan configuration label does not describe an optimized makespan objective in this implemented dispatcher. Makespan is an outcome metric.",
+    "Zero configured relative/absolute MIP gaps plus OPTIMAL status establish individual-dispatch MILP optimality subject to numerical tolerances, not global incident optimality.",
+    "Resource availability, one-ALS/one-BLS added crews, approximate staging and mobilization are approved scenario assumptions, not verified operational deployment.",
+    "Hospital beds are estimated allocatable simulation capacity from licensed sources, not measured real-time ED/trauma beds. NORMAL/FAIR effects require a separately authorized paired comparison.",
+    "This is one deterministic replay of saved stochastic draws, not a sensitivity analysis or uncertainty estimate."
+  ],
+  "validation_status": "PASS"
+}

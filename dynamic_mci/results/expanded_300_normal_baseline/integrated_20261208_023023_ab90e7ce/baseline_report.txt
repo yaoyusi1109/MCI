@@ -1,0 +1,159 @@
+300-PATIENT EXPANDED RESOURCE BASELINE
+integrated_20261208_023023_ab90e7ce
+
+Configuration verified before execution: 300 existing patients; 49 ambulances;
+3 fire/EMS units; 110 personnel; 1,371 estimated allocatable hospital beds;
+NORMAL assignment and observation; GREEN hold enabled; SEQUENTIAL_DISPATCH;
+relative/absolute MIP gaps 0.0; native reports enabled; 1,440-minute horizon;
+saved seed-42 deterioration draws and approved operational assumptions unchanged.
+
+Validation: PASS; all 30 checks passed.
+52 unit/acceptance tests passed, including the trip-reuse audit regression.
+297 delivered; 3 expectant; none remaining unserved or in transport.
+Observed delivery makespan: 514.50 minutes.
+Actual initial triage completion and GREEN release: 26.25 minutes.
+Independent preview completion: 12.234 minutes; not used for integrated execution.
+First urgent assignment: 0.75 minutes.
+Initially BLACK: 3; newly deteriorated to BLACK: 0.
+BLACK/expectant are modeled states/dispositions, not verified deaths.
+
+TRIAGE AND DELIVERY DISTRIBUTIONS
+Category | Initial | Final true | Final observed | Delivered by initial | Delivered by assignment
+RED      | 21      | 22         | 22             | 21                   | 22                     
+YELLOW   | 75      | 101        | 100            | 75                   | 100                    
+GREEN    | 201     | 174        | 175            | 201                  | 175                    
+BLACK    | 3       | 3          | 3              | 0                    | 0                      
+
+DELIVERY TIMES (minutes from incident zero; delivered patients only)
+Initial triage | N   | Mean   | Median | Maximum
+RED            | 21  | 28.18  | 27.75  | 39.00  
+YELLOW         | 75  | 91.94  | 98.25  | 165.00 
+GREEN          | 201 | 331.92 | 342.00 | 514.50 
+BLACK          | 0   | -      | -      | -      
+
+PATIENT OUTCOME TRANSITION MATRIX
+Initial | BLACK/EXPECTANT | GREEN/DELIVERED | RED/DELIVERED | YELLOW/DELIVERED | Total
+RED     | 0               | 0               | 21            | 0                | 21   
+YELLOW  | 0               | 0               | 1             | 74               | 75   
+GREEN   | 0               | 174             | 0             | 27               | 201  
+BLACK   | 3               | 0               | 0             | 0                | 3    
+
+DETERIORATION TRANSITIONS
+Transition    | Count
+YELLOW->RED   | 1    
+GREEN->YELLOW | 27   
+
+HOSPITAL UTILIZATION (no discharges modeled)
+ID   | Hospital                                                                   | Initial capacity | Admitted | Reserved | Remaining | Occupied %
+H001 | University of Maryland Medical Center / R Adams Cowley Shock Trauma Center | 222              | 122      | 0        | 100       | 54.95     
+H002 | The Johns Hopkins Hospital                                                 | 335              | 0        | 0        | 335       | 0.00      
+H003 | Sinai Hospital of Baltimore                                                | 123              | 0        | 0        | 123       | 0.00      
+H004 | Mercy Medical Center                                                       | 49               | 49       | 0        | 0         | 100.00    
+H005 | MedStar Harbor Hospital                                                    | 34               | 34       | 0        | 0         | 100.00    
+H006 | Johns Hopkins Bayview Medical Center                                       | 116              | 0        | 0        | 116       | 0.00      
+H007 | MedStar Union Memorial Hospital                                            | 57               | 0        | 0        | 57        | 0.00      
+H008 | MedStar Good Samaritan Hospital                                            | 50               | 0        | 0        | 50        | 0.00      
+H009 | Ascension Saint Agnes Hospital                                             | 63               | 63       | 0        | 0         | 100.00    
+H010 | University of Maryland Medical Center Midtown Campus                       | 29               | 29       | 0        | 0         | 100.00    
+H011 | Greater Baltimore Medical Center                                           | 64               | 0        | 0        | 64        | 0.00      
+H012 | MedStar Franklin Square Medical Center                                     | 106              | 0        | 0        | 106       | 0.00      
+H013 | Northwest Hospital Center                                                  | 58               | 0        | 0        | 58        | 0.00      
+H014 | University of Maryland St. Joseph Medical Center                           | 65               | 0        | 0        | 65        | 0.00      
+
+Totals: 297 admissions; 0 outstanding reservations; 1074 remaining beds.
+
+AMBULANCE UTILIZATION (post-arrival fleet minutes through minute 1440)
+Category                | Units | Assigned trips | Delivered trips | Returns | Busy cycle minutes | Utilization %
+EVENT_STANDBY           | 2     | 14             | 14              | 14      | 1104.00            | 38.33        
+HOSPITAL_STAGED_PRIVATE | 28    | 170            | 170             | 170     | 13731.00           | 34.73        
+MUNICIPAL_EMS           | 12    | 83             | 83              | 83      | 6597.00            | 38.39        
+PRIVATE_DEPOT           | 7     | 30             | 30              | 30      | 2437.50            | 24.84        
+
+PERSONNEL ACTIVITY (recorded post-arrival person-minutes through minute 1440)
+Activity    | Person-minutes | Share %
+AVAILABLE   | 99082.50       | 63.50  
+COMMAND     | 1440.00        | 0.92   
+LOADING     | 3118.50        | 2.00   
+REASSESSING | 3025.50        | 1.94   
+RETURN      | 4216.50        | 2.70   
+STABILIZING | 4533.00        | 2.90   
+TO_HOSPITAL | 4764.00        | 3.05   
+TRIAGING    | 225.00         | 0.14   
+TURNOVER    | 35640.00       | 22.84  
+
+INCIDENT COMMAND
+Time min | Personnel simulation ID | Unit      | Action     
+0.00     | A_EVT_001_ALS           | A_EVT_001 | ESTABLISHED
+4.50     | FIRE21                  | F002      | TRANSFERRED
+
+COMPUTATIONAL PERFORMANCE
+Optimizer calls: 297; actual Gurobi model solves: 297
+Actual solver statuses: {"OPTIMAL": 297}
+Cumulative native solver runtime: 2.995 seconds.
+Fresh stages including preview: 39.743 seconds.
+Integrated simulation including native report generation: 36.166 seconds.
+Standalone triage preview: 2.803 seconds.
+Post-run analysis and publication preparation are outside these simulation runtime measures.
+External route exports: 149/149; {"valhalla": 148, "EXACT_ZERO_DISTANCE": 1}
+
+VALIDATION
+PASS: resolved_baseline_config_matches_preflight
+PASS: internal_validation
+PASS: all_300_patients_accounted
+PASS: no_duplicate_transports
+PASS: no_personnel_overlaps
+PASS: no_activity_before_arrival
+PASS: complete_crews_throughout_cycles
+PASS: turnover_duration_respected
+PASS: reuse_after_return_only
+PASS: medstar_command_at_zero
+PASS: chronological_fire_handoff
+PASS: command_continuity
+PASS: outgoing_commander_waits_for_transfer
+PASS: green_release_uses_actual_triage
+PASS: triage_actual_tasks_reconciled
+PASS: independent_preview_not_used
+PASS: urgent_transport_before_triage_complete
+PASS: assignment_compatibility
+PASS: bed_capacity_conserved
+PASS: reservations_and_admissions_reconcile
+PASS: actual_solver_statuses_recorded
+PASS: configured_zero_gaps_applied
+PASS: native_reports_present
+PASS: valhalla_exports_successful
+PASS: one_time_initial_travel
+PASS: all_active_inputs_unchanged
+PASS: patient_draws_unchanged
+PASS: validated_simulation_code_unchanged
+PASS: original_excel_opens
+PASS: personnel_minutes_reconcile
+
+AUDIT REVISION
+The first independent crew-cycle audit paired same-timestamp reuse with the previous trip return.
+The corrected audit requires the subsequent return. Example: A_EVT_002/P000090 loads at 74.25,
+following its previous return at 74.25, and returns from the new trip at 147.75.
+The initial audit and correction rationale remain in analysis_revisions/initial_cycle_audit.
+No simulation task intervals or assumptions were changed; a regression test protects the boundary.
+
+MATHEMATICAL MODEL, METRIC DEFINITIONS AND LIMITATIONS
+Final triage means final simulator true state; final EMS-observed state is reported separately. Hidden true state is used only for retrospective audit.
+Delivery times are minutes since incident time zero, among delivered patients only. Missing category means no deliveries, not zero-minute care.
+Assignment categories use the logged optimizer-known label at committed assignment. NORMAL observation is enabled.
+BLACK and expectant do not establish death; delivery does not establish survival. No explicit mortality or hospital-discharge process is modeled.
+Ambulance utilization includes loading, outbound travel, hospital turnover and return, divided by recorded post-arrival fleet minutes through minute 1440.
+Personnel activity uses recorded post-arrival person-minutes through minute 1440, including command/availability after the last delivery; initial response travel is excluded.
+Initial triage executes in the shared clock on 0.75-minute boundaries. Pending assessments are allocated only to actually available personnel.
+Deterioration exposure starts after initial assessment and freezes on transport commitment, as in the preserved clinical model. Patient-specific draws override legacy fixed category fallbacks.
+Independent triage preview times are descriptive only and never govern integrated patient release or incident command.
+SEQUENTIAL_DISPATCH makes one patient-hospital choice for each free ambulance, in ambulance-ID order, with four hierarchical objectives: known triage priority, waiting time, hospital travel, deterministic tie-break.
+The legacy primary_objective=patient_delivery_makespan configuration label does not describe an optimized makespan objective in this implemented dispatcher. Makespan is an outcome metric.
+Zero configured relative/absolute MIP gaps plus OPTIMAL status establish individual-dispatch MILP optimality subject to numerical tolerances, not global incident optimality.
+Resource availability, one-ALS/one-BLS added crews, approximate staging and mobilization are approved scenario assumptions, not verified operational deployment.
+Hospital beds are estimated allocatable simulation capacity from licensed sources, not measured real-time ED/trauma beds. NORMAL/FAIR effects require a separately authorized paired comparison.
+This is one deterministic replay of saved stochastic draws, not a sensitivity analysis or uncertainty estimate.
+
+PUBLICATION
+All original simulation/Excel/CSV/JSON/native Gurobi and external route products remain local.
+The screened results copy excludes raw logs and strips personal workbook author metadata.
+The baseline snapshot/provenance and analysis source copies support independent reproduction.
+No commit, merge or push is authorized for this full run before user review.

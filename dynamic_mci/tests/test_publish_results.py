@@ -1,6 +1,7 @@
 """Publication safety tests; no Gurobi, network or original run mutation."""
 import importlib.util
 import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -24,6 +25,18 @@ def workbook(text):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_failed_full_baseline_audit_blocks_publication_despite_internal_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            summary={'validation':{'status':'PASS','issues':[]}}
+            files={'integrated_results.json':{'summary':summary},'simulation_summary.json':summary,
+                   'resolved_config.json':{},'inventory_selection.json':{},
+                   'baseline_validation.json':{'status':'FAIL'}}
+            for name,value in files.items():(root/name).write_text(json.dumps(value),encoding='utf-8')
+            with patch.object(publisher,'ARTIFACTS',tuple(n for n in files if n!='baseline_validation.json')),patch.object(publisher,'SNAPSHOT',()):
+                with self.assertRaisesRegex(ValueError,'Full baseline validation failed'):
+                    publisher.prepare_run(root)
+
     def test_metadata_removed_without_cell_changes(self):
         cells = b'<worksheet><value>19.5</value></worksheet>'
         with zipfile.ZipFile(io.BytesIO(publisher.workbook_copy(workbook(cells)))) as archive:
