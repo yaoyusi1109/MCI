@@ -1,0 +1,150 @@
+{
+  "hospital_assignment_policy": "NORMAL",
+  "last_hospital": null,
+  "fair_pairs_excluded": 0,
+  "mip_gap_configured": 0.0,
+  "mip_gap_abs_configured": 0.0,
+  "decision_time_min": 5.25,
+  "ambulance_id": "A002",
+  "optimizer": "GUROBI",
+  "model": "single_dispatch_multiobjective_v2",
+  "candidate_patients": 2,
+  "feasible_pairs": 24,
+  "optimizer_status": "OPTIMAL",
+  "solve_time_ms": 291.571,
+  "objective_value": 2.0,
+  "solver_runtime_sec": 0.003999948501586914,
+  "model_variables": 24,
+  "model_constraints": 1,
+  "solution_count": 4,
+  "objective_values": {
+    "triage_priority": 2.0,
+    "waiting_time": 0.6216999999999997,
+    "travel_time": -4.231716666666666,
+    "deterministic_tiebreak": -10.0
+  },
+  "selected_priority": "YELLOW",
+  "selected_waiting_min": 0.6217,
+  "selected_patient_id": "P000002",
+  "selected_hospital_id": "H001",
+  "fair_repeat_exception": false,
+  "explanation": {
+    "rule": "1) highest observed triage, 2) longest wait since triage, 3) shortest drive to a compatible hospital with a free bed",
+    "patients": [
+      {
+        "id": "P000002",
+        "observed": "YELLOW",
+        "waiting_min": 0.62,
+        "chosen": true,
+        "why": "chosen: highest observed triage"
+      },
+      {
+        "id": "P000001",
+        "observed": "GREEN",
+        "waiting_min": 0.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      }
+    ],
+    "hospitals": [
+      {
+        "id": "H001",
+        "beds": 999,
+        "travel_min": 4.23,
+        "chosen": true,
+        "why": "chosen: fastest drive among compatible hospitals with a free bed"
+      },
+      {
+        "id": "H002",
+        "beds": 999,
+        "travel_min": 12.11,
+        "chosen": false,
+        "why": "+7.9 min farther"
+      },
+      {
+        "id": "H003",
+        "beds": 999,
+        "travel_min": 19.16,
+        "chosen": false,
+        "why": "+14.9 min farther"
+      },
+      {
+        "id": "H004",
+        "beds": 999,
+        "travel_min": 7.84,
+        "chosen": false,
+        "why": "+3.6 min farther"
+      },
+      {
+        "id": "H005",
+        "beds": 999,
+        "travel_min": 12.48,
+        "chosen": false,
+        "why": "+8.2 min farther"
+      },
+      {
+        "id": "H006",
+        "beds": 999,
+        "travel_min": 17.72,
+        "chosen": false,
+        "why": "+13.5 min farther"
+      },
+      {
+        "id": "H007",
+        "beds": 999,
+        "travel_min": 17.16,
+        "chosen": false,
+        "why": "+12.9 min farther"
+      },
+      {
+        "id": "H008",
+        "beds": 999,
+        "travel_min": 29.68,
+        "chosen": false,
+        "why": "+25.5 min farther"
+      },
+      {
+        "id": "H009",
+        "beds": 999,
+        "travel_min": 11.45,
+        "chosen": false,
+        "why": "+7.2 min farther"
+      },
+      {
+        "id": "H010",
+        "beds": 999,
+        "travel_min": 7.64,
+        "chosen": false,
+        "why": "+3.4 min farther"
+      },
+      {
+        "id": "H011",
+        "beds": 999,
+        "travel_min": 28.59,
+        "chosen": false,
+        "why": "+24.4 min farther"
+      },
+      {
+        "id": "H012",
+        "beds": 999,
+        "travel_min": 26.43,
+        "chosen": false,
+        "why": "+22.2 min farther"
+      },
+      {
+        "id": "H013",
+        "beds": 999,
+        "travel_min": 25.52,
+        "chosen": false,
+        "why": "+21.3 min farther"
+      },
+      {
+        "id": "H014",
+        "beds": 999,
+        "travel_min": 30.82,
+        "chosen": false,
+        "why": "+26.6 min farther"
+      }
+    ]
+  }
+}

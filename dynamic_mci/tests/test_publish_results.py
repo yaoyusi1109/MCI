@@ -1,0 +1,63 @@
+"""Publication safety tests; no Gurobi, network or original run mutation."""
+import importlib.util
+import io
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import xml.etree.ElementTree as ET
+import zipfile
+
+SPEC = importlib.util.spec_from_file_location(
+    'publish_results', Path(__file__).resolve().parents[1] / 'reporting/publish_results.py')
+publisher = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(publisher)
+
+
+def workbook(text):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, 'w') as archive:
+        archive.writestr('docProps/core.xml',
+                        '<core><creator>Example Author</creator><lastModifiedBy>Example</lastModifiedBy></core>')
+        archive.writestr('xl/worksheets/sheet1.xml', text)
+    return buffer.getvalue()
+
+
+class PublicationTests(unittest.TestCase):
+    def test_metadata_removed_without_cell_changes(self):
+        cells = b'<worksheet><value>19.5</value></worksheet>'
+        with zipfile.ZipFile(io.BytesIO(publisher.workbook_copy(workbook(cells)))) as archive:
+            self.assertEqual(archive.read('xl/worksheets/sheet1.xml'), cells)
+            self.assertEqual(len(ET.fromstring(archive.read('docProps/core.xml'))), 0)
+
+    def test_decoded_xml_email_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'Sensitive content'):
+            publisher.workbook_copy(workbook('<sheet>example&#64;example.org</sheet>'))
+
+    def test_sensitive_value_not_exposed_in_error(self):
+        with self.assertRaises(ValueError) as caught:
+            publisher.screen(b'WLSSECRET=FAKE_TEST_VALUE', 'test artifact')
+        self.assertNotIn('FAKE_TEST_VALUE', str(caught.exception))
+
+    def test_existing_publication_is_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / 'run'
+            target.mkdir()
+            marker = target / 'marker.txt'
+            marker.write_text('preserve')
+            with patch.object(publisher, 'prepare_run', return_value=('run', {}, {})):
+                with self.assertRaises(FileExistsError):
+                    publisher.publish_runs([(Path('source'), None)], directory)
+            self.assertEqual(marker.read_text(), 'preserve')
+
+    def test_failed_preflight_publishes_nothing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(publisher, 'prepare_run', side_effect=[
+                    ('first', {'safe.txt': b'safe'}, {}), ValueError('invalid second run')]):
+                with self.assertRaises(ValueError):
+                    publisher.publish_runs([(Path('a'), None), (Path('b'), None)], directory)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+
+if __name__ == '__main__':
+    unittest.main()

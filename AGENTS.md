@@ -1,0 +1,112 @@
+# Project requirements
+
+## Scope and research direction
+
+This repository supports a dynamic mass casualty incident (MCI) simulation and optimization framework for a Johns Hopkins operations research project.
+
+- Preserve `SEQUENTIAL_DISPATCH` as the primary dynamic optimization architecture and experimental baseline.
+- `ROLLING_TIME_HORIZON` is deferred to future research. Do not implement it or create `gurobi_rolling_horizon.py` without a new explicit user instruction.
+- The previously proposed rolling-horizon formulation and implementation plan were not approved for implementation.
+
+## Working environment
+
+- Repository root: `C:\Dev\MCI_Clean`; application directory: `dynamic_mci`.
+- Development branch: `brianna-optimization-update`.
+- Remote branch reference: `origin/brianna-dynamic-mci`.
+- Validated Git checkpoint: `9520d2a`.
+- Python executable: `C:\Dev\Maryland_MCI_Consolidated_Working_Package.venv\Scripts\python.exe`.
+- Valhalla runs in Docker at `localhost:8002`.
+- User-reported solver environment: Gurobi 13.0.3 with an active academic WLS license. Do not inspect license credentials to verify this.
+
+## Existing architecture
+
+- `dynamic_mci/simulation/triage_engine.py` implements rolling EMS/fire triage.
+- `dynamic_mci/simulation/integrated_scheduler.py` owns the shared simulation clock, patient state, stabilization, reassessment, personnel tasks, ambulance phases, routing updates, dispatch execution and hospital bed ledger.
+- `dynamic_mci/simulation/gurobi_dispatch.py` implements the sequential Gurobi MILP. Each solve selects one patient-hospital pair for one available ambulance. Available ambulances are processed in ambulance-ID order, with patients and beds committed before the next solve.
+- Preserve the four hierarchical objectives and their order: highest optimizer-known triage priority, longest waiting time since readiness, shortest compatible hospital travel time, deterministic tie-breaking.
+- Multiple ambulances have two-person crews. Preserve personnel exclusivity and incident-command continuity restrictions.
+- The integrated scheduler advances on 0.75-minute boundaries. Preserve the existing loading, travel, turnover and return behavior.
+- Hospital capacity comes from the live bed ledger. A reservation consumes capacity at assignment; admission changes reserved capacity to occupied capacity. Beds are not released by an existing discharge process.
+- `dynamic_mci/optimization/optimizer/mci_ambulance_gurobi.py` is a separate existing static batch optimizer; it is not the primary dynamic dispatch formulation.
+
+## Information and research assumptions
+
+- Preserve the distinction between true patient state, EMS-observed state and optimizer-known state, including delayed observation behavior.
+- Optimizer decisions must not access hidden patient states, hidden deterioration parameters or unobserved future events. Do not introduce information leakage through eligibility, forecasts or optimization triggers.
+- True-state audit information may be recorded separately for research reporting; it must not become optimizer input.
+- Deterioration and stabilization parameters are research simulation assumptions, not clinical prognoses. Preserve clinical simulation logic unless explicitly authorized to change it.
+- BLACK triage and expectant disposition do not establish death. The existing model has no explicit death process; do not infer mortality or survival from these labels.
+- Report delivery makespan together with delivered, expectant and remaining/in-transport counts and incident-completion status. Makespan over delivered patients alone does not establish successful completion or improved patient outcomes.
+- For the paper: with zero relative and absolute MIP gaps and an optimal solver termination, optimality applies to each individual dispatch MILP, subject to numerical tolerances. It does not establish global incident-level optimality, optimal future ambulance scheduling or optimal clinical outcomes. Zero configured gaps alone do not prove an interrupted solve optimal.
+
+## Hospital policies
+
+- Support and preserve both `NORMAL` and `FAIR` assignment policies.
+- FAIR prevents consecutive assignments to the same hospital across the entire fleet, including assignments at the same simulation time.
+- The exception is patient-specific: repeating the last hospital is allowed only if no feasible alternative hospital exists for that patient under the current compatibility, route and available-bed checks.
+- The last hospital is updated at committed assignment, not hospital arrival. A different ambulance does not reset FAIR history.
+- Do not replace FAIR with hospital-load balancing, per-ambulance history or an objective penalty.
+
+## Configuration and inventory
+
+- `dynamic_mci/simulation/run_config.py` resolves configuration in this order: built-in defaults, `dynamic_mci/config/model_defaults.json`, scenario-specific `config.json`. Later values override earlier values.
+- Preserve configurable relative and absolute Gurobi MIP gaps, both defaulting to zero in shared run configuration.
+- Record resolved configuration and selected inventory for reproducibility. Do not assume global defaults are the effective scenario settings.
+- Patient and ambulance limits select the first N CSV records, capped at available inventory; null selects all available records. Preserve associated patient-dynamics, response-unit and personnel filtering and integrity checks.
+- Use existing gold CSV resource inventory for sensitivity experiments. Do not synthesize, duplicate or fabricate ambulances, stations, hospitals or personnel to reach a requested experiment size. Report requested, available and selected counts. Synthetic patients are now explicitly authorized as described below.
+- Preserve source reference CSVs and original scenario inventory unless explicitly authorized. The latest user instruction authorizes updating Camden Yards Dynamic's hospital/station CSVs from the reference folder and setting NORMAL; its original four patients and historical outputs remain preserved.
+- Planning-horizon and reoptimization keys currently present in defaults do not enable rolling-horizon optimization. Do not describe them as implemented features.
+
+## Routing and reporting
+
+- `dynamic_mci/simulation/route_precalculator.py` publishes external Valhalla route information for station-to-MCI, MCI-to-hospital and hospital-to-MCI routes, with current and historical versions.
+- Keep this external product independent of optimizer routing calls. Do not make the optimizer read the exported route files or substitute them for its current route calculations.
+- Preserve dynamic route refresh after observed road changes, route version history, geometries, travel times and route success/error information.
+- Preserve native Gurobi logs, mathematical model exports, solution exports, variable mappings, decision summaries and configured reporting controls.
+- Preserve timestamped simulation outputs, scenario snapshots, patient and event reports, capacity histories, personnel timelines and Excel reports, including `dynamic_mci/reporting/integrated_report.py`.
+- Record computational runtime and optimization performance without accessing or exposing license credentials. Distinguish solver runtime from total dispatch and simulation runtime, and report termination status and configured gaps with performance results.
+
+## Validated regression benchmarks
+
+Checkpoint `9520d2a`, Camden Yards Dynamic:
+
+| Selected patients | Selected ambulances | Policy | Observed delivery makespan | Delivered | Expectant | Internal validation |
+| ---: | ---: | --- | ---: | ---: | ---: | --- |
+| 4 | 12 | NORMAL | 19.5 minutes | 3 | 1 | PASS |
+| 4 | 12 | FAIR | 19.5 minutes | 3 | 1 | PASS |
+| 4 | 2 | FAIR | 92.25 minutes | 3 | 1 | PASS |
+
+The corresponding saved route products show 40/40 successful Valhalla routes. These results were confirmed by inspecting saved artifacts; that inspection was not a fresh execution of the experiments. Reproduce the selected counts and effective policy explicitly when rerunning; current defaults can differ from benchmark settings.
+
+## Remaining priorities, in order
+
+1. Validate the FAIR single-hospital exception, including fleet-wide history and patient-specific alternatives.
+2. Validate first-N patient and ambulance inventory selection, capping and dependent-record consistency.
+3. Audit scenario-specific configuration overrides and effective settings.
+4. Validate dynamic Valhalla route information refresh and historical/current version consistency.
+5. Improve expectant and BLACK outcome reporting while preserving clinical logic and avoiding unsupported mortality claims.
+6. Prepare reproducible large-scale sensitivity experiments using existing gold CSV inventory, capped at actual availability.
+7. Record computational runtime and optimization performance.
+
+These priorities are a roadmap, not evidence that validation has already been completed. Preserve existing objective functions, clinical simulation logic, Gurobi reports and external route products throughout this work.
+
+## Development restrictions
+
+- Do not modify the dashboard, frontend or dashboard application behavior.
+- Do not implement rolling-horizon optimization.
+- Do not generate synthetic resource inventory. The user approved 1,000 synthetic patients with the proposed deterioration/stabilization assumptions and authorized the specific Dynamic resource/configuration updates described above.
+- Do not access, expose, copy into artifacts or commit Gurobi license credentials.
+- Do not push to `main` or `clean`.
+- Do not commit or push any changes without explicit user approval.
+- Keep changes scoped to the authorized task and run appropriate validation for code changes. Preserve the sequential regression baseline and identify any deviations explicitly.
+
+## Current phase: preliminary publication and sensitivity preparation
+
+- Publish the three validated benchmark runs locally under `dynamic_mci/results/preliminary_validation`. Preserve source outputs, actual requested/selected inventory counts and original run IDs. Exclude raw solver logs and credentials; screen other published artifacts and remove personal workbook metadata.
+- Use `camden_yards_dynamic` as the corrected gold resource source: 12 ambulance/EMS units plus one fire unit, with 28 personnel total. The citywide variant's four additional fire/EMS units are not the requested inventory. Prepare a separate `camden_yards_gold` scenario with synthetic patients.
+- The user approved 1,000 synthetic patients with configurable seed 42 and overall proportions BLACK 1%, RED 7%, YELLOW 25%, GREEN 67%. Preserve representative nested prefixes and matching patient-dynamics records. Approved stage thresholds are RED 30, YELLOW 45, GREEN 90 minutes; stabilization multiplier is 0.5. Initially BLACK uses threshold zero, multiplier 1.0, no automatic transport. These are synthetic, not clinically validated parameters.
+- Use NORMAL for the requested full-resource run. Both Dynamic and Gold include all 99 reference station locations and 14 reference hospitals; 12 stations have assigned resources. Preserve existing station exits, hospital entrances and 999 available-bed placeholders. Licensed capacity is descriptive, not MCI availability. Back up the explicitly replaced Dynamic files locally and record reference hashes and transformations.
+- The proposed sensitivity baseline is eight ambulances; 25%, 50%, 75%, 100%, 125%, 150% correspond to 2, 4, 6, 8, 10, 12 ambulances. Cap selection at existing inventory. Pair NORMAL/FAIR experiments on identical cohorts and resources and rerun triage when inventory changes.
+- Automated experiments must use isolated configuration and scenario copies, without modifying global defaults or source scenarios. Preserve sequential objectives, clinical logic, routing products and native solver reporting.
+- Record actual resource percentages, initial and final patient states, delivery and utilization metrics, computational performance, validation, run IDs and code provenance. Distinguish initially BLACK patients from patients who deteriorate to BLACK. Do not label modeled expectant outcomes as deaths.
+- The corrected existing environment executable is `C:\Dev\Maryland_MCI_Consolidated_Working_Package\.venv\Scripts\python.exe`; the earlier path without the separator before `.venv` does not exist on this machine.

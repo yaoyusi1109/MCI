@@ -1,0 +1,27 @@
+{
+  "optimization_mode": "SEQUENTIAL_DISPATCH",
+  "gurobi_mip_gap": 0.0,
+  "gurobi_mip_gap_abs": 0.0,
+  "gurobi_reporting_enabled": true,
+  "hospital_assignment_policy": "NORMAL",
+  "patient_count": 4,
+  "ambulance_count": 12,
+  "planning_horizon_min": 120,
+  "reoptimization_interval_min": 15,
+  "reoptimize_on_state_change": true,
+  "scenario_id": "MCI01",
+  "simulation_horizon_min": 1440,
+  "loading_minutes": 5,
+  "hospital_turnover_minutes": 60,
+  "primary_objective": "patient_delivery_makespan",
+  "routing_provider": "valhalla",
+  "non_reusable_beds": true,
+  "triage_precedence": [
+    "RED",
+    "YELLOW",
+    "GREEN"
+  ],
+  "black_triage_transport_policy": "NO_AUTOMATIC_TRANSPORT",
+  "scenario_generation_enabled": false,
+  "random_seed": 42
+}

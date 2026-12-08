@@ -14,7 +14,12 @@ __pycache__/
 secrets.json
 
 # Generated simulation data
-outputs/
+outputs/*
+!outputs/README.txt
+!outputs/published/
+# Only explicitly reviewed publications belong in Git; raw runs stay ignored.
+outputs/published/*
+!outputs/published/gold_normal/
 archive/
 *.log
 

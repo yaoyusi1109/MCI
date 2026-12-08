@@ -1,0 +1,21 @@
+{
+  "scenario": "camden_yards_dynamic",
+  "mode": "AMBULANCE_PLUS_FIRE",
+  "horizon_min": 240.0,
+  "patients_total": 4,
+  "delivered": 3,
+  "expectant": 1,
+  "deceased": 0,
+  "deceased_note": "No explicit death process modeled",
+  "still_awaiting_or_in_transport": 0,
+  "observed_makespan_min": 92.25,
+  "completed_incident": true,
+  "ambulances": "A001, A002",
+  "transport_policy": "Gurobi rolling single-dispatch MILP, one decision per free ambulance in ambulance-id order; not full-horizon optimal",
+  "validation": {
+    "status": "PASS",
+    "issues": []
+  },
+  "optimizer_observation_policy": "NORMAL",
+  "optimizer_observation_release_min": 120.0
+}
