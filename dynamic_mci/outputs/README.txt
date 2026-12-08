@@ -1,6 +1,19 @@
 Published MCI research outputs
 
-Latest 300-patient Dynamic NORMAL run:
+Latest randomized 300-patient Dynamic NORMAL run:
+published/dynamic_300_randomized_normal/integrated_20261208_005453_32ab921f/
+
+300 patients; 12 ambulances, three fire units and 36 personnel. NORMAL policy.
+Uniform patient-specific stage intervals, persisted with seed 42:
+GREEN-to-YELLOW 180-1440, YELLOW-to-RED 90-180, RED-to-BLACK 30-60 exposure minutes.
+Existing stabilization remains one available provider per assigned patient.
+At the 1440-minute cutoff: 240 delivered, 59 expectant, one still waiting.
+Last observed delivery: 1437 minutes. The incident is NOT complete, so this is
+not a completed-incident makespan. Validation PASS; 240 optimal dispatch solves;
+127/127 routes successful. See the outcome audit for 13 delivered true-BLACK cases.
+Uniform ranges are synthetic assumptions, not clinically validated rates.
+
+Earlier fixed-interval 300-patient Dynamic NORMAL run (preserved):
 published/dynamic_300_stage_intervals_normal/integrated_20261208_003809_1d1d9c1a/
 
 300 synthetic patients: 3 BLACK, 21 RED, 75 YELLOW, 201 GREEN.

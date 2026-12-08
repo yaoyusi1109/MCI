@@ -64,6 +64,21 @@ class ProgressionTests(unittest.TestCase):
         self.assertIsNone(progression.validate_stage_intervals(None))
         self.assertEqual(progression.validate_stage_intervals(STAGES),STAGES)
 
+    def test_saved_patient_draws_override_each_category_fallback(self):
+        row={'green_to_yellow_minutes':'200.5','yellow_to_red_minutes':'150','red_to_black_minutes':'50'}
+        p=patient();p['stage_intervals']=progression.read_patient_stage_intervals(row,required=True)
+        events=[]
+        progression.advance_patient(p,0,400.5,False,lambda t,*a,**kw:events.append((t,kw['to_triage'])),STAGES)
+        self.assertEqual(events,[(200.5,'YELLOW'),(350.5,'RED'),(400.5,'BLACK')])
+        self.assertEqual((p['observed'],p['optimizer_known']),('GREEN','GREEN'))
+
+    def test_missing_or_invalid_patient_draws_are_rejected(self):
+        self.assertEqual(progression.read_patient_stage_intervals({}),{})
+        with self.assertRaises(ValueError):progression.read_patient_stage_intervals({},required=True)
+        for raw in ('nan','inf','0','-5'):
+            with self.assertRaises(ValueError):
+                progression.read_patient_stage_intervals({'green_to_yellow_minutes':raw})
+
 
 if __name__ == '__main__':
     unittest.main()

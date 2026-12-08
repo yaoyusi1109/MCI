@@ -23,7 +23,7 @@ from simulation.gurobi_dispatch import choose_dispatch
 from simulation.run_config import load_config, select_inventory, save_inputs
 from simulation import road_events
 from simulation.route_precalculator import publish_routes
-from simulation.patient_progression import advance_patient
+from simulation.patient_progression import advance_patient, read_patient_stage_intervals
 
 BASE = Path(__file__).resolve().parents[1]
 STEP = 0.75
@@ -242,6 +242,9 @@ def run(scenario, triage_file, horizon=240.0, save=True, timed_closures=None):
             raise ValueError(f'Invalid multiplier: {pid}')
         assessed = float(assessments[pid]['triage_complete_min'])
         state[pid] = {'id': pid, 'initial': x['triage'].upper(), 'true': x['triage'].upper(),
+                      'stage_intervals': read_patient_stage_intervals(
+                          d, config.get('deterioration_randomization'),
+                          required=bool(config.get('deterioration_randomization')) and x['triage'].upper() != 'BLACK'),
                       'observed': None, 'optimizer_known': None, 'assessed': assessed, 'due': assessed + 15,
                       'exposure': 0.0, 'threshold': threshold, 'mult': mult,
                       'status': 'UNASSESSED', 'care_min': 0.0, 'reassessments': 0,

@@ -39,9 +39,9 @@
   ],
   "updated_input_sha256": {
     "patients.csv": "77798f3283212d6b03858a928cef30bcdb3739f068e3b5a198e057ff46e7e349",
-    "patient_dynamics.csv": "7c1add21421ef1481a321b2c92164599f67f05d0ea5dd4b75829834864bf12b9",
-    "patient_generation.json": "d655235412de68260cc456e1941236c1961827d7af939d0fed01aa2c02b39909",
-    "config.json": "21c604534d8cfa69e0917d796c8bebebf5c674d6dd49f7c7bdf9c9c1b5c1a6a1"
+    "patient_dynamics.csv": "6de0ac0bb5359a6c7978f974bb3c445b85b985677a84b78d3ca4a8ed74b589e6",
+    "patient_generation.json": "f7ed09b2df216646bb6e5c31cfc95746244a4a392453ec69eabfee343540316e",
+    "config.json": "81fcd548630c6a38b4d83a63355b76215f3a096ff88f92ccd01e4619612ea8d7"
   },
   "resources": {
     "ambulances": 12,
@@ -54,5 +54,27 @@
     "YELLOW": 180,
     "RED": 60
   },
-  "stage_interval_update_backup": "outputs/input_backups/dynamic_stage_clocks_20261208_003757_aaa16a2c"
+  "stage_interval_update_backup": "outputs/input_backups/dynamic_stage_clocks_20261208_003757_aaa16a2c",
+  "deterioration_randomization": {
+    "seed": 42,
+    "distributions": {
+      "GREEN": {
+        "distribution": "uniform",
+        "min_minutes": 180,
+        "max_minutes": 1440
+      },
+      "YELLOW": {
+        "distribution": "uniform",
+        "min_minutes": 90,
+        "max_minutes": 180
+      },
+      "RED": {
+        "distribution": "uniform",
+        "min_minutes": 30,
+        "max_minutes": 60
+      }
+    }
+  },
+  "deterioration_minutes_by_current_triage_role": "Fallback only; persisted patient-specific stage draws take precedence.",
+  "randomized_parameters_backup": "outputs/input_backups/dynamic_randomized_20261208_005409_b04cc29b"
 }

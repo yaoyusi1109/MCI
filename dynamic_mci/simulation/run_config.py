@@ -4,7 +4,7 @@ import json
 import math
 import shutil
 from pathlib import Path
-from simulation.patient_progression import validate_stage_intervals
+from simulation.patient_progression import validate_stage_intervals, validate_randomization
 
 BASE = Path(__file__).resolve().parents[1]
 DEFAULTS = dict(optimization_mode='SEQUENTIAL_DISPATCH', gurobi_mip_gap=0.0,
@@ -39,6 +39,7 @@ def load_config(scenario):
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Only SEQUENTIAL_DISPATCH is implemented in this checkpoint')
     validate_stage_intervals(config.get('deterioration_minutes_by_triage'))
+    validate_randomization(config.get('deterioration_randomization'))
     return config
 
 

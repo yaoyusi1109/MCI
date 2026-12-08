@@ -36,17 +36,11 @@
       "BLACK": 3
     }
   },
-  "minutes_per_deterioration": {
-    "BLACK": 0,
-    "GREEN": 360,
-    "YELLOW": 180,
-    "RED": 60
-  },
   "stabilization_multiplier": {
     "BLACK": 1.0,
     "other": 0.5
   },
-  "parameter_provenance": "User-requested synthetic category intervals: GREEN six hours, YELLOW three hours, RED one hour. Not clinically validated.",
+  "parameter_provenance": "Synthetic uniform ranges: GREEN 180-1440, YELLOW 90-180, RED 30-60 exposure minutes. Not clinically validated.",
   "assumptions": [
     "All patients ready at minute zero.",
     "Initial BLACK patients do not require automatic transport.",
@@ -57,8 +51,28 @@
   ],
   "source_scenario": "camden_yards_gold",
   "source_cohort_selection": "First 300 original records; IDs and initial triage unchanged.",
-  "interval_semantics": "Current true triage selects stage interval; exposure resets on each transition. Stabilization slows exposure. Simulator only; hidden state is not optimizer input.",
-  "deterioration_minutes_by_triage": {
+  "interval_semantics": "Persisted patient-specific stage draws override fallback category constants. Each stage is sampled once using seed, patient ID and category; current true triage selects the stage and exposure resets after transition. Stabilization slows exposure.",
+  "deterioration_randomization": {
+    "seed": 42,
+    "distributions": {
+      "GREEN": {
+        "distribution": "uniform",
+        "min_minutes": 180,
+        "max_minutes": 1440
+      },
+      "YELLOW": {
+        "distribution": "uniform",
+        "min_minutes": 90,
+        "max_minutes": 180
+      },
+      "RED": {
+        "distribution": "uniform",
+        "min_minutes": 30,
+        "max_minutes": 60
+      }
+    }
+  },
+  "fallback_deterioration_minutes_by_triage": {
     "GREEN": 360,
     "YELLOW": 180,
     "RED": 60

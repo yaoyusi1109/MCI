@@ -3,6 +3,45 @@ import math
 
 EPS = 1e-7
 NEXT = {'GREEN': 'YELLOW', 'YELLOW': 'RED', 'RED': 'BLACK'}
+STAGE_COLUMNS = {'GREEN':'green_to_yellow_minutes', 'YELLOW':'yellow_to_red_minutes',
+                 'RED':'red_to_black_minutes'}
+
+
+def validate_randomization(value):
+    if value is None:
+        return None
+    if not isinstance(value,dict) or type(value.get('seed')) is not int:
+        raise ValueError('Deterioration randomization requires an integer seed')
+    distributions = value.get('distributions')
+    if not isinstance(distributions,dict) or set(distributions) != set(NEXT):
+        raise ValueError('Randomized intervals require GREEN, YELLOW and RED distributions')
+    for stage, spec in distributions.items():
+        if not isinstance(spec,dict) or spec.get('distribution') != 'uniform':
+            raise ValueError(f'Unsupported {stage} deterioration distribution')
+        low, high = spec.get('min_minutes'), spec.get('max_minutes')
+        if any(type(v) not in (int,float) or not math.isfinite(v) or v<=0 for v in (low,high)) or low>high:
+            raise ValueError(f'Invalid {stage} deterioration bounds')
+    return value
+
+
+def read_patient_stage_intervals(row, randomization=None, required=False):
+    """Read persisted hidden simulator parameters, never resample during a run."""
+    values = {}
+    for stage,column in STAGE_COLUMNS.items():
+        raw = row.get(column)
+        if raw is None or str(raw).strip() == '':
+            continue
+        value = float(raw)
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f'Invalid patient stage interval: {column}')
+        if randomization is not None:
+            spec = randomization['distributions'][stage]
+            if not spec['min_minutes'] <= value <= spec['max_minutes']:
+                raise ValueError(f'Patient interval outside configured bounds: {column}')
+        values[stage] = value
+    if required and set(values) != set(NEXT):
+        raise ValueError('Missing persisted randomized patient stage intervals')
+    return values
 
 
 def validate_stage_intervals(value):
@@ -30,7 +69,8 @@ def advance_patient(p, start, end, stabilizing, log, stage_intervals=None):
     if stabilizing:
         p['care_min'] += end - t
     while t < end - EPS and p['true'] != 'BLACK':
-        threshold = stage_intervals[p['true']] if stage_intervals is not None else p['threshold']
+        fallback = stage_intervals[p['true']] if stage_intervals is not None else p['threshold']
+        threshold = p.get('stage_intervals',{}).get(p['true'],fallback)
         dt = min(end - t, max(0.0, (threshold - p['exposure']) / factor))
         p['exposure'] += dt * factor
         t += dt

@@ -92,6 +92,7 @@ def prepare_run(source, expected=None):
                 'scenario_snapshot/patient_generation.json', 'scenario_snapshot/resource_provenance.json',
                 'scenario_snapshot/fire_support_provenance.json',
                 'scenario_snapshot/research_scenario_provenance.json']
+    optional.append('scenario_snapshot/deterioration_randomization.json')
     solver = source / 'gurobi'
     if solver.exists():
         if solver.is_symlink():
