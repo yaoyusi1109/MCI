@@ -3,6 +3,7 @@
 //   optimizer_decisions[].explanation  - why this patient / this hospital (gurobi_dispatch._explain)
 //   routes[].why                       - why this route (engine.get_route explain=True)
 //   routes[].rerouted, events          - road closures during the run and how the ambulance reacted
+//   events NO_DISPATCH                 - a free ambulance had no feasible patient/hospital/space (ED capacity runs)
 // Road blocks are sent with the next run as `road_blocks` (app.py); the engine adds each one at its
 // minute and re-routes a moving ambulance whose remaining path crosses it.
 (() => {
@@ -11,7 +12,8 @@
   const fmt = (v, d = 1) => (v == null || !Number.isFinite(Number(v)) ? "–" : Number(v).toFixed(d));
   const signed = v => (Number(v) >= 0 ? "+" : "") + fmt(v, 1);
   const ROAD_EVENTS = new Set(["ROAD_CLOSED", "AMBULANCE_REROUTED", "TRAVEL_TIMES_UPDATED", "REROUTE_FAILED"]);
-  const S = { blocks: [], picking: false, lastKey: null, sent: "[]", listFor: null, amb: null };
+  const S = { blocks: [], picking: false, lastKey: null, sent: "[]", listFor: null, amb: null, noDispatch: [] };
+  const SPACE = { MONITORED: "monitored", NON_MONITORED: "non-monitored" };
   // Which ambulance a route belongs to (older static runs carry no id: they have one ambulance).
   const ambOf = r => r.ambulance_id || simData?.assignments?.[0]?.ambulance_id || "A001";
 
@@ -50,12 +52,42 @@
   function patientTable(x) {
     return `<h3>Why this patient</h3><table class="tbl"><tr><th>Patient</th><th>Triage</th><th>Waited</th><th>Reason</th></tr>` +
       x.patients.map(p => `<tr class="${p.chosen ? "chosen" : ""}"><td>${esc(p.id)}</td><td><span class="tri ${esc(p.observed)}">${esc(p.observed)}</span></td>` +
-        `<td>${fmt(p.waiting_min)} min</td><td>${esc(p.why)}</td></tr>`).join("") + "</table>";
+        `<td>${fmt(p.waiting_min)} min</td><td>${esc(p.why)}</td></tr>`).join("") +
+      (x.patients_total > x.patients.length ? `<tr><td colspan="4" class="small">… and ${x.patients_total - x.patients.length} more waiting patients ranked lower</td></tr>` : "") + "</table>";
   }
-  function hospitalTable(x) {
-    return `<h3>Why this hospital</h3><table class="tbl"><tr><th>Hospital</th><th>Beds</th><th>Drive</th><th>Reason</th></tr>` +
+  function hospitalTable(x, d) {
+    const space = SPACE[d?.selected_space_type];
+    return `<h3>Why this hospital</h3>` +
+      (space ? `<p class="small">A ${esc(d.selected_priority)} patient needs a ${space} space; the count is free ${space} spaces at that hospital.</p>` : "") +
+      `<table class="tbl"><tr><th>Hospital</th><th>${space ? `Free ${space}` : "Beds"}</th><th>Drive</th><th>Reason</th></tr>` +
       x.hospitals.map(h => `<tr class="${h.chosen ? "chosen" : ""}"><td>${esc(hospitalName(h.id))}</td><td>${esc(h.beds)}</td>` +
         `<td>${h.travel_min == null ? "–" : fmt(h.travel_min) + " min"}</td><td>${esc(h.why)}</td></tr>`).join("") + "</table>";
+  }
+  // Patients left out of a decision because no eligible hospital had a free space of the type they need.
+  function blockedNote(d) {
+    const b = d?.blocked_summary;
+    if (!b?.patients) return "";
+    const why = { MONITORED_CAPACITY: "no monitored space", NON_MONITORED_CAPACITY: "no non-monitored space",
+      HOSPITAL_CAPACITY: "no free bed", HOSPITAL_DESIGNATION: "no hospital designated for their tag", ROUTE_AVAILABILITY: "no route" };
+    const parts = Object.entries(b.reasons || {}).map(([k, n]) => `${n} ${why[k] || k.toLowerCase().replaceAll("_", " ")}`);
+    return `<p class="small">${b.patients} waiting patient${b.patients > 1 ? "s were" : " was"} not eligible at this decision: ${esc(parts.join(", "))} at any hospital they may go to.</p>`;
+  }
+  // The scheduler logs NO_DISPATCH in each 0.75-minute step where a free ambulance found no feasible
+  // patient/hospital/space; it applies at t if logged within the current step.
+  function noDispatchAt(t) {
+    const list = S.noDispatch;
+    let lo = 0, hi = list.length - 1, ans = null;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (Number(list[mid].time_min) <= t + 1e-6) { ans = list[mid]; lo = mid + 1; } else hi = mid - 1; }
+    return ans && t - Number(ans.time_min) < 0.75 + 1e-6 ? ans : null;
+  }
+  function noDispatchText(e) {
+    const need = [];
+    if (e.monitored_capacity_count) need.push(`${e.monitored_capacity_count} need a monitored space`);
+    if (e.non_monitored_capacity_count) need.push(`${e.non_monitored_capacity_count} need a non-monitored space`);
+    if (e.designation_count) need.push(`${e.designation_count} have no designated hospital`);
+    if (e.route_count) need.push(`${e.route_count} have no route`);
+    return `At the CCP. <b>No patient can be sent</b>: none of the ${esc(e.eligible_patient_count)} waiting patients has an eligible hospital with a free space` +
+      (need.length ? ` (${esc(need.join(", "))})` : "") + ". Spaces are never released in this model, so a patient stays blocked unless reassessment moves them to a tag that still has free spaces.";
   }
   function routeBlock(r) {
     const w = r?.why;
@@ -111,7 +143,11 @@
   function render(t) {
     const box = $("simWhy");
     if (!simData) { box.textContent = "Run a simulation, then play or drag the timeline."; S.lastKey = null; return; }
-    if (S.listFor !== simData) { S.listFor = simData; S.lastKey = null; renderList(); fillAmbulances(); } // a new run arrived
+    if (S.listFor !== simData) { // a new run arrived
+      S.listFor = simData; S.lastKey = null;
+      S.noDispatch = (simData.events || []).filter(e => e.event === "NO_DISPATCH").sort((a, b) => a.time_min - b.time_min);
+      renderList(); fillAmbulances();
+    }
     drawBlocks(t);
     if (simData.mode !== "dynamic") {
       box.innerHTML = "<p>Step-by-step reasons are recorded by the <b>Dynamic Gurobi</b> mode. Switch the mode above and run again.</p>";
@@ -120,7 +156,8 @@
     const st = stateAt(t);
     const nEvents = (simData.events || []).filter(e => ROAD_EVENTS.has(e.event) && Number(e.time_min) <= t + 1e-6).length;
     const nOnScene = (simData.response_units || []).filter(u => Number(u.arrival_min) <= t).length;
-    const key = [S.amb, st.kind, st.route?.start_min, st.route?.patient_id, st.next?.patient_id, nEvents, nOnScene].join("|");
+    const nd = st.kind === "AT_CCP" ? noDispatchAt(t) : null;
+    const key = [S.amb, st.kind, st.route?.start_min, st.route?.patient_id, st.next?.patient_id, nEvents, nOnScene, nd?.time_min].join("|");
     if (key === S.lastKey) return; // only rebuild when the state changes, not on every animation frame
     S.lastKey = key;
 
@@ -133,16 +170,20 @@
       const hid = st.kind === "LOADING" ? st.next.hospital_id : r.hospital_id;
       const d = st.decision || decisionFor(pid, t);
       const tri = d?.selected_priority ? ` (${d.selected_priority} when chosen)` : "";
+      const space = SPACE[d?.selected_space_type] ? `, ${SPACE[d.selected_space_type]} space` : "";
       now = st.kind === "LOADING"
-        ? `Loading <b>${esc(pid)}</b>${esc(tri)} for <b>${esc(hospitalName(hid))}</b>.`
-        : `Taking <b>${esc(pid)}</b>${esc(tri)} to <b>${esc(hospitalName(hid))}</b>.`;
+        ? `Loading <b>${esc(pid)}</b>${esc(tri)} for <b>${esc(hospitalName(hid))}</b>${esc(space)}.`
+        : `Taking <b>${esc(pid)}</b>${esc(tri)} to <b>${esc(hospitalName(hid))}</b>${esc(space)}.`;
       const x = d?.explanation;
       body = (x ? `<p class="rule">Gurobi picked this at ${esc(simTime(d.decision_time_min))}. Rule, in order: ${esc(x.rule)}.</p>` +
-        patientTable(x) + hospitalTable(x) : "<p>This run has no recorded explanation (run again to record one).</p>") +
+        patientTable(x) + blockedNote(d) + hospitalTable(x, d) : "<p>This run has no recorded explanation (run again to record one).</p>") +
         (st.kind === "MCI_TO_HOSPITAL" ? routeBlock(r) : "");
     } else if (st.kind === "HANDOVER") now = `Handing over <b>${esc(r.patient_id)}</b> at <b>${esc(hospitalName(r.hospital_id))}</b> (hospital turnover from the scenario config).`;
     else if (st.kind === "HOSPITAL_TO_MCI") { now = `Returning from <b>${esc(hospitalName(r.hospital_id))}</b> to the CCP for the next patient.`; body = routeBlock(r); }
-    else now = "At the CCP, waiting for the next triaged patient.";
+    else {
+      const nd = noDispatchAt(t);
+      now = nd ? noDispatchText(nd) : "At the CCP, waiting for the next triaged patient.";
+    }
     box.innerHTML = `<div class="now"><b>${esc(S.amb)}</b>: ${now}</div>${sceneResources(t)}${body}${roadEvents(t)}`;
   }
 
@@ -203,7 +244,7 @@
     selectedAmbulance: () => S.amb,
     takeMapClick(latlng) {
       if (!S.picking) return false;
-      const at = Math.max(0, Math.min(240, Number($("rbMinute").value) || 0));
+      const at = Math.max(0, Math.min(Number($("simHorizon")?.value) || 240, Number($("rbMinute").value) || 0));
       S.blocks.push({ lat: +latlng.lat.toFixed(6), lon: +latlng.lng.toFixed(6), at_min: at });
       setPicking(false); renderList();
       return true;

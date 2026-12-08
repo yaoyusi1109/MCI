@@ -36,40 +36,97 @@ input,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px 
 #splitter:hover::after,#splitter.drag::after{background:var(--blue)}
 body.resizing{cursor:col-resize;user-select:none}
 #scenarioEditor,#simAssignments{overflow-x:auto}
-/* 2014 flood case tab: chart colours validated (dataviz validator) on the light and dark panel surfaces */
-:root{--viz-rain:#2a78d6;--viz-mob:#eb6834;--viz-closed:#d1343e;--viz-flood:#2a78d6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--viz-rain:#3987e5;--viz-mob:#d95926;--viz-closed:#e66767;--viz-flood:#3987e5}}
-:root[data-theme="dark"]{--viz-rain:#3987e5;--viz-mob:#d95926;--viz-closed:#e66767;--viz-flood:#3987e5}
-.fl-lead{font-size:12.5px;margin:0 0 12px;color:var(--ink)}
-.fl-stats strong{font-size:19px}
-.fl-chart{position:relative}.fl-chart svg{display:block;width:100%;height:auto;overflow:visible}
-.fl-chart text{font-size:10px;fill:var(--muted);font-variant-numeric:tabular-nums}
-.fl-chart .lab{fill:var(--ink);font-weight:650}
-.fl-chart .grid{stroke:var(--border);stroke-width:1}
-.fl-tip{position:absolute;pointer-events:none;z-index:5;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:7px;padding:6px 8px;font-size:11px;line-height:1.35;white-space:nowrap;display:none}
-.fl-tip b{display:block;font-size:11px}
-.fl-key{display:block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 1px #000}
-.fl-key.closed{background:var(--viz-closed);position:relative}.fl-key.closed::after{content:'';position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;background:#fff}
-.fl-key.flood{background:var(--viz-flood)}
-.fl-reports{list-style:none;padding:0;margin:0;font-size:12px}
-.fl-reports li{display:grid;grid-template-columns:60px 14px 1fr;gap:6px;padding:7px 4px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:6px}
-.fl-reports li:hover,.fl-reports li:focus{background:var(--soft);outline:none}
-.fl-reports .t{font-variant-numeric:tabular-nums;color:var(--muted)}.fl-reports .fl-key{margin-top:3px;width:10px;height:10px}
-.fl-reports .p{font-weight:650}.fl-reports .r{color:var(--muted);font-size:11.5px}
-.fl-sources{margin:0;padding-left:16px;font-size:11.5px}.fl-sources a{color:var(--blue)}
-/* Activity grid: one-hue orange ramps, validated (--ordinal) separately for each mode */
-:root{--heat-1:#f4a067;--heat-2:#ec7a3e;--heat-3:#d65d25;--heat-4:#ad4318;--heat-5:#7f2e0e}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--heat-1:#fbd3b0;--heat-2:#f6a26b;--heat-3:#eb6834;--heat-4:#c24a1c;--heat-5:#9c3914}}
-:root[data-theme="dark"]{--heat-1:#fbd3b0;--heat-2:#f6a26b;--heat-3:#eb6834;--heat-4:#c24a1c;--heat-5:#9c3914}
-.heat-1{fill:var(--heat-1)}.heat-2{fill:var(--heat-2)}.heat-3{fill:var(--heat-3)}.heat-4{fill:var(--heat-4)}.heat-5{fill:var(--heat-5)}
-.fl-heatkey{display:flex;gap:2px;margin:10px 0 4px}.fl-heatkey div{flex:1;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.fl-heatkey i{display:block;height:10px;border-radius:2px;margin-bottom:3px}
-.fl-apply{background:var(--soft)}
-.fl-switch{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;font-size:13px;margin-bottom:6px;cursor:pointer}
-.fl-switch input{margin-top:3px}
-.fl-banner{margin:12px 23px 0;padding:10px 12px;border-radius:9px;background:var(--soft);color:var(--soft-ink);font-size:12px;border:1px solid var(--border)}
-.fl-banner a{color:var(--blue);cursor:pointer;font-weight:650}
-.fl-pin.later{opacity:.45}
+/* Charts tab: START triage colours, validated (dataviz validator, all pairs) on the light and dark panels */
+:root{--tri-red:#d1343e;--tri-yellow:#c99a06;--tri-green:#159c79;--tri-idle:#c3ccd6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tri-red:#d93b45;--tri-yellow:#bb9811;--tri-green:#1aa596;--tri-idle:#3c4856}}
+:root[data-theme="dark"]{--tri-red:#d93b45;--tri-yellow:#bb9811;--tri-green:#1aa596;--tri-idle:#3c4856}
+.sc-hold{fill:var(--muted);opacity:.13}.sc-holdlab{font-size:9px;fill:var(--muted)}
+.sc-idle{fill:var(--tri-idle)}.sc-median{stroke:var(--ink);stroke-width:2}.sc-dot{stroke:var(--panel);stroke-width:.6}
+.sc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted);margin:0 0 8px}
+.sc-legend span{display:inline-flex;align-items:center;gap:5px}.sc-legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.sc-legend i.sc-holdkey{background:var(--muted);opacity:.3}.sc-legend i.sc-idlekey{background:var(--tri-idle)}
+.sc-track{fill:var(--border)}.sc-unused{fill:url(#sc-hatch)}.sc-hatchline{fill:var(--muted);opacity:.5}.sc-nobed{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}
+.sc-legend i.sc-trackkey{background:var(--border)}.sc-legend i.sc-hatchkey{background:repeating-linear-gradient(135deg,var(--muted) 0 1.5px,transparent 1.5px 4px);opacity:.7}
+.sc-note{margin:6px 0 0}#pane-charts .metric strong{font-size:18px}
+/* Casualty board (sim_board.js): figures at the CCP, in ambulances and at hospitals */
+:root{--tri-black:#2b3036}
+.pb{position:absolute;z-index:1100;top:12px;left:12px;bottom:12px;width:min(740px,calc(100% - 24px));overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:0 16px 14px;overscroll-behavior:contain}
+.pb-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:12px 0 8px;border-bottom:1px solid var(--border)}
+.pb-head b{font-size:14px;margin-right:10px}.pb-head span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.pb-x{border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:8px;width:30px;height:30px;font-size:18px;line-height:1}
+.pb-counts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin:10px 0 6px}.pb-counts b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;margin-right:3px}
+.pb-hold{background:var(--soft);color:var(--soft-ink);border-radius:9px;padding:0 8px;font-weight:650}
+.pb-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--muted);margin:0 0 4px}.pb-legend span{display:inline-flex;align-items:center;gap:5px}
+.pb-key{display:inline-grid;place-items:center;width:12px;height:12px;border-radius:3px;font:800 9px/1 system-ui,sans-serif;font-style:normal;color:#fff}
+.pb-key.fig{background:var(--tri-yellow);border-radius:50% 50% 3px 3px}.pb-key.bar{height:4px;width:16px;border-radius:2px;background:linear-gradient(90deg,var(--tri-red) 60%,var(--border) 60%)}
+.pb-key.stab{background:#2563eb;border-radius:50%}.pb-key.stale{background:#7c3aed;border-radius:50%}.pb-key.tri{border:1.5px dashed var(--muted);background:none}
+.pb-zone{border-top:1px solid var(--border);padding:10px 0 4px;margin-top:8px}
+.pb-zone h3{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}.pb-hint{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.pb-group{margin:0 0 8px}.pb-glab{font-size:11.5px;margin:0 0 3px;color:var(--muted)}.pb-glab b{color:var(--ink);margin-right:6px}
+.pb-figs{display:flex;flex-wrap:wrap;gap:3px 2px;min-height:4px}
+.pb-p{position:relative;width:23px;height:31px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;transition:transform .7s cubic-bezier(.2,.7,.2,1);cursor:default}
+.pb-p svg{width:15px;height:20px;fill:var(--muted);opacity:.55}
+.pb-p[data-tag="RED"] svg{fill:var(--tri-red);opacity:1}.pb-p[data-tag="YELLOW"] svg{fill:var(--tri-yellow);opacity:1}.pb-p[data-tag="GREEN"] svg{fill:var(--tri-green);opacity:1}
+.pb-p[data-tag="BLACK"] svg{fill:var(--tri-black);stroke:var(--muted);stroke-width:.6;opacity:1}
+.pb-bar{display:block;width:21px;height:5px;border-radius:2px;background:var(--border);overflow:hidden}.pb-bar b{display:block;height:100%;border-radius:2px;background:var(--muted);transition:width .25s linear}
+.pb-bar b[data-stage="RED"]{background:var(--tri-red)}.pb-bar b[data-stage="YELLOW"]{background:var(--tri-yellow)}.pb-bar b[data-stage="GREEN"]{background:var(--tri-green)}
+.pb-p.stab::after{content:"+";position:absolute;top:-2px;right:-1px;width:9px;height:9px;border-radius:50%;background:#2563eb;color:#fff;font:800 8px/9px system-ui,sans-serif;text-align:center}
+.pb-p.stale::before{content:"!";position:absolute;top:-2px;left:-1px;width:9px;height:9px;border-radius:50%;background:#7c3aed;color:#fff;font:800 8px/9px system-ui,sans-serif;text-align:center}
+.pb-p.tri{outline:1.5px dashed var(--muted);outline-offset:-1px;border-radius:5px}
+.pb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pb-chip{display:flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:8px;padding:2px 7px 2px 3px;background:var(--metric);width:136px}
+.pb-chip.loading{border-style:dashed}.pb-ct{display:flex;flex-direction:column;font-size:10px;line-height:1.25;color:var(--muted);min-width:0}
+.pb-ct b{color:var(--ink);font-size:10.5px}.pb-dest{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-hosps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.pb-hosp{border:1px solid var(--border);border-radius:9px;padding:6px 8px;background:var(--metric)}
+.pb-hname{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;margin:0 0 4px}.pb-hname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb-hname span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb-hosp .pb-p{width:13px;height:20px}.pb-hosp .pb-p svg{width:10px;height:13px}.pb-hosp .pb-bar{width:12px;height:3px}
+.pb-foot{font-size:11px;color:var(--muted);margin:12px 0 0;border-top:1px solid var(--border);padding-top:8px}
+.pb-tip{position:absolute;z-index:3;max-width:320px;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:7px 9px;font-size:11.5px;line-height:1.4;pointer-events:none}
+.ccp-pin{background:#e8a23a;color:#1b1b1b;font:700 11px/18px system-ui,sans-serif;text-align:center;border:2px solid #fff;border-radius:11px;box-shadow:0 1px 5px #0007;height:24px;cursor:pointer;white-space:nowrap}
+.ccp-pin b{font-variant-numeric:tabular-nums}
+.pb-spark{display:block;margin-top:6px}.pb-spark-cap{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);width:220px}
+.pb-title{min-width:0}.pb-title b{white-space:nowrap}
+.pb-nav{display:flex;align-items:center;gap:6px}.pb-nav select{width:215px;padding:5px 7px;font-size:12px;border-radius:8px}
+.pb-navb{border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:650}.pb-navb.on{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+.pb .pb-hosponly{display:none}.pb.is-hosp .pb-hosponly{display:inline-flex}.pb.is-hosp .pb-ccponly{display:none}
+.pb-key.res{border:1.5px dashed var(--muted);background:none;width:10px;height:13px}.pb-key.free{border:1px solid var(--border);background:none;width:10px;height:13px}
+.pb-hosp{cursor:pointer}.pb-hosp:hover{border-color:var(--blue)}
+.ph-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--muted);margin:0 0 4px}.ph-legend span{display:inline-flex;align-items:center;gap:5px}
+.ph-k{display:inline-block;width:14px;height:10px}.ph-k.use{height:0;border-top:2px solid var(--blue)}.ph-k.occ{background:var(--soft-ink);opacity:.45;border-radius:2px}.ph-k.res{background:var(--blue);opacity:.2;border-radius:2px}
+.ph-k.cap{height:0;border-top:1.5px dashed var(--muted)}.ph-k.now{width:0;height:12px;border-left:1.5px dashed var(--ink)}
+.ph-chart{position:relative}.ph-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ph-chart text{font-size:10px;fill:var(--muted);font-variant-numeric:tabular-nums}.ph-chart text.ph-lab{fill:var(--ink);font-weight:650}
+.ph-grid{stroke:var(--border);stroke-width:1}.ph-occ{fill:var(--soft-ink);opacity:.45}.ph-res{fill:var(--blue);opacity:.14}.ph-use{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
+.ph-cap{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}.ph-now{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+.ph-turn{display:flex;flex-wrap:wrap;gap:6px}.ph-amb{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:8px;padding:3px 8px;background:var(--metric);font-size:10.5px;color:var(--muted);line-height:1.3}.ph-amb b{color:var(--ink)}
+.ph-beds{display:flex;flex-wrap:wrap;gap:3px}
+.pb-bed{width:16px;height:22px;border:1px solid var(--border);border-radius:3px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1px}
+.pb-bed.occ{border-color:transparent;background:var(--metric)}.pb-bed.res{border:1.5px dashed var(--muted)}
+.pb-bed.res[data-tag="RED"]{border-color:var(--tri-red)}.pb-bed.res[data-tag="YELLOW"]{border-color:var(--tri-yellow)}.pb-bed.res[data-tag="GREEN"]{border-color:var(--tri-green)}
+.pb-bed .pb-p{width:14px;height:20px}.pb-bed .pb-p svg{width:10px;height:13px}.pb-bed .pb-bar{width:12px;height:3px}
+.ph-rule{margin:8px 0 0;font-size:11px;color:var(--muted)}.ph-turn .pb-hint{font-size:11.5px;color:var(--muted);margin:0}
+.hosp-pin{display:flex;align-items:center;gap:4px;justify-content:center;background:var(--panel);color:var(--ink);font:650 11px/18px system-ui,sans-serif;border:2px solid #fff;border-radius:11px;box-shadow:0 1px 5px #0007;height:22px;cursor:pointer;white-space:nowrap;padding:0 6px 0 2px}
+.hosp-pin i{font-style:normal;background:#2563eb;color:#fff;border-radius:50%;width:15px;height:15px;font:800 9px/15px system-ui,sans-serif;text-align:center}
+.hosp-pin b{font-variant-numeric:tabular-nums}.hosp-pin span{color:var(--muted);font-variant-numeric:tabular-nums}
+.hosp-pin.full{border-color:#e8a23a}.hosp-pin.full span{color:var(--ink);font-weight:700}
+.hosp-pin em{font-style:normal;color:var(--muted);font-size:9.5px;font-weight:750;margin-left:2px}.hosp-pin em:first-of-type{margin-left:0}
+.hosp-pin-wrap{display:flex;justify-content:center}.leaflet-marker-icon.hp-icon{pointer-events:none!important}.hp-icon .hosp-pin{pointer-events:auto}
+.hosp-pin .hp-t{display:inline-flex;align-items:baseline;gap:2px}.hosp-pin span.f{color:var(--ink);font-weight:700}
+.ph-pool{margin:0 0 12px}.ph-ph{font-size:11.5px;margin:0 0 4px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.ph-ph b{color:var(--ink)}
+.ph-pc{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;width:100%}.ph-pc>i{font-style:normal;color:var(--ink);font-weight:650;min-width:150px}
+.ph-service{margin:10px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}.ph-service b{color:var(--ink)}
+.pb-bed.na,.pb-key.na{background:repeating-linear-gradient(135deg,var(--border) 0 2px,transparent 2px 5px);border:1px solid var(--border)}
+.pb-key.na{width:10px;height:13px}
+.pb-group.nobed .pb-figs{opacity:.72}.pb-group.nobed .pb-glab span{color:var(--ink)}.pb-nobed{background:var(--soft);color:var(--ink);border-radius:9px;padding:0 8px;font-weight:650}
+.ph-chartlab{font-size:11px;color:var(--ink);font-weight:650;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.pb-p,.pb-bar b{transition:none}}
+.sc-chart{position:relative}.sc-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.sc-chart text{font-size:10px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.sc-chart .lab{fill:var(--ink);font-weight:650}
+.sc-chart .grid{stroke:var(--border);stroke-width:1}
+.sc-tip{position:absolute;pointer-events:none;z-index:5;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:7px;padding:6px 8px;font-size:11px;line-height:1.35;white-space:nowrap;display:none}
+.sc-tip b{display:block;font-size:11px}
 /* Why panel and what-if road blocks (sim_explain.js) */
 .why h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .why .now{font-size:13px;color:var(--ink);background:var(--soft);border-radius:8px;padding:9px 11px}
@@ -77,7 +134,7 @@ body.resizing{cursor:col-resize;user-select:none}
 .why .tbl tr.chosen td{font-weight:650;color:var(--ink)}
 .why .tbl tr.chosen td:first-child::before{content:"✓ ";color:var(--ok)}
 .why .tbl td{color:var(--muted)}
-.why .callout{border-left:3px solid var(--viz-closed);padding:6px 10px;margin:8px 0;color:var(--ink);background:var(--soft);border-radius:0 6px 6px 0}
+.why .callout{border-left:3px solid var(--red);padding:6px 10px;margin:8px 0;color:var(--ink);background:var(--soft);border-radius:0 6px 6px 0}
 .why .rule{margin-top:10px}
 .why ul{margin:4px 0;padding-left:16px}
 .rb-list{list-style:none;padding:0;margin:10px 0 0;font-size:12px}
@@ -91,8 +148,6 @@ body.resizing{cursor:col-resize;user-select:none}
 .fire-pin.cmd{border-color:#facc15}
 .amb-pin{background:#2563eb;color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center;border:2px solid #fff;border-radius:10px;box-shadow:0 1px 4px #0006;height:20px;cursor:pointer}
 .amb-pin.sel{box-shadow:0 0 0 3px #111,0 1px 4px #0006}
-.fl-pin{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 2px #000;position:relative}
-.fl-pin.closed::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:2px;margin-top:-1px;background:#fff}
 .tbl{min-width:100%}
 @media(max-width:1100px){.section{padding:16px 18px}.brand{padding:18px 18px 16px}.map-footer{display:none}}
 @media(max-width:750px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,52dvh) minmax(300px,1fr);height:100dvh}#splitter{display:none}.map-title{display:none}#tabs button{padding:10px 2px;font-size:11.5px}aside{border-right:0;border-bottom:1px solid var(--border)}.brand{padding:15px 20px}.section{padding:12px 20px}.map-title{top:12px;left:12px}.map-footer{bottom:16px;left:12px}}
@@ -104,9 +159,9 @@ body.resizing{cursor:col-resize;user-select:none}
 <div class="brand"><div class="eyebrow">EMERGENCY RESPONSE · SIMULATION</div><h1>Maryland MCI</h1><p>Routing operations dashboard · Prototype 01</p></div>
 <nav id="tabs" role="tablist">
   <button data-tab="sim" class="on">Simulation</button>
+  <button data-tab="charts">Charts</button>
   <button data-tab="scenario">Scenario</button>
   <button data-tab="mapcfg">Map &amp; routing</button>
-  <button data-tab="flood">Flood</button>
 </nav>
 
 <!-- ================= Scenario ================= -->
@@ -182,19 +237,21 @@ body.resizing{cursor:col-resize;user-select:none}
 
 <!-- ================= Simulation ================= -->
 <div class="pane on" id="pane-sim">
-<div class="fl-banner" id="floodBanner" hidden></div>
 <section class="section"><h2>Simulation playback</h2>
 <div class="row"><label for="simulationMode">Simulation mode</label></div>
 <select id="simulationMode"><option value="static">Static baseline</option><option value="dynamic" selected>Dynamic Gurobi + rolling triage</option></select>
 <div class="row"><label for="simCurve">Survival curve (scoring only)</label><select id="simCurve" style="width:140px"><option value="optimistic">Optimistic</option><option value="moderate" selected>Moderate</option><option value="pessimistic">Pessimistic</option></select></div>
+<div class="row"><label for="simHorizon">Time horizon (min)</label><input id="simHorizon" type="number" min="30" max="1440" step="30" value="240" style="width:90px;padding:6px 8px"></div>
 <div class="buttons" style="margin-top:10px"><button class="button primary" id="runSimulation">Run Simulation</button><button class="button" id="playSimulation" disabled>Play</button></div>
 <div class="row"><label>Playback speed</label><select id="playSpeed" style="width:120px"><option value="1">1×</option><option value="10">10×</option><option value="60" selected>60×</option><option value="300">300×</option></select></div>
 <input type="range" id="simSeek" min="0" max="100" value="0" step="0.1" style="width:100%" disabled>
 <div class="row"><label>Simulation clock</label><strong id="simClock">0:00</strong></div>
-<div class="row"><label>Patient-delivery makespan</label><strong id="simMakespan">—</strong></div>
+<div class="row"><label>Last hospital arrival</label><strong id="simMakespan">—</strong></div>
+<div class="row"><label>At end of horizon</label><strong id="simEndState" style="text-align:right">—</strong></div>
 <div class="row"><label>Patients delivered</label><strong id="simDelivered">—</strong></div>
 <div class="row"><label>Expected survivors (red + yellow)</label><strong id="simSurvivors">—</strong></div>
 <button class="button" id="simEnd">Show final results</button>
+<div class="buttons" style="margin-top:8px"><button class="button" id="openBoard" disabled title="Run a Dynamic simulation first">CCP board</button><button class="button" id="openHospBoard" disabled title="Run a Dynamic simulation first">Hospital board</button></div>
 <div id="simStatus" class="status">Run a simulation to load the event timeline.</div>
 <ul id="simLog" class="steplog"></ul>
 </section>
@@ -286,53 +343,18 @@ body.resizing{cursor:col-resize;user-select:none}
 <section class="section"><h2>Routing status</h2><div id="status" class="status" role="status" aria-live="polite">Click the map to select an MCI location.</div><p class="small">Uses your local FastAPI <code>POST /route</code> endpoint and selected Valhalla or cached OSMnx road graph.</p></section>
 </div>
 
-<!-- ================= 2014 flood case (real event; display only, not yet a simulation input) ================= -->
-<div class="pane" id="pane-flood">
-<section class="section fl-apply">
-  <h2>Use in the simulation</h2>
-  <label class="fl-switch"><input type="checkbox" id="fl-apply"> <span><b>Run the simulation inside this flood</b><br>
-    <span class="small">Your MCI stays as placed. Real road closures reported by the start time are avoided by every route, and the flood reports and activity layer show on the Simulation and Map tabs.</span></span></label>
-  <div class="row"><label for="fl-at">MCI starts at (Aug 12, 2014)</label>
-    <select id="fl-at" style="width:120px"><option value="12:00">12:00 PM</option><option value="13:00">1:00 PM</option><option value="13:30">1:30 PM</option><option value="14:00">2:00 PM</option><option value="14:30" selected>2:30 PM</option><option value="15:00">3:00 PM</option><option value="16:00">4:00 PM</option><option value="18:00">6:00 PM</option></select></div>
-  <p class="small" id="fl-apply-note"></p>
-  <button class="button primary" id="fl-goto" style="width:100%">Open Simulation</button>
-</section>
-<section class="section">
-  <h2>Real event · Tue, Aug 12, 2014</h2>
-  <p class="fl-lead">Heavy rain ahead of a warm front gave BWI its second-wettest day on record. NWS issued a rare <b>flash flood emergency</b>, and the Beltway outer loop, MD-295 and the Harbor Tunnel all closed between 2:22 and 2:29 PM.</p>
-  <div class="metrics fl-stats" id="fl-stats"><p class="small">Loading…</p></div>
-</section>
-<section class="section">
-  <h2>Rainfall at BWI, by hour</h2>
-  <div id="fl-rain" class="fl-chart"></div>
-  <h2 style="margin-top:16px">Geotagged Twitter users active, by hour</h2>
-  <div id="fl-activity" class="fl-chart"></div>
-  <p class="small" id="fl-activity-note"></p>
-  <h2 style="margin-top:16px">Mean daily activity radius</h2>
-  <div id="fl-daily" class="fl-chart"></div>
-  <p class="small">Radius of gyration per user-day (users with ≥2 posts), averaged. Computed only from relative distances; the dataset's anonymised coordinates are never mapped.</p>
-</section>
-<section class="section">
-  <h2>Where people were (geotagged posts)</h2>
-  <div class="seg" id="fl-heatmode" role="group" aria-label="Activity layer">
-    <button data-m="off">Off</button><button data-m="all" class="on">All 31 days</button><button data-m="event">Aug 12 only</button>
-  </div>
-  <div class="fl-heatkey" id="fl-heatkey"></div>
-  <p class="small" id="fl-heatnote">Distinct Twitter users who posted in each ~450 m cell. Shows where people were active, not residents or traffic.</p>
-</section>
-<section class="section">
-  <h2>NWS flood reports on the map</h2>
-  <div class="ai-legend" style="margin-bottom:10px">
-    <i class="fl-key closed"></i><span>Road closed</span>
-    <i class="fl-key flood"></i><span>Flooding reported</span>
-  </div>
-  <ol class="fl-reports" id="fl-reports"></ol>
-  <p class="small">Road closures are drawn where they were placed on the named road for routing (checked against Valhalla); other reports sit at the NWS location, which is rounded to about 1 km. A closure counts from its report time and is not reopened during a run.</p>
-</section>
-<section class="section">
-  <h2>Sources</h2>
-  <ul class="fl-sources" id="fl-sources"></ul>
-</section>
+<!-- ================= Charts (last dynamic run; drawn by sim_charts.js) ================= -->
+<div class="pane" id="pane-charts">
+<section class="section"><h2>Last dynamic run</h2><p id="sc-empty" class="status"></p>
+  <div id="sc-body" hidden><div id="sc-stats"></div><p class="small sc-note">Every chart is drawn from the run's recorded events. Hover a mark for details; the Results table on the Simulation tab lists every patient.</p></div></section>
+<section class="section sc-only"><h2>Patients delivered over time</h2><div id="sc-legend1"></div><div id="sc-deliveries" class="sc-chart"></div>
+  <p class="small sc-note">Higher triage goes first (objective level 1). GREEN patients wait out the GREEN hold while anyone at the scene is still untriaged.</p></section>
+<section class="section sc-only"><h2>Wait from triage to dispatch</h2><div id="sc-wait" class="sc-chart"></div>
+  <p class="small sc-note">One dot per patient; the black tick is the median. Within a triage level the longest-waiting patient goes first (objective level 2).</p></section>
+<section class="section sc-only"><h2>Hospital beds used</h2><div id="sc-legend3"></div><div id="sc-beds" class="sc-chart"></div>
+  <p class="small sc-note" id="sc-beds-note"></p></section>
+<section class="section sc-only"><h2>Ambulance activity</h2><div id="sc-legend4"></div><div id="sc-fleet" class="sc-chart"></div>
+  <p class="small sc-note">One row per ambulance, ordered by first dispatch. A colored bar runs from dispatch to hospital arrival; gray is hospital turnover and the drive back to the scene.</p></section>
 </div>
 
 </aside>
@@ -370,6 +392,22 @@ const NO_BED_LIMIT=999;      // available_beds placeholder for "no bed limit yet
 function bedsText(v){const n=Number(v);return Number.isFinite(n)&&n>=NO_BED_LIMIT?'no limit (placeholder)':String(v??'0');}
 
 const hospitalLayer=L.layerGroup().addTo(map);
+// Popup text for a scenario hospital: trauma level, MCI beds (or ED treatment spaces) and who it receives.
+function hospitalPopup(h){
+  const accepts=(activeScenario?.tables?.['hospital_compatibility.csv']?.rows||[])
+    .filter(r=>r.hospital_id===h.hospital_id&&['1','true','yes','y'].includes(String(r.compatible).trim().toLowerCase())&&r.triage!=='BLACK').map(r=>r.triage);
+  let html=`<b>${escapeHtml(h.name||h.hospital_id)}</b><br>Trauma: ${escapeHtml(h.trauma_level||'Unknown')}`;
+  if(h.capacity_method==='ED_TREATMENT_SPACE_ESTIMATE'){
+    const pct=Math.round(100*Number(h.mci_availability_fraction||0.29));
+    html+=`<br>MCI ED spaces (${pct}% of published): ${escapeHtml(h.available_monitored_beds)} monitored · ${escapeHtml(h.available_non_monitored_beds)} non-monitored`+
+      `<br><span class="small">Published (MHCC, ${escapeHtml(h.ed_capacity_reference_date||'?')}): ${escapeHtml(h.ed_monitored_spaces)} monitored · ${escapeHtml(h.ed_non_monitored_spaces)} non-monitored</span>`;
+    const mon=accepts.filter(t=>t!=='GREEN'), green=accepts.includes('GREEN');
+    html+=`<br>Receives: ${mon.length?escapeHtml(mon.join(', '))+' (monitored)':''}${mon.length&&green?', ':''}${green?'GREEN (non-monitored)':''}${accepts.length?'':'none'}`;
+  }else{
+    html+=`<br>MCI beds: ${escapeHtml(bedsText(h.available_beds))}`+(accepts.length?`<br>Receives: ${escapeHtml(accepts.join(', '))}`:'');
+  }
+  return html;
+}
 function showHospitals(){
   hospitalLayer.clearLayers();
   const rows=activeScenario?.tables?.['hospitals.csv']?.rows||[];
@@ -391,7 +429,9 @@ function showHospitals(){
     const lon=Number(h.ambulance_entrance_lon || h.longitude);
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||!lat||!lon)continue;
     const marker=L.circleMarker([lat,lon],{radius:10,color:'#fff',weight:2,fillColor:traumaColor(h.trauma_level),fillOpacity:1});
-    marker.bindPopup(`<b>${escapeHtml(h.name||h.hospital_id)}</b><br>Trauma: ${escapeHtml(h.trauma_level||'Unknown')}<br>MCI beds: ${escapeHtml(bedsText(h.available_beds))}`);
+    marker.bindPopup(hospitalPopup(h));
+    // After a Dynamic run, a click opens this hospital's board instead of the popup.
+    marker.on('click',()=>{if(window.simBoard?.openHospital(h.hospital_id))marker.closePopup();});
     marker.addTo(hospitalLayer);
   }
 }
@@ -443,12 +483,10 @@ let mciMarker=null,routeLine=null,hospitalRoute=null,requestSerial=0;
 function setStatus(msg){$('status').textContent=msg;}
 function updateCoords(p){$('coords').textContent=`${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;}
 async function requestRoute(origin, destination){
-  const response = await fetch('/route', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:$('provider').value,origin_lat:origin[0],origin_lon:origin[1],destination_lat:destination[0],destination_lon:destination[1],...(window.floodCase?.routingParams()||{})})});
+  const response = await fetch('/route', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:$('provider').value,origin_lat:origin[0],origin_lon:origin[1],destination_lat:destination[0],destination_lon:destination[1]})});
   if(!response.ok){let detail='Routing failed';try{const body=await response.json();detail=body.detail||detail;}catch{}throw new Error(detail);}
   return response.json();
 }
-// The Flood tab's "run inside this flood" switch changes which roads are closed; redraw the route.
-window.onFloodChanged=()=>{if(mciMarker)routeTo(mciMarker.getLatLng());};
 async function routeTo(p){
   const serial=++requestSerial;
   updateCoords(p);setStatus('Calculating both driving routes…');
@@ -478,7 +516,7 @@ function placeMci(p){
   else mciMarker.setLatLng(p);
   routeTo(p);
 }
-map.on('click',e=>{if(window.simExplain?.takeMapClick(e.latlng))return;if(activeTab==='flood')return;placeMci(e.latlng);}); // the flood tab has its own markers; road-block picking takes the click first
+map.on('click',e=>{if(window.simExplain?.takeMapClick(e.latlng))return;placeMci(e.latlng);}); // road-block picking takes the click first
 $('clear').onclick=()=>{requestSerial++;if(routeLine){map.removeLayer(routeLine);routeLine=null;}if(hospitalRoute){map.removeLayer(hospitalRoute);hospitalRoute=null;}$('travel').textContent='—';$('distance').textContent='—';setStatus('Routes cleared. Drag the MCI marker or click the map to recalculate.');};
 $('reset').onclick=()=>{map.setView([39.285,-76.621],14);placeMci(L.latLng(39.2839,-76.6217));};
 function updateBasemap(){const isSat=$('basemap').value==='satellite';if(isSat){map.removeLayer(streets);satellite.addTo(map);if($('labels').checked)labels.addTo(map);}else{map.removeLayer(satellite);map.removeLayer(labels);streets.addTo(map);}}
@@ -566,6 +604,10 @@ async function loadSelectedScenario() {
 
   activeScenario = await response.json();
   scenarioDirty = false;
+  // Default the run horizon to the scenario's own (capped at the API's 1440 min).
+  const hz = Number(activeScenario.config?.simulation_horizon_min);
+  $('simHorizon').value = Number.isFinite(hz) && hz > 0 ? Math.min(1440, hz) : 240;
+  $('rbMinute').max = $('simHorizon').value;
 
   renderScenarioTable();
   showHospitals();
@@ -824,10 +866,18 @@ const simRouteLayer=L.layerGroup().addTo(map);
 // What each crew member of a unit is doing at t (staff_timeline from the dynamic engine).
 const CREW_ROLE={TRIAGING:p=>`triaging ${p}`,COMMAND:()=>'incident command',STABILIZING:p=>`stabilising ${p}`,
   REASSESSING:p=>`re-assessing ${p}`,TRANSPORT_RESERVED:p=>`with patient ${p}`,AVAILABLE:()=>'standing by'};
+let staffIndex=null, staffIndexFor=null;
+function staffOf(unit){
+  if(staffIndexFor!==simData){
+    staffIndex=new Map();staffIndexFor=simData;
+    for(const r of simData?.staff_timeline||[]){if(!staffIndex.has(r.unit_id))staffIndex.set(r.unit_id,[]);staffIndex.get(r.unit_id).push(r);}
+  }
+  return staffIndex.get(unit)||[];
+}
 function crewActivity(unit,t){
   const now={};
-  for(const r of simData?.staff_timeline||[]){
-    if(r.unit_id!==unit||!(r.start_min<=t+1e-6&&t<r.end_min-1e-6))continue;
+  for(const r of staffOf(unit)){
+    if(!(r.start_min<=t+1e-6&&t<r.end_min-1e-6))continue;
     if(!now[r.personnel_id]||r.role==='TRIAGING')now[r.personnel_id]=r; // initial triage wins over "standing by"
   }
   const ids=Object.keys(now).sort();
@@ -943,6 +993,7 @@ function renderSim(t){
   const last=(simData.events||[]).filter(e=>Number(e.time_min)<=simMinute).at(-1);
   $('simStatus').textContent=last?`${simTime(last.time_min)} · ${String(last.event).replaceAll('_',' ')}${last.patient_id?' · '+last.patient_id:''}`:'Simulation ready';
   window.simExplain?.render(simMinute);
+  window.simBoard?.render(simMinute);
 }
 function pauseSim(){simPlaying=false;$('playSimulation').textContent='Play';if(simFrame)cancelAnimationFrame(simFrame);simFrame=0;simLastStamp=null;}
 function tickSim(stamp){
@@ -959,6 +1010,8 @@ $('playSimulation').onclick=()=>{
   simPlaying=true;$('playSimulation').textContent='Pause';simLastStamp=null;simFrame=requestAnimationFrame(tickSim);
 };
 $('simSeek').oninput=()=>{pauseSim();if(simData)renderSim(Number($('simSeek').value)/100*Number(simData.playback_end_min ?? simData.makespan_min));};
+$('openBoard').onclick=()=>window.simBoard?.open();
+$('openHospBoard').onclick=()=>window.simBoard?.openHospital();
 $('simEnd').onclick=()=>{pauseSim();if(simData)renderSim(Number(simData.playback_end_min ?? simData.makespan_min));};
 $('runSimulation').onclick=async()=>{
   if(scenarioDirty){$('simStatus').textContent='Save scenario changes before running.';return;}
@@ -967,39 +1020,75 @@ $('runSimulation').onclick=async()=>{
   const modeName=mode==='dynamic'?'rolling triage + dynamic Gurobi':'static baseline';
   $('simStatus').textContent='Running '+modeName+'…';
   $('simLog').replaceChildren();
-  simLog(`Scenario ${scen} · ${modeName} · horizon 240 min`);
+  const horizon=Math.min(1440,Math.max(30,Number($('simHorizon').value)||240));$('simHorizon').value=horizon;
+  window.simCharts?.clear();
+  window.simBoard?.load(null);
+  simLog(`Scenario ${scen} · ${modeName} · horizon ${horizon} min`);
   // The backend runs as one request, so this line shows elapsed time rather than per-stage progress.
   const running=simLog(`Running ${mode==='dynamic'?'triage → integrated Gurobi':'baseline'}… 0 s`,'run');
   const t0=performance.now();
   const timer=setInterval(()=>{running.textContent=`Running ${mode==='dynamic'?'triage → integrated Gurobi':'baseline'}… ${Math.round((performance.now()-t0)/1000)} s`;},1000);
   try{
-    const r=await fetch('/api/simulation/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario_id:scen,ambulance_id:'A001',mode,horizon:240,survival_curve:curve,...(window.floodCase?.routingParams()||{}),...(window.simExplain?.requestParams()||{})})});
+    const r=await fetch('/api/simulation/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario_id:scen,ambulance_id:'A001',mode,horizon,survival_curve:curve,...(window.simExplain?.requestParams()||{})})});
     if(!r.ok){const body=await r.json();throw new Error(body.detail||`HTTP ${r.status}`);}
     simData=await r.json();
+    simData.staff_timeline=expandStaff(simData);
     clearInterval(timer);running.className='ok';running.textContent=`Finished in ${((performance.now()-t0)/1000).toFixed(1)} s`;
     if(simData.mode==='dynamic'){
       simLog(`${simData.delivered} delivered · ${simData.expectant ?? 0} expectant · ${(simData.optimizer_decisions||[]).length} Gurobi decisions`);
       if(simData.validation!=null)simLog(`Validation: ${typeof simData.validation==='object'?(simData.validation.status||JSON.stringify(simData.validation)):simData.validation}`);
+      for(const line of capacityLog(simData.capacity))simLog(line);
     }else{
       simLog(`${simData.patients_delivered ?? (simData.assignments||[]).length} of ${simData.transport_patients} transport patients delivered`);
     }
     simLog(`${(simData.routes||[]).length} route legs loaded for playback`);
-    if(simData.flood_at)simLog(`Aug 12, 2014 flood at ${simData.flood_at}: every route avoided ${(simData.road_closures_applied||[]).length} real road closures`);
     simLog(`Expected survivors (${simData.survival_curve} curve): ${simData.expected_survivors} of ${simData.survival_scored_patients} red/yellow`);
     setReportRun(simData.run_id,simData.scenario_id||scen);
     if(simData.run_id)simLog(`Reports ready: ${simData.run_id}`);
     simRouteLayer.clearLayers();
     for(const route of simData.routes||[]){if(Array.isArray(route.coordinates)&&route.coordinates.length>1){L.polyline(route.coordinates,{color:route.purpose==='MCI_TO_HOSPITAL'?'#159c79':'#2563eb',weight:4,opacity:.45}).addTo(simRouteLayer);}}
     for(const route of simData.unit_routes||[]){if(Array.isArray(route.coordinates)&&route.coordinates.length>1){L.polyline(route.coordinates,{color:'#b91c1c',weight:3,opacity:.4,dashArray:'6 6'}).addTo(simRouteLayer);}}
-    $('simMakespan').textContent=`${Number(simData.playback_end_min ?? simData.makespan_min).toFixed(2)} min`;
+    $('simMakespan').textContent=`${Number(simData.makespan_min ?? 0).toFixed(2)} min`;
+    $('simEndState').textContent=endStateText(simData);
     $('simSurvivors').textContent=`${simData.expected_survivors} / ${simData.survival_scored_patients}`;
     renderSimResults();
+    window.simCharts?.render(simData);
+    window.simBoard?.load(simData);
+    if(simData.patient_board?.replay_check)simLog(`Patient condition replay: ${simData.patient_board.replay_check.status} (${simData.patient_board.replay_check.replayed_stage_changes} stage changes)`);
     if(simData.mode==='dynamic'){$('simStatus').textContent=`Dynamic Gurobi · ${simData.delivered} delivered · ${simData.expectant} expectant · ${simData.optimizer_decisions.length} decisions`;}
     $('simSeek').disabled=false;$('playSimulation').disabled=false;renderSim(0);
-    if((simData.routes||[]).length){const coords=simData.routes.flatMap(x=>x.coordinates||[]);if(coords.length)map.fitBounds(L.latLngBounds(coords),{padding:[35,35]});}
+    if((simData.routes||[]).length){const legs=simData.routes.filter(x=>x.purpose==='MCI_TO_HOSPITAL'||x.purpose==='HOSPITAL_TO_MCI');const coords=(legs.length?legs:simData.routes).flatMap(x=>x.coordinates||[]);if(coords.length)map.fitBounds(L.latLngBounds(coords),{padding:[35,35]});}
   }catch(e){clearInterval(timer);running.className='err';running.textContent=`Failed after ${((performance.now()-t0)/1000).toFixed(1)} s: ${e.message}`;$('simStatus').textContent=`Simulation error: ${e.message}`;}
   finally{clearInterval(timer);$('runSimulation').disabled=false;}
 };
+// Staff timeline arrives as index tables (app.py _compact_staff_timeline); rebuild the row objects.
+function expandStaff(d){
+  const c=d?.staff_timeline_compact;
+  if(!c)return d?.staff_timeline||[];
+  return c.rows.map(([pi,ri,pid,s,e])=>({personnel_id:c.people[pi][0],unit_id:c.people[pi][1],role:c.roles[ri],patient_id:pid,start_min:s,end_min:e}));
+}
+const SPACE_NAME={MONITORED:'monitored',NON_MONITORED:'non-monitored',ANY:'beds'};
+function capacityLog(c){
+  if(!c||c.error)return c?.error?[c.error]:[];
+  const o=c.outcome, out=[];
+  if(c.typed){
+    const sum=(space,usable)=>c.pools.filter(p=>p.space===space&&(usable?p.accepts.length:!p.accepts.length)).reduce((n,p)=>n+Number(p.initial||0),0);
+    out.push(`Beds: ED treatment spaces, ${Math.round(100*(c.fraction??0))}% of published (MHCC Table 13). RED/YELLOW: ${sum('MONITORED',true)} monitored spaces at trauma centers. GREEN: ${sum('NON_MONITORED',true)} non-monitored spaces. ${sum('MONITORED',false)} monitored spaces at GREEN-only hospitals are unused.`);
+  }
+  const nb=c.no_bed_from||{};
+  for(const [tags,t] of [['RED/YELLOW',nb.RED===nb.YELLOW?nb.RED:null],['RED',nb.RED===nb.YELLOW?null:nb.RED],['YELLOW',nb.RED===nb.YELLOW?null:nb.YELLOW],['GREEN',nb.GREEN]])
+    if(t!=null)out.push(`No ${tags} bed left from ${simTime(t)}`);
+  if(o)out.push(endStateText({capacity:c}));
+  return out;
+}
+function endStateText(d){
+  const o=d?.capacity?.outcome;
+  if(!o)return d?.mode==='dynamic'?`${d.delivered} delivered · ${d.expectant ?? 0} expectant`:'—';
+  const parts=[`${o.delivered} delivered`,`${o.expectant} expectant`];
+  if(o.waiting)parts.push(`${o.waiting} still waiting`);
+  if(o.in_transport)parts.push(`${o.in_transport} in transport`);
+  return parts.join(' · ')+(o.complete?' · incident complete':' · incident not complete');
+}
 function simLog(text,cls='ok'){const li=document.createElement('li');li.className=cls;li.textContent=text;$('simLog').appendChild(li);return li;}
 function renderSimResults(){
   const box=$('simAssignments');box.replaceChildren();
@@ -1009,8 +1098,11 @@ function renderSimResults(){
   // Per-hospital totals against the scenario's initial beds (hospitals.csv).
   const beds={};for(const h of activeScenario?.tables?.['hospitals.csv']?.rows||[])beds[h.hospital_id]={name:h.name,beds:h.available_beds};
   const byH={};for(const a of rows){const k=a.hospital_id||'?';(byH[k]=byH[k]||{n:0,last:0}).n++;byH[k].last=Math.max(byH[k].last,Number(a.hospital_arrival_min)||0);}
-  let html='<table class="tbl"><tr><th>Hospital</th><th>Delivered</th><th>Initial beds</th><th>Last arrival</th></tr>'+
-    Object.entries(byH).map(([h,v])=>`<tr><td title="${esc(beds[h]?.name||'')}">${esc(h)}</td><td>${v.n}</td><td>${esc(beds[h]?bedsText(beds[h].beds):'–')}</td><td>${simTime(v.last)}</td></tr>`).join('')+'</table>';
+  const cap=simData?.capacity, typed=cap?.typed;
+  const poolTxt=h=>(cap?.pools||[]).filter(p=>p.hospital_id===h&&Number(p.initial)>0)
+    .map(p=>`${Number(p.initial)-Number(p.available)}/${p.initial} ${SPACE_NAME[p.space]}${p.accepts.length?'':' (unused)'}`).join(' · ')||'–';
+  let html=`<table class="tbl"><tr><th>Hospital</th><th>Delivered</th><th>${typed?'ED spaces used':'Initial beds'}</th><th>Last arrival</th></tr>`+
+    Object.entries(byH).map(([h,v])=>`<tr><td title="${esc(beds[h]?.name||'')}">${esc(h)}</td><td>${v.n}</td><td>${typed?esc(poolTxt(h)):esc(beds[h]?bedsText(beds[h].beds):'–')}</td><td>${simTime(v.last)}</td></tr>`).join('')+'</table>';
   html+='<table class="tbl"><tr><th>Patient</th><th>Triage</th><th>Amb</th><th>Hospital</th><th>Arrive</th><th>P(survive)</th></tr>'+
     rows.slice().sort((a,b)=>(Number(a.hospital_arrival_min)||1e9)-(Number(b.hospital_arrival_min)||1e9)).map(a=>{const t=String(a.triage||'UNKNOWN').toUpperCase();
       return `<tr><td>${esc(a.patient_id||'?')}</td><td><span class="tri ${esc(t)}">${esc(t)}</span></td><td>${esc(a.ambulance_id||'–')}</td><td>${esc(a.hospital_id||'?')}</td><td>${a.hospital_arrival_min==null?'pending':simTime(a.hospital_arrival_min)}</td><td>${num(a.survival)}</td></tr>`;}).join('')+'</table>';
@@ -1078,9 +1170,6 @@ function setTab(t){
   activeTab=t;
   for(const b of $('tabs').children)b.classList.toggle('on',b.dataset.tab===t);
   document.querySelectorAll('aside > .pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t));
-  $('mapSubtitle').textContent=t==='flood'?'Aug 12, 2014 flash flood · NWS reports':'Road-network response routing';
-  $('mapFooter').textContent=t==='flood'?'Click a report for details':'Click to place · Drag red marker to reposition';
-  if(t==='flood')window.floodCase?.activate();else window.floodCase?.deactivate();
   // The draggable "+" is the Map & routing tab's illustrative origin; on the Simulation tab the real
   // ambulances are the labelled markers, so hide it there (its position is still saved with the scenario).
   if(t==='sim'){if(map.hasLayer(ambulanceMarker))map.removeLayer(ambulanceMarker);}else if(!map.hasLayer(ambulanceMarker))ambulanceMarker.addTo(map);
@@ -1113,6 +1202,7 @@ splitter.addEventListener('keydown',e=>{
 // Keep Leaflet in sync with any layout change (window resize, panel drag, mobile rotation).
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 </script>
-<script src="flood_case.js"></script>
 <script src="sim_explain.js"></script>
+<script src="sim_charts.js"></script>
+<script src="sim_board.js"></script>
 </body></html>

@@ -21,46 +21,24 @@ from simulation import road_events
 
 app=FastAPI(title='Maryland MCI - Consolidated Routing')
 
-def _flood_closures(flood_at):
-    """Closures of the Aug 12, 2014 flood in effect at `flood_at` ('HH:MM'), or [] when not applied."""
-    if flood_at is None:
-        return []
-    try:
-        return road_events.closures_at(flood_at)
-    except ValueError as exc:
-        raise HTTPException(400, str(exc)) from exc
-
 class RouteRequest(BaseModel):
     provider: str = 'valhalla'
     origin_lat: float = Field(ge=-90,le=90)
     origin_lon: float = Field(ge=-180,le=180)
     destination_lat: float = Field(ge=-90,le=90)
     destination_lon: float = Field(ge=-180,le=180)
-    # Optional: avoid the real road closures of Aug 12, 2014 reported by this local time ('HH:MM').
-    flood_at: str | None = None
 
 @app.post('/route')
 def route(req:RouteRequest):
     providers={'valhalla':valhalla_provider.route,'osmnx':osmnx_provider.route}
     if req.provider not in providers:
         raise HTTPException(400,'Provider must be valhalla or osmnx')
-    closures=_flood_closures(req.flood_at)
-    if closures and req.provider!='valhalla':
-        raise HTTPException(400,'Road closures need the Valhalla provider')
     try:
         origin,destination=(req.origin_lat,req.origin_lon),(req.destination_lat,req.destination_lon)
-        if closures:
-            result=valhalla_provider.route(origin,destination,road_events.exclusions_for(closures))
-            return {**result,'closures_avoided':[c['id'] for c in closures]}
         return providers[req.provider](origin,destination)
     except Exception as exc:
         # Return clear failure, never silently switch providers.
         raise HTTPException(503,f'{req.provider} routing unavailable: {exc}') from exc
-
-@app.get('/api/flood-2014/closures')
-def flood_closures():
-    """Real road closures of the Aug 12, 2014 flood, placed on the roads they name (for the map)."""
-    return {'event_date':road_events.EVENT_DATE,'closures':road_events.all_closures()}
 
 @app.get('/geocode')
 def geocode(q:str=Query(min_length=4,max_length=200)):
@@ -167,8 +145,6 @@ class SimulationRequest(BaseModel):
     horizon: float = Field(default=240.0, gt=0, le=1440)
     # Reporting only: which Mills et al. (2013) curve to score arrivals with. Does not affect dispatch.
     survival_curve: str = 'moderate'
-    # Optional: route around the real Aug 12, 2014 road closures reported by this local time ('HH:MM').
-    flood_at: str | None = None
     # Optional what-if road blocks placed on the map: [{lat, lon, at_min, label?}].
     road_blocks: list[dict] = Field(default_factory=list, max_length=20)
 
@@ -192,6 +168,57 @@ def _as_float(value, default=None):
         return float(value) if value is not None else default
     except (TypeError, ValueError):
         return default
+
+
+# Per-decision audit data the dashboard never displays. The saved run keeps all of it; dropping it here
+# keeps a 300-patient response near 5 MB instead of 25 MB.
+_DECISION_AUDIT_KEYS = ('patient_registry', 'optimizer_input_snapshot', 'ems_observed_snapshot', 'true_triage_audit')
+_EXPLAIN_PATIENT_ROWS = 12
+
+
+def _dashboard_decision(decision):
+    """One optimizer decision as the dashboard needs it: no audit snapshots, top waiting patients only."""
+    d = {k: v for k, v in decision.items() if k not in _DECISION_AUDIT_KEYS}
+    blocked = d.pop('blocked_patients', None)
+    if blocked:
+        # Patients with no eligible hospital at this decision, counted by reason (ED capacity runs).
+        reasons = {}
+        for row in blocked:
+            for reason in row.get('reasons') or ['UNKNOWN']:
+                reasons[reason] = reasons.get(reason, 0) + 1
+        d['blocked_summary'] = {'patients': len(blocked), 'reasons': reasons}
+    ex = d.get('explanation')
+    rows = (ex or {}).get('patients') or []
+    if len(rows) > _EXPLAIN_PATIENT_ROWS:
+        keep = rows[:_EXPLAIN_PATIENT_ROWS]
+        chosen = next((p for p in rows if p.get('chosen')), None)
+        if chosen is not None and chosen not in keep:
+            keep = keep[:-1] + [chosen]
+        d['explanation'] = {**ex, 'patients': keep, 'patients_total': len(rows)}
+    return d
+
+
+def _compact_staff_timeline(rows):
+    """Staff timeline as index tables, decoded by the dashboard (index.html expandStaff).
+
+    Providers rotate between waiting patients every few minutes, so a run where patients wait for
+    hours has ~100,000 task intervals (17 MB as objects). Repeated ids become indexes; nothing is dropped.
+    """
+    people, roles, out = {}, {}, []
+    for r in rows:
+        who = (r.get('personnel_id'), r.get('unit_id'))
+        pi = people.setdefault(who, len(people))
+        ri = roles.setdefault(r.get('role'), len(roles))
+        out.append([pi, ri, r.get('patient_id'), r.get('start_min'), r.get('end_min')])
+    return {'people': [list(k) for k in people], 'roles': list(roles), 'rows': out}
+
+
+def _transport_patient_count(scenario):
+    """Patients in this run's inventory who need transport (the denominator for 'delivered')."""
+    from simulation.run_config import load_config, select_inventory
+    selected, _ = select_inventory(scenario, load_config(scenario))
+    return sum(str(p.get('requires_transport', 'TRUE')).strip().upper() in ('TRUE', 'YES', '1')
+               for p in selected['patients.csv'])
 
 
 def _dynamic_dashboard_result(raw, run_id, scenario_id):
@@ -238,8 +265,8 @@ def _dynamic_dashboard_result(raw, run_id, scenario_id):
         'expectant': summary.get('expectant'),
         'validation': summary.get('validation'),
         'assignments': assignments, 'events': events, 'routes': routes,
-        'optimizer_decisions': raw.get('optimizer_decisions') or [],
-        'staff_timeline': raw.get('staff_timeline') or [],
+        'optimizer_decisions': [_dashboard_decision(d) for d in raw.get('optimizer_decisions') or []],
+        'staff_timeline_compact': _compact_staff_timeline(raw.get('staff_timeline') or []),
         'patients': raw.get('patients') or [],
         'hospital_capacity_final': raw.get('hospital_capacity_final'),
     }
@@ -247,28 +274,22 @@ def _dynamic_dashboard_result(raw, run_id, scenario_id):
 
 @app.post('/api/simulation/run')
 def run_simulation_api(req: SimulationRequest):
-    # Closures in effect from minute 0, and closures that start during the run.
-    initial = [{**c, 'at_min': 0.0} for c in _flood_closures(req.flood_at)]
-    later = road_events.closures_after(req.flood_at) if req.flood_at else []
-    later = [c for c in later if c['at_min'] <= req.horizon]
+    # What-if road blocks: those in effect from minute 0, and those that start during the run.
     blocks = _road_blocks(req.road_blocks, req.horizon)
     if req.mode == 'static':
         # The static engine plans once; it can only use closures that exist from the start.
-        initial += [{**b, 'at_min': 0.0} for b in blocks]
-        later = []
+        initial, later = [{**b, 'at_min': 0.0} for b in blocks], []
     else:
-        initial += [b for b in blocks if b['at_min'] <= 0]
-        later = sorted(later + [b for b in blocks if b['at_min'] > 0], key=lambda c: c['at_min'])
+        initial = [b for b in blocks if b['at_min'] <= 0]
+        later = sorted((b for b in blocks if b['at_min'] > 0), key=lambda c: c['at_min'])
     # Every Valhalla call made by this run (static engine, triage, integrated scheduler) avoids them.
     with road_events.use_closures(initial):
         result = _run_simulation(req, later)
-    result['flood_at'] = req.flood_at
-    result['road_closures_applied'] = [{'id': c['id'], 'road': c['road'], 'time_local': c.get('time_local')}
-                                       for c in initial]
+    result['road_closures_applied'] = [{'id': c['id'], 'road': c['road']} for c in initial]
     # For the map: when each closure starts, and where it is.
     result['road_closure_timeline'] = [
         {'id': c['id'], 'road': road_events.label(c), 'at_min': round(float(c['at_min']), 2),
-         'time_local': c.get('time_local'), 'user_block': bool(c.get('user_block')),
+         'user_block': bool(c.get('user_block')),
          'points': [[loc['lat'], loc['lon']] for loc in c['exclude_locations']]}
         for c in initial + later]
     return result
@@ -305,14 +326,42 @@ def _response_units(scenario, triage):
             'incident_commander': triage.get('incident_commander')}
 
 
+def _patient_board(run_dir, raw, horizon):
+    """Casualty-board data (display only). A failure here must not discard a finished run."""
+    from dashboard_health import patient_board
+    try:
+        return patient_board(run_dir, raw, horizon)
+    except (OSError, KeyError, ValueError) as exc:
+        return {'error': f'Patient board unavailable: {exc}'}
+
+
+def _capacity(run_dir, raw):
+    """Bed pools, who may use them and how the incident ended (display only)."""
+    from dashboard_health import capacity_view
+    try:
+        return capacity_view(run_dir, raw)
+    except (OSError, KeyError, ValueError) as exc:
+        return {'error': f'Capacity view unavailable: {exc}'}
+
+
+def _run_static(req: SimulationRequest, scenario):
+    try:
+        result = run_simulation(scenario, req.ambulance_id)
+    except RuntimeError as exc:
+        if 'exceeded its time horizon' not in str(exc):
+            raise
+        raise ValueError('The static baseline sends one ambulance and cannot deliver every patient '
+                         'in this scenario within its time horizon. Use Dynamic mode.') from exc
+    result['mode'] = 'static'
+    result['scenario_id'] = req.scenario_id
+    return _add_survival(result, req.survival_curve)
+
+
 def _run_simulation(req: SimulationRequest, timed_closures=()):
     try:
         scenario = scenario_path(req.scenario_id)
         if req.mode == 'static':
-            result = run_simulation(scenario, req.ambulance_id)
-            result['mode'] = 'static'
-            result['scenario_id'] = req.scenario_id
-            return _add_survival(result, req.survival_curve)
+            return _run_static(req, scenario)
         if req.mode != 'dynamic':
             raise ValueError('Mode must be static or dynamic')
 
@@ -341,6 +390,10 @@ def _run_simulation(req: SimulationRequest, timed_closures=()):
             if len(created) != 1:
                 raise RuntimeError('Could not uniquely identify the saved integrated run')
             result = _dynamic_dashboard_result(raw, created[0].name, req.scenario_id)
+            result['transport_patients'] = _transport_patient_count(scenario)
+            result['horizon_min'] = req.horizon
+            result['patient_board'] = _patient_board(created[0], raw, req.horizon)
+            result['capacity'] = _capacity(created[0], raw)
             result.update(_response_units(scenario, triage))
             return _add_survival(result, req.survival_curve)
         finally:

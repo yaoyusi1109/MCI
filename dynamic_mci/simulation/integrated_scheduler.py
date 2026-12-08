@@ -526,7 +526,7 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                 log(t,'RESOURCE_AVAILABLE',unit_id=uid,physical_arrival_min=response['arrival_min'],
                     prepositioned=response['prepositioned'],provider=response['provider'],resource_category=response['resource_category'])
                 response['arrival_logged']=True
-        # Road closures that start now (flood reports after the MCI start, or user road blocks).
+        # Road closures that start now (user road blocks placed for a later minute).
         while pending_closures and float(pending_closures[0]['at_min']) <= t + EPS:
             apply_closure(pending_closures.pop(0), t)
         # Process all due task completions and ambulance transitions at the slot boundary.
