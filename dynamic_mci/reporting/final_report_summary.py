@@ -56,6 +56,12 @@ spec = {
         'GREEN hold off' if r['green_hold'] == 'False' else 'DELAYED observation' if r['optimizer_observation'] == 'DELAYED'
         else f"{r['patients_selected']} patients"))],
         lambda r: (r['green_hold'], r['optimizer_observation'], int(r['patients_selected']), r['policy'] == 'FAIR')),
+    'E5_deterioration': ('E5. Deterioration speed (all saved stage intervals × scale; ×1 = existing runs)', [
+        ('Capacity fraction', C('availability_fraction', 2)), ('Ambulances', C('ambulances_selected')),
+        ('Interval scale', lambda r: f"×{float(r.get('deterioration_scale') or 1):g}"),
+        ('Delivered by initial R / Y / G', lambda r: ' / '.join(f(r.get(f'delivered_initial_{t}'), 0) for t in ('RED', 'YELLOW', 'GREEN'))),
+        ('Transitions G→Y / Y→R / R→B', lambda r: f"{r['transitions_GREEN_to_YELLOW']} / {r['transitions_YELLOW_to_RED']} / {r['transitions_RED_to_BLACK']}")],
+        lambda r: (float(r['availability_fraction']), -int(r['ambulances_selected']), float(r.get('deterioration_scale') or 1), r['policy'] == 'FAIR')),
 }
 lines = ['# Final-report experiment results', '',
          f'Generated from `dynamic_mci/results/final_report_experiments/` (code commit `{commit}`).',

@@ -376,8 +376,16 @@ def create(directory,expected=None):
         check('source_scenario_unchanged',all(sha(source_dir/name)==value for name,value in source_hashes.items()))
         check('exact_hospital_and_ambulance_snapshot_match_execution',bool(actual_hashes) and sha(snapshot/'hospitals.csv')==actual_hashes.get('hospitals.csv')
               and read_rows(snapshot/'ambulances.csv')==read_rows(experiment_dir/'ambulances.csv')[:E['ambulances']])
+        scale=float(E.get('deterioration_scale',1.0))
+        stage_columns=('minutes_per_deterioration','green_to_yellow_minutes','yellow_to_red_minutes','red_to_black_minutes')
+        def scaled(rows):
+            # E5 deterioration scaling: saved draws times one factor, never resampled.
+            return rows if scale==1.0 else [{k:(float(v)*scale if k in stage_columns and v not in (None,'') else v) for k,v in r.items()} for r in rows]
+        def as_float(rows):
+            return rows if scale==1.0 else [{k:(float(v) if k in stage_columns and v not in (None,'') else v) for k,v in r.items()} for r in rows]
         check('original_cohort_and_deterioration_draws_unchanged',bool(source_hashes)
-              and all(read_rows(snapshot/name)==read_rows(source_dir/name)[:E['patients']] for name in ('patients.csv','patient_dynamics.csv'))
+              and read_rows(snapshot/'patients.csv')==read_rows(source_dir/'patients.csv')[:E['patients']]
+              and as_float(read_rows(snapshot/'patient_dynamics.csv'))==scaled(read_rows(source_dir/'patient_dynamics.csv'))[:E['patients']]
               and all(sha(snapshot/name)==source_hashes.get(name) for name in draw_names[2:]))
     else:
         check('exact_hospital_and_ambulance_snapshot_match_execution',bool(actual_hashes) and all(sha(snapshot/name)==actual_hashes.get(name) for name in ('hospitals.csv','ambulances.csv')))

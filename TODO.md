@@ -32,14 +32,16 @@ Runs
 - [x] E2 Ambulance count: first N = 2 / 6 / 12 / 24 / 49, at fractions 0.29 and 0.60 (16 new runs)
 - [x] E2 Timing: request time for hospital-staged and depot units 0 / 15 / 30 min, N = 49, both fractions (8 new runs)
 - [x] E4 Robustness: GREEN hold off; DELAYED observation; 100 patients; 1,000 patients (8 runs)
+- [x] E5 Deterioration speed: saved stage intervals ×0.5 and ×2 at (0.29, N49), (0.60, N49), (0.60, N24); ×1 reuses existing runs (12 new runs)
 
 Results
-- [x] All 40 runs audited PASS (59 checks each); 5,679 Gurobi solves, all OPTIMAL
+- [x] All 52 runs audited PASS (59 checks each); 8,108 Gurobi solves, all OPTIMAL
 - [x] Comparison tables: `dynamic_mci/results/final_report_experiments/<experiment>/comparison.csv|xlsx`, `paired_differences.csv`
 - [x] Findings and tables: `documents/experiment_results.md`; Results draft in `documents/final_report/final_report.tex`
 - [ ] Repeat the main comparisons over several random seeds (single-seed results cannot separate small effects from noise)
 - [ ] Decide how to treat crew reassessment vs transport priority at low fleet sizes (N = 2, 6)
 - [ ] Push the local commits on `clean`
+- [ ] Deterioration calibration (E5 shows expectant vs unserved counts depend on it): report as a stated assumption, or recalibrate (only some GREEN deteriorate, GREEN stops at YELLOW, literature-based curves). Recalibration is a clinical-logic change needing approval and a full rerun
 
 Needs approval first
 - [x] 1,000-patient cohort: separate scenario `camden_yards_dynamic_1000` (`experiments/build_cohort_1000.py`); patients 1–300 and their draws identical to Dynamic

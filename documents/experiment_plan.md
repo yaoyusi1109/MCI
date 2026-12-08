@@ -1,6 +1,8 @@
 # Final-report experiment plan
 
-Status 2026-12-08: all 40 runs completed and audited PASS. Results and findings are in
+Status 2026-12-08: all 40 runs completed and audited PASS. E5 (deterioration speed, 12 new runs:
+saved stage intervals ×0.5 and ×2 at 0.29/N49, 0.60/N49 and 0.60/N24, ×1 reusing existing runs) was
+added afterwards and also passed; run keys carry `_det050` / `_det200`. Results and findings are in
 `documents/experiment_results.md`; comparison tables are in `dynamic_mci/results/final_report_experiments/`.
 
 Drafted 2026-12-07; runs start from branch `clean` (`origin/clean` at `aebf979` plus the local `.gitignore` commit `f0fb903`).

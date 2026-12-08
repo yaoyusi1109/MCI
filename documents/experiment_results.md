@@ -1,8 +1,8 @@
 # Final-report experiment results
 
-Generated from `dynamic_mci/results/final_report_experiments/` (code commit `91d19b8`).
+Generated from `dynamic_mci/results/final_report_experiments/` (code commit `91d19b8` for E1–E4; E5 added in the following commit).
 Every configuration was run with NORMAL and with FAIR on the same patients, resources and saved
-seed-42 deterioration draws, over a 1,440-minute horizon. Routes were replayed from recorded Valhalla answers.
+seed-42 deterioration draws, over a 1,440-minute horizon (E5 multiplies those saved draws by a fixed factor). Routes were replayed from recorded Valhalla answers.
 
 Reading rules:
 - Expectant / BLACK is a modelled disposition, not death.
@@ -80,6 +80,27 @@ and should not be reported as effects.
    - About 15 s per 300-patient run and 36 s per 1,000-patient run.
    - All 40 audits pass (59 checks each). All 149 route exports succeed in every run; routes are
      replayed, not freshly calculated.
+
+9. **E5: the expectant/unserved split is driven by the deterioration assumption; deliveries at
+   low capacity are not.** All saved stage intervals were multiplied by 0.5 (faster) or 2 (slower);
+   ×1 is the existing runs. Same patients, same draws, deterioration logic unchanged.
+   - At 0.29 / 49 ambulances, 133 patients are delivered at every scale (the same 21 RED, 54
+     YELLOW, 58 GREEN), and mean RED delivery is unchanged. Only the 167 undelivered patients
+     move: expectant / unserved is 167 / 0 (×0.5), 97 / 70 (×1), 40 / 127 (×2).
+   - So the expectant counts in findings 1, 2 and 7 are a consequence of the assumed
+     deterioration speed, not a robust model output. Report them as "not delivered", split into
+     expectant and unserved, with the deterioration assumption stated. At ×0.5 the run is even
+     flagged "cleared" with 167 expectant patients.
+   - Slower deterioration can *reduce* deliveries. At 0.60 / 49 ambulances, deliveries fall from
+     279 (×1) to 248 (×2), all among initially GREEN patients (183 to 152). At ×1, 53 GREEN
+     patients worsen to YELLOW and then qualify for spare monitored space; at ×2 only 22 do, and
+     the rest stay blocked behind exhausted non-monitored space. For the same reason, at ×2, 24
+     ambulances deliver more than 49 (272 vs 248): slower transport lets more GREEN patients
+     become YELLOW. Deterioration is acting as an unintended overflow route into monitored space,
+     which strengthens the case for an explicit GREEN overflow rule (E3).
+   - Robust across scales: capacity binds; RED patients are always delivered first at 49
+     ambulances; FAIR vs NORMAL differs by at most 2 deliveries and 2 expectant patients, with
+     FAIR's RED delivery 0.4–6.3 minutes later in every E5 pair.
 
 **Implication for E3 (policy improvement):** the largest lever is the GREEN capacity mismatch,
 not the dispatch rule. Letting GREEN patients overflow into unused monitored spaces, or relaxing
@@ -207,10 +228,47 @@ FAIR minus NORMAL:
 | frac029_N49_req00_P300_delayed | 0 | 1 | 0.0 | 0.4 / 1.0 / -0.2 | 0 | 0.000 | 0.0 |
 | frac029_N49_req00_P300_greenhold_off | 0 | 1 | 0.0 | 0.4 / 1.0 / -0.2 | 0 | 0.000 | 0.0 |
 
+## E5. Deterioration speed (all saved stage intervals × scale; ×1 = existing runs)
+
+| Capacity fraction | Ambulances | Interval scale | Delivered by initial R / Y / G | Transitions G→Y / Y→R / R→B | Policy | Delivered | Expectant | ↳ deteriorated to BLACK | Unserved | Cleared | Last delivery (min) | Mean delivery RED / YELLOW / GREEN (min) | Mean wait at assignment R / Y / G (min) | Hospitals used | Load CV | Outbound travel (amb-min) | Solves | Solver time (s) | Run time (s) | Audit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.29 | 49 | ×0.5 | 21 / 54 / 58 | 144 / 192 / 166 | NORMAL | 133 | 167 | 166 | 0 | yes | 265.5 | 31.7 / 88.9 / 210.6 | 46.8 / 26.7 / 179.5 | 13 | 1.13 | 2002 | 133 | 0.80 | 12 | PASS 59/59 |
+| 0.29 | 49 | ×0.5 | 21 / 54 / 58 | 145 / 195 / 165 | FAIR | 133 | 167 | 165 | 0 | yes | 264.8 | 32.1 / 89.9 / 209.8 | 49.2 / 20.9 / 178.9 | 13 | 1.13 | 2002 | 133 | 0.77 | 13 | PASS 59/59 |
+| 0.29 | 49 | ×1 | 21 / 54 / 58 | 94 / 104 / 97 | NORMAL | 133 | 97 | 97 | 70 | no | 264.8 | 31.7 / 88.9 / 210.5 | 3.1 / 55.0 / 180.0 | 13 | 1.13 | 2002 | 133 | 0.83 | 15 | PASS 59/59 |
+| 0.29 | 49 | ×1 | 21 / 54 / 58 | 93 / 106 / 95 | FAIR | 133 | 98 | 95 | 69 | no | 264.8 | 32.1 / 89.9 / 210.3 | 3.1 / 56.2 / 179.7 | 13 | 1.13 | 2002 | 133 | 0.80 | 15 | PASS 59/59 |
+| 0.29 | 49 | ×2 | 21 / 54 / 58 | 45 / 49 / 37 | NORMAL | 133 | 40 | 37 | 127 | no | 266.2 | 31.7 / 88.9 / 210.5 | 3.1 / 55.0 / 180.0 | 13 | 1.13 | 2002 | 133 | 0.89 | 18 | PASS 59/59 |
+| 0.29 | 49 | ×2 | 21 / 54 / 58 | 45 / 49 / 39 | FAIR | 133 | 40 | 39 | 127 | no | 264.8 | 32.1 / 89.9 / 210.3 | 3.1 / 56.2 / 179.9 | 13 | 1.13 | 2002 | 133 | 0.86 | 18 | PASS 59/59 |
+| 0.60 | 49 | ×0.5 | 21 / 70 / 162 | 109 / 90 / 44 | NORMAL | 253 | 47 | 44 | 0 | yes | 503.2 | 28.2 / 94.4 / 339.1 | 64.0 / 158.0 / 372.3 | 9 | 1.32 | 3354 | 253 | 1.77 | 22 | PASS 59/59 |
+| 0.60 | 49 | ×0.5 | 21 / 68 / 164 | 108 / 90 / 45 | FAIR | 253 | 47 | 45 | 0 | yes | 507.0 | 32.1 / 95.8 / 338.9 | 64.3 / 161.1 / 375.5 | 10 | 1.29 | 3373 | 253 | 1.74 | 23 | PASS 59/59 |
+| 0.60 | 49 | ×1 | 21 / 75 / 183 | 53 / 2 / 0 | NORMAL | 279 | 3 | 0 | 18 | no | 1417.5 | 28.2 / 101.0 / 414.1 | 14.6 / 272.3 / 303.2 | 14 | 1.06 | 4143 | 279 | 1.63 | 14 | PASS 59/59 |
+| 0.60 | 49 | ×1 | 21 / 75 / 183 | 53 / 3 / 0 | FAIR | 279 | 3 | 0 | 18 | no | 1401.8 | 32.1 / 104.3 / 415.1 | 14.5 / 274.4 / 305.0 | 14 | 1.06 | 4143 | 279 | 1.58 | 14 | PASS 59/59 |
+| 0.60 | 49 | ×2 | 21 / 75 / 152 | 22 / 0 / 0 | NORMAL | 248 | 3 | 0 | 49 | no | 1415.2 | 28.2 / 101.0 / 379.5 | 3.1 / 226.3 / 272.2 | 14 | 0.98 | 3548 | 248 | 1.63 | 15 | PASS 59/59 |
+| 0.60 | 49 | ×2 | 21 / 75 / 152 | 22 / 0 / 0 | FAIR | 248 | 3 | 0 | 49 | no | 1415.2 | 32.1 / 104.3 / 380.8 | 3.1 / 229.4 / 273.7 | 14 | 0.98 | 3548 | 248 | 1.85 | 16 | PASS 59/59 |
+| 0.60 | 24 | ×0.5 | 11 / 29 / 135 | 188 / 214 / 131 | NORMAL | 175 | 125 | 131 | 0 | yes | 735.0 | 22.6 / 76.2 / 436.5 | 323.2 / 203.0 / 658.3 | 6 | 1.64 | 2238 | 175 | 1.18 | 12 | PASS 59/59 |
+| 0.60 | 24 | ×0.5 | 11 / 29 / 136 | 191 / 224 / 127 | FAIR | 176 | 124 | 127 | 0 | yes | 736.5 | 26.3 / 86.4 / 444.4 | 317.0 / 216.0 / 668.1 | 6 | 1.60 | 2253 | 176 | 1.16 | 13 | PASS 59/59 |
+| 0.60 | 24 | ×1 | 21 / 51 / 173 | 116 / 90 / 55 | NORMAL | 245 | 55 | 55 | 0 | yes | 1044.0 | 54.5 / 160.6 / 672.6 | 143.9 / 384.8 / 825.8 | 9 | 1.29 | 3201 | 245 | 1.97 | 15 | PASS 59/59 |
+| 0.60 | 24 | ×1 | 21 / 46 / 180 | 116 / 79 / 54 | FAIR | 247 | 53 | 54 | 0 | yes | 1040.2 | 60.9 / 161.1 / 668.9 | 120.7 / 391.6 / 824.9 | 9 | 1.30 | 3239 | 247 | 1.56 | 15 | PASS 59/59 |
+| 0.60 | 24 | ×2 | 21 / 75 / 176 | 46 / 21 / 0 | NORMAL | 272 | 3 | 0 | 25 | no | 1171.5 | 54.5 / 219.1 / 778.7 | 147.5 / 394.5 / 762.7 | 14 | 1.03 | 4008 | 272 | 1.88 | 16 | PASS 59/59 |
+| 0.60 | 24 | ×2 | 21 / 75 / 176 | 46 / 24 / 0 | FAIR | 272 | 3 | 0 | 25 | no | 1200.8 | 60.9 / 229.9 / 793.0 | 155.0 / 405.2 / 786.4 | 14 | 1.03 | 4008 | 272 | 1.84 | 16 | PASS 59/59 |
+
+FAIR minus NORMAL:
+
+| Setting | Δ delivered | Δ expectant | Δ last delivery (min) | Δ mean delivery RED / YELLOW / GREEN | Δ hospitals used | Δ load CV | Δ outbound travel |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| frac029_N49_req00_P300 | 0 | 1 | 0.0 | 0.4 / 1.0 / -0.2 | 0 | 0.000 | 0.0 |
+| frac029_N49_req00_P300_det050 | 0 | 0 | -0.8 | 0.4 / 1.0 / -0.8 | 0 | 0.000 | 0.0 |
+| frac029_N49_req00_P300_det200 | 0 | 0 | -1.5 | 0.4 / 1.0 / -0.1 | 0 | 0.000 | 0.0 |
+| frac060_N24_req00_P300 | 2 | -2 | -3.8 | 6.3 / 0.4 / -3.6 | 0 | 0.007 | 38.3 |
+| frac060_N24_req00_P300_det050 | 1 | -1 | 1.5 | 3.8 / 10.3 / 8.0 | 0 | -0.040 | 15.1 |
+| frac060_N24_req00_P300_det200 | 0 | 0 | 29.2 | 6.3 / 10.8 / 14.4 | 0 | 0.000 | -0.0 |
+| frac060_N49_req00_P300 | 0 | 0 | -15.8 | 3.9 / 3.3 / 1.0 | 0 | 0.000 | 0.0 |
+| frac060_N49_req00_P300_det050 | 0 | 0 | 3.8 | 3.9 / 1.5 / -0.3 | 1 | -0.036 | 19.1 |
+| frac060_N49_req00_P300_det200 | 0 | 0 | 0.0 | 3.9 / 3.3 / 1.2 | 0 | 0.000 | 0.0 |
+
 ## Run-level checks
 
-- Distinct runs: 40; audits PASS: 40.
-- Gurobi solves: 5679, statuses: ['OPTIMAL']; MIP gaps [('0.0', '0.0')].
-- Total solver time 37.2 s; total run time 8.8 min; Gurobi ['14.0.0'].
+- Distinct runs: 52; audits PASS: 52.
+- Gurobi solves: 8108, statuses: ['OPTIMAL']; MIP gaps [('0.0', '0.0')].
+- Total solver time 53.5 s; total run time 12.0 min; Gurobi ['14.0.0'].
 - Routes: [('149', '149')] successful/total, mode ['REPLAY'].
 

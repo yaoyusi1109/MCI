@@ -58,7 +58,8 @@ def metrics(run_dir):
     row = {'run_key': pre['run_key'], 'setting_key': setting_key(setting), 'policy': pre['policy'],
            'availability_fraction': setting['fraction'], 'ambulances_requested': setting['ambulances'],
            'private_request_min': setting['request_min'], 'patients_requested': setting['patients'],
-           'green_hold': setting['green_hold'], 'optimizer_observation': setting['observation']}
+           'green_hold': setting['green_hold'], 'optimizer_observation': setting['observation'],
+           'deterioration_scale': setting.get('deterioration_scale', 1.0)}
     # A. Patient outcomes
     row.update(delivered=s['delivered'], expectant=s['expectant'], initially_black=s['initially_black'],
                deteriorated_to_black=s['newly_deteriorated_to_black'], unserved=s['unserved_or_in_transport'])
@@ -186,7 +187,7 @@ def build(results_root):
     experiments, runs = matrix()
     found = {}
     for key in runs:
-        dirs = sorted((root / 'runs' / key).glob('integrated_*'))
+        dirs = sorted((root / 'runs' / key).glob('integrated_*'))  # x1 E5 rows reuse existing runs
         if dirs:
             found[key] = metrics(dirs[-1])  # latest run ID for this setting
     index = ['# Final-report experiment matrix', '',

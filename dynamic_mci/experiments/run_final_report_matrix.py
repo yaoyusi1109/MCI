@@ -47,7 +47,9 @@ DEFAULT_RESULTS = BASE / 'results/final_report_experiments'
 CONTROLS = BASE / 'outputs/final_report_controls'
 POLICIES = ('NORMAL', 'FAIR')
 BASELINE = {'fraction': 0.29, 'ambulances': 49, 'request_min': 0, 'green_hold': True,
-            'observation': 'NORMAL', 'patients': 300}
+            'observation': 'NORMAL', 'patients': 300, 'deterioration_scale': 1.0}
+STAGE_COLUMNS = ('minutes_per_deterioration', 'green_to_yellow_minutes', 'yellow_to_red_minutes',
+                 'red_to_black_minutes')
 DRAW_FILES = ('patients.csv', 'patient_dynamics.csv', 'patient_generation.json',
               'deterioration_randomization.json')
 
@@ -59,6 +61,9 @@ def setting_key(s):
         parts.append('greenhold_off')
     if s['observation'] != 'NORMAL':
         parts.append(s['observation'].lower())
+    scale = s.get('deterioration_scale', 1.0)  # runs before E5 have no scale: x1
+    if scale != 1.0:
+        parts.append(f"det{int(round(scale * 100)):03d}")
     return '_'.join(parts)
 
 
@@ -71,6 +76,9 @@ def matrix():
         'E2_ambulances': [s(fraction=f, ambulances=n) for f in (0.29, 0.60) for n in (2, 6, 12, 24, 49)],
         'E2_timing': [s(fraction=f, request_min=r) for f in (0.29, 0.60) for r in (0, 15, 30)],
         'E4_robustness': [s(), s(green_hold=False), s(observation='DELAYED'), s(patients=100), s(patients=1000)],
+        # x1 rows are the existing runs; only x0.5 and x2 are new.
+        'E5_deterioration': [s(fraction=f, ambulances=n, deterioration_scale=d)
+                             for f, n in ((0.29, 49), (0.60, 49), (0.60, 24)) for d in (0.5, 1.0, 2.0)],
     }
     runs = {}
     for name, settings in experiments.items():
@@ -116,6 +124,27 @@ def prepare(spec, batch):
                  'optimization_mode': 'SEQUENTIAL_DISPATCH', 'gurobi_mip_gap': 0.0, 'gurobi_mip_gap_abs': 0.0,
                  'gurobi_reporting_enabled': True, 'simulation_horizon_min': 1440,
                  'routing_mode': 'REPLAY', 'route_replay_file': ROUTE_CACHE}
+    scale = setting.get('deterioration_scale', 1.0)
+    if scale != 1.0:
+        # E5: every saved stage interval (and its bounds/fallbacks) times the same factor. The
+        # draws are not resampled, so runs stay paired with the x1 runs; the progression logic
+        # is unchanged. 0.5 and 2 are exact in binary floating point.
+        rand = base['deterioration_randomization']
+        effective['deterioration_randomization'] = {**rand, 'distributions': {
+            t: {**d, 'min_minutes': d['min_minutes'] * scale, 'max_minutes': d['max_minutes'] * scale}
+            for t, d in rand['distributions'].items()}}
+        effective['deterioration_minutes_by_triage'] = {
+            t: v * scale for t, v in base['deterioration_minutes_by_triage'].items()}
+        dynamics = read_rows(isolated / 'patient_dynamics.csv')
+        for row in dynamics:
+            for column in STAGE_COLUMNS:
+                if row.get(column) not in (None, ''):
+                    row[column] = repr(float(row[column]) * scale)
+        with (isolated / 'patient_dynamics.csv').open('w', encoding='utf-8', newline='') as f:
+            import csv
+            writer = csv.DictWriter(f, fieldnames=list(dynamics[0]), extrasaction='raise')
+            writer.writeheader()
+            writer.writerows(dynamics)
     # Recompute both ED pools for this fraction; the code rejects a mismatch at run time.
     hospitals = read_rows(isolated / 'hospitals.csv')
     rows, issues = calculate(hospitals, effective)
@@ -131,6 +160,8 @@ def prepare(spec, batch):
     capacity = capacity_inputs(read_rows(isolated / 'hospitals.csv'), resolved)
     selected, inventory = select_inventory(isolated, resolved)
     for name in DRAW_FILES:
+        if scale != 1.0 and name == 'patient_dynamics.csv':
+            continue  # scaled copy; the audit checks it equals the source times the scale
         assert sha(isolated / name) == source_hashes[name], name
     units = selected['response_units.csv']
     expectations = {
@@ -138,6 +169,7 @@ def prepare(spec, batch):
         'optimizer_observation_policy': setting['observation'],
         'green_hold_enabled': setting['green_hold'],
         'simulation_horizon_min': 1440,
+        'deterioration_scale': scale,
         'mci_availability_fraction': str(setting['fraction']),
         'patients': len(selected['patients.csv']),
         'ambulances': len(selected['ambulances.csv']),
