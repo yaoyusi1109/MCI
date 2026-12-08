@@ -23,7 +23,7 @@ Full plan, metrics and output format: `documents/experiment_plan.md`. Run from b
 Every configuration runs as a NORMAL/FAIR pair on the same 300 patients, resources and saved draws (seed 42). Baseline: 49 ambulances, ED capacity fraction 0.29, GREEN hold on, NORMAL observation, 1,440-minute horizon.
 
 Setup
-- [ ] Valhalla reachable at `localhost:8002` on the machine that runs the matrix; record its Gurobi version
+- [x] Route replay instead of live Valhalla: `routing_mode: "REPLAY"` (reproduces the published FAIR run event-for-event); record the Gurobi version used
 - [ ] Matrix runner: per run, an isolated scenario copy, recomputed capacity (`experiments/hospital_capacity.calculate`), resolved config, triage preview, integrated run, audit, publication
 - [ ] Comparison script: one NORMAL/FAIR side-by-side table (CSV + XLSX) per experiment, including hospital load spread
 

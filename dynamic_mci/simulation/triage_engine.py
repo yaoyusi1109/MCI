@@ -32,6 +32,7 @@ from simulation.engine import (
 )
 
 from simulation.run_config import load_config, select_inventory, save_inputs
+from simulation import route_replay
 from simulation.resource_response import initial_response
 
 BASE = Path(__file__).resolve().parents[1]
@@ -75,6 +76,7 @@ def run_triage(
     scenario_dir = Path(scenario_dir).resolve()
 
     config = load_config(scenario_dir)
+    route_replay.configure(config)
     selected, inventory = select_inventory(scenario_dir, config)
     patients = selected["patients.csv"]
     units = selected["response_units.csv"]

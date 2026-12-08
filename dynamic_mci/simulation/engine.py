@@ -34,6 +34,7 @@ from optimization.optimizer.mci_ambulance_gurobi import (
     optimize_mci,
 )
 from simulation.road_events import current_closures, current_exclusions
+from simulation import route_replay
 
 
 BASE = Path(__file__).resolve().parents[1]
@@ -245,6 +246,8 @@ def get_route(origin, destination, explain=False):
     """
 
     exclusions = current_exclusions()
+    if route_replay.enabled():
+        return route_replay.get(origin, destination, explain, exclusions)
     result = _valhalla(origin, destination, exclusions, alternates=1 if explain else 0)
     trip = result["trip"]
     summary = trip["summary"]

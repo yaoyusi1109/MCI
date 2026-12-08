@@ -21,7 +21,7 @@ from simulation.engine import (
 )
 from simulation.gurobi_dispatch import choose_dispatch
 from simulation.run_config import load_config, select_inventory, save_inputs
-from simulation import road_events
+from simulation import road_events, route_replay
 from simulation.route_precalculator import publish_routes
 from simulation.patient_progression import advance_patient, read_patient_stage_intervals
 from simulation.green_hold import evaluate_green_hold
@@ -175,6 +175,7 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
     if horizon <= 0:
         raise ValueError('Horizon must be positive')
     config = load_config(scenario)
+    route_replay.configure(config)
     selected, inventory = select_inventory(scenario, config)
     if triage and triage.get('inventory_selection') != inventory:
         raise ValueError('Inventory differs from triage results; rerun rolling triage')
@@ -836,6 +837,11 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                                    'in ambulance-id order; not full-horizon optimal',
                'validation': {'status': 'PASS' if not conflicts else 'FAIL', 'issues': conflicts}}
     summary['optimizer_observation_policy'] = observation_policy
+    routing=route_replay.info()
+    summary['routing_mode']=routing['routing_mode']
+    if routing['routing_mode']=='REPLAY':
+        summary['route_replay_file']=Path(routing['route_replay_file']).name
+        summary['route_replay_sha256']=routing['route_replay_sha256']
     summary['green_hold_enabled']=config['green_hold_enabled']
     summary['green_hold_activations']=green_hold_state['activations']
     summary['green_hold_releases']=green_hold_state['releases']

@@ -124,8 +124,11 @@ One 300-patient run currently takes about 40 s of computation.
 - Unit tests: 107 of 108 pass. The failing `test_direct` needs `data/baltimore_direct.graphml`, a
   git-ignored legacy road-network file not used by the integrated scheduler.
 - Every setting already exists in configuration; see the readiness table in the TODO.
-- Valhalla is not reachable at `localhost:8002` on this Mac, and Docker is not installed. The Gurobi
-  version here is 14.0.0; the published runs used 13.0.3.
+- Valhalla is not used. Runs set `routing_mode: "REPLAY"`, which answers every route from
+  `data/route_cache/camden_yards_valhalla_routes.json` (133 recorded pairs; all 78 pairs this
+  scenario needs are covered). Replaying the published FAIR run from its snapshot reproduced all
+  133 assignments, all patient outcomes and all 27,506 events exactly, using Gurobi 14.0.0 here
+  (the published runs used 13.0.3).
 - Changing the capacity fraction requires recomputing `hospitals.csv` in each isolated copy;
   the code rejects a mismatch.
 

@@ -13,7 +13,8 @@ DEFAULTS = dict(optimization_mode='SEQUENTIAL_DISPATCH', gurobi_mip_gap=0.0,
                 gurobi_mip_gap_abs=0.0, gurobi_reporting_enabled=True,
                 hospital_assignment_policy='NORMAL', patient_count=None,
                 ambulance_count=None, green_hold_enabled=True,prepositioned_ambulance_count=None,
-                capacity_method=LEGACY,mci_availability_fraction=0.29)
+                capacity_method=LEGACY,mci_availability_fraction=0.29,
+                routing_mode='VALHALLA',route_replay_file=None)
 
 # Ignore retired controls when replaying old input snapshots; never rewrite them.
 RETIRED_SETTINGS=('planning_horizon_min','reoptimization_interval_min','reoptimize_on_state_change')
@@ -58,6 +59,10 @@ def load_config(scenario):
     overrides=config.get('hospital_availability_fractions',{})
     if not isinstance(overrides,dict):raise ValueError('Invalid hospital_availability_fractions')
     for value in overrides.values():fraction(value)
+    if config['routing_mode'] not in ('VALHALLA','REPLAY'):
+        raise ValueError('routing_mode must be VALHALLA or REPLAY')
+    if config['routing_mode']=='REPLAY' and not config.get('route_replay_file'):
+        raise ValueError('REPLAY routing requires route_replay_file')
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Only SEQUENTIAL_DISPATCH is implemented in this checkpoint')
     validate_stage_intervals(config.get('deterioration_minutes_by_triage'))

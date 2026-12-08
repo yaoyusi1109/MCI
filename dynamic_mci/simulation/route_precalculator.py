@@ -43,6 +43,7 @@ def publish_routes(directory, stations, hospitals, pickup, *, version=0,
                 rec['routing_provider']='EXACT_ZERO_DISTANCE'
             else:
                 route = get_route(origin, destination)
+                rec['routing_provider']=route.get('routing_provider','valhalla')
             for key in ('travel_minutes', 'distance_miles'):
                 if not math.isfinite(float(route[key])) or float(route[key]) < 0:
                     raise ValueError(f'Invalid {key}')
