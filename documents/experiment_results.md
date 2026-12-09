@@ -1,6 +1,6 @@
 # Final-report experiment results
 
-Generated from `dynamic_mci/results/final_report_experiments/` (code commit `91d19b8` for E1–E4; E5 added in the following commit).
+Generated from `dynamic_mci/results/final_report_experiments/` (code commit `91d19b8` for E1–E4; E5 and E1c added in later commits).
 Every configuration was run with NORMAL and with FAIR on the same patients, resources and saved
 seed-42 deterioration draws, over a 1,440-minute horizon (E5 multiplies those saved draws by a fixed factor). Routes were replayed from recorded Valhalla answers.
 
@@ -102,6 +102,26 @@ and should not be reported as effects.
      ambulances; FAIR vs NORMAL differs by at most 2 deliveries and 2 expectant patients, with
      FAIR's RED delivery 0.4–6.3 minutes later in every E5 pair.
 
+10. **E1c: where beds are matters more than how many, and "total beds = total need" is not enough.**
+    Total ED spaces were set to 0.75, 1.0 and 1.5 times the 297 patients needing transport, split
+    across hospitals uniformly or at random (three random splits, same weights at every level).
+    - With the same total, deliveries vary widely with the split: 115–168 at 0.75×, 152–201 at
+      1.0×, 246–269 at 1.5× (uniform: 126, 169, 254).
+    - Below about 1.5×, deliveries equal the *usable* capacity exactly in every run: the
+      monitored spaces at the four RED/YELLOW hospitals plus all non-monitored spaces. Unevenness
+      itself does not hurt or help; what matters is whether beds land in usable pools. Random
+      split 2 makes the large Level II hospital H003 fully available, so it delivers the most;
+      split 1 puts beds at hospitals RED/YELLOW patients may not use, so it delivers the least.
+    - Even with total beds equal to need, only 152–201 of the 297 are usable, because 74% of
+      published ED spaces are monitored and most are at hospitals RED/YELLOW patients may not use.
+      GREEN patients need 201 non-monitored spaces, but even at 1.5× only 110–118 exist, so 28–39
+      patients stay unserved and no run clears.
+    - FAIR vs NORMAL: identical deliveries and travel in every pair (expectant ±1); FAIR's mean RED
+      delivery is 0–4.9 minutes later. Uneven capacity does not create a benefit for FAIR, because
+      FAIR cannot send patients to hospitals that are already full.
+    - Patients follow the beds: when capacity is concentrated, delivery load is concentrated too
+      (load CV up to 2.74) and travel per delivered patient rises (15.0 to 18.7 minutes at 0.75×).
+
 **Implication for E3 (policy improvement):** the largest lever is the GREEN capacity mismatch,
 not the dispatch rule. Letting GREEN patients overflow into unused monitored spaces, or relaxing
 the designation rule (E1b), would add capacity exactly where patients are blocked. Both are model
@@ -134,6 +154,60 @@ FAIR minus NORMAL:
 | frac029_N49_req00_P300 | 0 | 1 | 0.0 | 0.4 / 1.0 / -0.2 | 0 | 0.000 | 0.0 |
 | frac045_N49_req00_P300 | 0 | 0 | 13.5 | 3.9 / 0.7 / 2.3 | 0 | 0.000 | 0.0 |
 | frac060_N49_req00_P300 | 0 | 0 | -15.8 | 3.9 / 3.3 / 1.0 | 0 | 0.000 | 0.0 |
+
+## E1c. Uneven bed availability across hospitals (49 ambulances)
+
+Total available ED spaces (both pools, all 14 hospitals) is set to 0.75, 1.0 or 1.5 times the
+transport need (297 patients requiring transport). The split across hospitals is either uniform (one
+availability fraction everywhere, the control) or one of three random splits: each hospital's fraction is proportional to a
+lognormal(0, 1) weight, capped at 100% of its published spaces, scaled to hit the total. Random split k
+uses the same hospital weights at every level. Published spaces are never exceeded. "Usable" counts
+only the spaces the compatibility rules allow: monitored spaces at the four RED/YELLOW hospitals
+(need 96 initial RED+YELLOW) and non-monitored spaces (need 201 initial GREEN).
+
+| Total beds ÷ need | Split | Total beds | Capacity CV | Usable RED/YELLOW (need 96) / GREEN (need 201) | Policy | Delivered | Expectant | ↳ deteriorated to BLACK | Unserved | Cleared | Last delivery (min) | Mean delivery RED / YELLOW / GREEN (min) | Mean wait at assignment R / Y / G (min) | Hospitals used | Load CV | Outbound travel (amb-min) | Solves | Solver time (s) | Run time (s) | Audit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.75 | uniform | 223 | 0.47 | 71 / 55 | NORMAL | 126 | 104 | 102 | 70 | no | 264.0 | 32.1 / 84.9 / 200.1 | 3.1 / 51.6 / 169.9 | 13 | 1.13 | 1884 | 126 | 0.84 | 17 | PASS 59/59 |
+| 0.75 | uniform | 223 | 0.47 | 71 / 55 | FAIR | 126 | 104 | 102 | 70 | no | 249.8 | 32.1 / 86.2 / 199.6 | 3.1 / 52.9 / 169.4 | 13 | 1.13 | 1884 | 126 | 0.80 | 17 | PASS 59/59 |
+| 0.75 | random 1 | 223 | 0.83 | 63 / 52 | NORMAL | 115 | 113 | 111 | 72 | no | 237.8 | 31.3 / 74.5 / 179.7 | 3.1 / 43.0 / 147.7 | 11 | 1.08 | 1764 | 115 | 0.70 | 16 | PASS 59/59 |
+| 0.75 | random 1 | 223 | 0.83 | 63 / 52 | FAIR | 115 | 113 | 111 | 72 | no | 237.8 | 32.4 / 77.1 / 180.6 | 3.1 / 46.2 / 148.6 | 11 | 1.08 | 1764 | 115 | 0.66 | 16 | PASS 59/59 |
+| 0.75 | random 2 | 223 | 2.02 | 114 / 54 | NORMAL | 168 | 67 | 65 | 65 | no | 385.5 | 40.7 / 123.6 / 298.9 | 41.7 / 116.4 / 266.3 | 11 | 2.74 | 3136 | 168 | 1.06 | 17 | PASS 59/59 |
+| 0.75 | random 2 | 223 | 2.02 | 114 / 54 | FAIR | 168 | 68 | 65 | 64 | no | 379.5 | 40.8 / 123.6 / 299.5 | 41.8 / 116.1 / 267.6 | 11 | 2.74 | 3136 | 168 | 0.92 | 16 | PASS 59/59 |
+| 0.75 | random 3 | 223 | 1.09 | 84 / 55 | NORMAL | 139 | 95 | 92 | 66 | no | 309.0 | 33.9 / 101.1 / 235.5 | 16.8 / 62.4 / 203.3 | 9 | 1.52 | 2313 | 139 | 0.82 | 16 | PASS 59/59 |
+| 0.75 | random 3 | 223 | 1.09 | 84 / 55 | FAIR | 139 | 95 | 92 | 66 | no | 309.0 | 34.1 / 101.2 / 236.4 | 16.9 / 62.5 / 204.2 | 9 | 1.52 | 2313 | 139 | 0.76 | 16 | PASS 59/59 |
+| 1 | uniform | 296 | 0.48 | 95 / 74 | NORMAL | 169 | 69 | 66 | 62 | no | 358.5 | 29.4 / 108.7 / 267.8 | 21.6 / 69.3 / 236.7 | 13 | 1.14 | 2508 | 169 | 1.28 | 17 | PASS 59/59 |
+| 1 | uniform | 296 | 0.48 | 95 / 74 | FAIR | 169 | 69 | 67 | 62 | no | 349.5 | 32.1 / 108.4 / 270.5 | 14.5 / 70.8 / 239.4 | 13 | 1.14 | 2508 | 169 | 1.22 | 17 | PASS 59/59 |
+| 1 | random 1 | 297 | 0.83 | 83 / 69 | NORMAL | 152 | 85 | 82 | 63 | no | 315.0 | 28.6 / 93.9 / 238.9 | 3.1 / 59.6 / 205.4 | 12 | 1.08 | 2361 | 152 | 1.07 | 16 | PASS 59/59 |
+| 1 | random 1 | 297 | 0.83 | 83 / 69 | FAIR | 152 | 85 | 82 | 63 | no | 328.5 | 32.1 / 94.8 / 238.8 | 3.1 / 61.7 / 205.3 | 12 | 1.08 | 2361 | 152 | 1.02 | 16 | PASS 59/59 |
+| 1 | random 2 | 297 | 1.50 | 124 / 77 | NORMAL | 201 | 45 | 42 | 54 | no | 441.0 | 37.8 / 120.4 / 324.7 | 39.6 / 135.7 / 291.3 | 13 | 2.27 | 3692 | 201 | 1.26 | 16 | PASS 59/59 |
+| 1 | random 2 | 297 | 1.50 | 124 / 77 | FAIR | 201 | 45 | 42 | 54 | no | 440.2 | 37.0 / 121.0 / 326.8 | 40.3 / 135.5 / 294.5 | 13 | 2.27 | 3692 | 201 | 1.22 | 16 | PASS 59/59 |
+| 1 | random 3 | 297 | 1.01 | 119 / 75 | NORMAL | 194 | 48 | 45 | 58 | no | 422.2 | 29.0 / 112.0 / 301.7 | 31.3 / 119.4 / 264.9 | 13 | 1.52 | 3179 | 194 | 1.41 | 17 | PASS 59/59 |
+| 1 | random 3 | 297 | 1.01 | 119 / 75 | FAIR | 194 | 48 | 45 | 58 | no | 423.8 | 33.9 / 111.3 / 303.7 | 17.3 / 120.0 / 268.3 | 13 | 1.52 | 3179 | 194 | 1.32 | 16 | PASS 59/59 |
+| 1.5 | uniform | 444 | 0.46 | 141 / 113 | NORMAL | 254 | 11 | 8 | 35 | no | 956.2 | 28.2 / 103.5 / 365.1 | 14.6 / 204.3 / 289.4 | 14 | 1.12 | 3791 | 254 | 1.74 | 15 | PASS 59/59 |
+| 1.5 | uniform | 444 | 0.46 | 141 / 113 | FAIR | 254 | 10 | 8 | 36 | no | 956.2 | 32.1 / 105.6 / 366.6 | 14.5 / 205.9 / 292.1 | 14 | 1.12 | 3791 | 254 | 1.68 | 15 | PASS 59/59 |
+| 1.5 | random 1 | 446 | 0.74 | 136 / 110 | NORMAL | 246 | 15 | 13 | 39 | no | 864.0 | 28.2 / 100.1 / 342.8 | 14.6 / 173.4 / 281.3 | 12 | 1.09 | 3745 | 246 | 1.55 | 15 | PASS 59/59 |
+| 1.5 | random 1 | 446 | 0.74 | 136 / 110 | FAIR | 246 | 16 | 13 | 38 | no | 864.0 | 32.1 / 104.0 / 344.5 | 14.5 / 176.2 / 284.3 | 12 | 1.09 | 3745 | 246 | 1.45 | 15 | PASS 59/59 |
+| 1.5 | random 2 | 446 | 0.92 | 151 / 118 | NORMAL | 269 | 3 | 0 | 28 | no | 1116.8 | 30.9 / 112.1 / 414.6 | 26.5 / 254.8 / 323.2 | 14 | 1.67 | 4628 | 269 | 2.12 | 15 | PASS 59/59 |
+| 1.5 | random 2 | 446 | 0.92 | 151 / 118 | FAIR | 269 | 3 | 0 | 28 | no | 1116.8 | 32.1 / 112.4 / 416.5 | 21.6 / 252.6 / 325.8 | 14 | 1.67 | 4628 | 269 | 1.66 | 15 | PASS 59/59 |
+| 1.5 | random 3 | 446 | 1.00 | 188 / 113 | NORMAL | 269 | 3 | 0 | 28 | no | 1401.8 | 28.2 / 102.5 / 434.9 | 15.2 / 309.9 / 294.9 | 13 | 1.40 | 4251 | 270 | 1.65 | 15 | PASS 59/59 |
+| 1.5 | random 3 | 446 | 1.00 | 188 / 113 | FAIR | 269 | 3 | 0 | 28 | no | 1401.8 | 33.9 / 106.8 / 435.4 | 17.3 / 314.4 / 296.4 | 13 | 1.40 | 4251 | 270 | 1.52 | 15 | PASS 59/59 |
+
+FAIR minus NORMAL:
+
+| Setting | Δ delivered | Δ expectant | Δ last delivery (min) | Δ mean delivery RED / YELLOW / GREEN | Δ hospitals used | Δ load CV | Δ outbound travel |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| beds075_r1_N49_req00_P300 | 0 | 0 | 0.0 | 1.0 / 2.6 / 0.9 | 0 | 0.000 | 0.0 |
+| beds075_r2_N49_req00_P300 | 0 | 1 | -6.0 | 0.1 / 0.0 / 0.6 | 0 | 0.000 | -0.0 |
+| beds075_r3_N49_req00_P300 | 0 | 0 | 0.0 | 0.2 / 0.1 / 0.9 | 0 | 0.000 | -0.0 |
+| beds075_uniform_N49_req00_P300 | 0 | 0 | -14.2 | 0.0 / 1.3 / -0.5 | 0 | 0.000 | 0.0 |
+| beds100_r1_N49_req00_P300 | 0 | 0 | 13.5 | 3.5 / 0.9 / -0.1 | 0 | 0.000 | 0.0 |
+| beds100_r2_N49_req00_P300 | 0 | 0 | -0.8 | -0.8 / 0.6 / 2.1 | 0 | 0.000 | -0.0 |
+| beds100_r3_N49_req00_P300 | 0 | 0 | 1.5 | 4.9 / -0.8 / 2.0 | 0 | 0.000 | 0.0 |
+| beds100_uniform_N49_req00_P300 | 0 | 0 | -9.0 | 2.7 / -0.3 / 2.7 | 0 | 0.000 | 0.0 |
+| beds150_r1_N49_req00_P300 | 0 | 1 | 0.0 | 3.9 / 3.9 / 1.8 | 0 | 0.000 | 0.0 |
+| beds150_r2_N49_req00_P300 | 0 | 0 | 0.0 | 1.2 / 0.2 / 1.9 | 0 | 0.000 | 0.0 |
+| beds150_r3_N49_req00_P300 | 0 | 0 | 0.0 | 5.7 / 4.4 / 0.5 | 0 | 0.000 | -0.0 |
+| beds150_uniform_N49_req00_P300 | 0 | -1 | 0.0 | 3.9 / 2.1 / 1.5 | 0 | 0.000 | 0.0 |
 
 ## E2. Ambulance count
 
@@ -267,8 +341,7 @@ FAIR minus NORMAL:
 
 ## Run-level checks
 
-- Distinct runs: 52; audits PASS: 52.
-- Gurobi solves: 8108, statuses: ['OPTIMAL']; MIP gaps [('0.0', '0.0')].
-- Total solver time 53.5 s; total run time 12.0 min; Gurobi ['14.0.0'].
+- Distinct runs: 76; audits PASS: 76.
+- Gurobi solves: 12714, statuses: ['OPTIMAL']; MIP gaps [('0.0', '0.0')].
+- Total solver time 83.2 s; total run time 18.3 min; Gurobi ['14.0.0'].
 - Routes: [('149', '149')] successful/total, mode ['REPLAY'].
-

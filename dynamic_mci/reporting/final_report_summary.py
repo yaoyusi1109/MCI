@@ -56,6 +56,12 @@ spec = {
         'GREEN hold off' if r['green_hold'] == 'False' else 'DELAYED observation' if r['optimizer_observation'] == 'DELAYED'
         else f"{r['patients_selected']} patients"))],
         lambda r: (r['green_hold'], r['optimizer_observation'], int(r['patients_selected']), r['policy'] == 'FAIR')),
+    'E1c_bed_distribution': ('E1c. Uneven bed availability across hospitals (49 ambulances)', [
+        ('Total beds ÷ need', lambda r: f"{float(r['bed_ratio']):g}"),
+        ('Split', lambda r: 'uniform' if r['bed_draw'] == '0' else f"random {r['bed_draw']}"),
+        ('Total beds', C('bed_total_available')), ('Capacity CV', C('hospital_capacity_cv', 2)),
+        ('Usable RED/YELLOW (need 96) / GREEN (need 201)', lambda r: f"{r['usable_monitored_red_yellow']} / {r['usable_non_monitored_green']}")],
+        lambda r: (float(r['bed_ratio']), int(r['bed_draw']), r['policy'] == 'FAIR')),
     'E5_deterioration': ('E5. Deterioration speed (all saved stage intervals × scale; ×1 = existing runs)', [
         ('Capacity fraction', C('availability_fraction', 2)), ('Ambulances', C('ambulances_selected')),
         ('Interval scale', lambda r: f"×{float(r.get('deterioration_scale') or 1):g}"),

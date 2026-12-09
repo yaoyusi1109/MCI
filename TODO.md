@@ -32,10 +32,11 @@ Runs
 - [x] E2 Ambulance count: first N = 2 / 6 / 12 / 24 / 49, at fractions 0.29 and 0.60 (16 new runs)
 - [x] E2 Timing: request time for hospital-staged and depot units 0 / 15 / 30 min, N = 49, both fractions (8 new runs)
 - [x] E4 Robustness: GREEN hold off; DELAYED observation; 100 patients; 1,000 patients (8 runs)
+- [x] E1c Uneven bed availability: total ED spaces 0.75 / 1.0 / 1.5 × transport need (297), uniform split vs three random lognormal splits (24 runs)
 - [x] E5 Deterioration speed: saved stage intervals ×0.5 and ×2 at (0.29, N49), (0.60, N49), (0.60, N24); ×1 reuses existing runs (12 new runs)
 
 Results
-- [x] All 52 runs audited PASS (59 checks each); 8,108 Gurobi solves, all OPTIMAL
+- [x] All 76 runs audited PASS (59 checks each); 12,714 Gurobi solves, all OPTIMAL
 - [x] Comparison tables: `dynamic_mci/results/final_report_experiments/<experiment>/comparison.csv|xlsx`, `paired_differences.csv`
 - [x] Findings and tables: `documents/experiment_results.md`; Results draft in `documents/final_report/final_report.tex`
 - [ ] Repeat the main comparisons over several random seeds (single-seed results cannot separate small effects from noise)

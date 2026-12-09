@@ -182,7 +182,7 @@ optimality for the whole incident.}
 Everything else (Sets and Parameters except $w_p$ and $h^{\text{last}}$, Decision Variables, objectives (1)--(4), constraints C1--C5) is unchanged from the midterm.
 
 \section{Results}
-\emph{Draft generated from the 52-run matrix (details in \path{documents/experiment_results.md}).
+\emph{Draft generated from the 76-run matrix (details in \path{documents/experiment_results.md}).
 Each cell gives NORMAL / FAIR on the same patients and seed-42 deterioration draws (1{,}440-minute
 horizon). Each configuration is a single run, so differences of a few patients or minutes are within
 noise. Expectant is a modelled disposition, not death.}
@@ -248,12 +248,18 @@ DELAYED observation & 133 / 133 & 97 / 98 & 70 / 69 & no & 264.8 / 264.8 & 31.7 
     consistent change in delivered or expectant counts.
   \item \textbf{GREEN hold and DELAYED observation} had no effect here: urgent patients always occupied
     the fleet until minute 126, and no reassessment changed an observed triage before the release time.
+  \item \textbf{Uneven bed availability (E1c).} With total ED spaces at 0.75, 1.0 and 1.5 times the
+    transport need, split uniformly or at random across hospitals, deliveries ranged 115--168, 152--201 and
+    246--269. Below 1.5$\times$, deliveries equal the usable capacity (monitored spaces at the four
+    RED/YELLOW hospitals plus non-monitored spaces) in every run, so where beds are matters more than how
+    many. With total beds equal to need, only 152--201 are usable, and no split clears the incident even at
+    1.5$\times$. FAIR and NORMAL deliver identically in every pair.
   \item \textbf{Deterioration speed (E5).} Scaling every saved stage interval by 0.5 or 2 leaves the 133
     deliveries at capacity 0.29 unchanged but moves the 167 undelivered patients between expectant and
     unserved (167/0, 97/70, 40/127). Expectant counts therefore reflect the assumed deterioration speed and
     are reported as such. Slower deterioration can lower deliveries (279 to 248 at 0.60 with 49 ambulances),
     because fewer GREEN patients worsen to YELLOW and reach the unused monitored spaces.
-  \item \textbf{Computation.} 8{,}108 dispatch MILPs, all OPTIMAL with zero gaps; 6.7~ms on average per
+  \item \textbf{Computation.} 12{,}714 dispatch MILPs, all OPTIMAL with zero gaps; 6.5~ms on average per
     solve. Optimality applies to each single dispatch, not to the incident.
 \end{itemize}
 

@@ -54,8 +54,51 @@ DRAW_FILES = ('patients.csv', 'patient_dynamics.csv', 'patient_generation.json',
               'deterioration_randomization.json')
 
 
+# E1c: heterogeneous per-hospital availability. Total available ED spaces (both pools, all 14
+# hospitals) is set to a ratio of the transport need (patients requiring transport); the split
+# across hospitals is either uniform (one fraction everywhere) or random. Random draw k uses the
+# same hospital weights at every ratio, so levels are paired. Never above published spaces.
+BED_SIGMA = 1.0  # lognormal spread of hospital weights
+
+
+def bed_weights(hospital_ids, draw):
+    import random
+    rng = random.Random(f'E1c-bed-draw-{draw}')
+    return {h: 1.0 if draw == 0 else rng.lognormvariate(0.0, BED_SIGMA) for h in hospital_ids}
+
+
+def bed_fractions(hospitals, target, draw):
+    """Per-hospital fractions (4 decimals, capped at 1) whose floored totals are closest to target."""
+    from decimal import Decimal, ROUND_FLOOR
+    from simulation.treatment_spaces import estimate
+    weights = bed_weights([h['hospital_id'] for h in hospitals], draw)
+
+    def build(c):
+        out = {}
+        for h in hospitals:
+            f = min(Decimal(1), (Decimal(repr(c * weights[h['hospital_id']]))).quantize(Decimal('0.0001'), rounding=ROUND_FLOOR))
+            out[h['hospital_id']] = f
+        total = sum(estimate(h['ed_monitored_spaces'], out[h['hospital_id']])
+                    + estimate(h['ed_non_monitored_spaces'], out[h['hospital_id']]) for h in hospitals)
+        return out, total
+    lo, hi = 0.0, 1.0 / min(weights.values())
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if build(mid)[1] < target:
+            lo = mid
+        else:
+            hi = mid
+    best = min((build(lo), build(hi)), key=lambda x: (abs(x[1] - target), x[1]))
+    return {h: str(f) for h, f in best[0].items()}, best[1]
+
+
 def setting_key(s):
-    parts = [f"frac{int(round(s['fraction'] * 100)):03d}", f"N{s['ambulances']:02d}",
+    if s.get('bed_ratio') is not None:
+        draw = 'uniform' if s['bed_draw'] == 0 else f"r{s['bed_draw']}"
+        lead = f"beds{int(round(s['bed_ratio'] * 100)):03d}_{draw}"
+    else:
+        lead = f"frac{int(round(s['fraction'] * 100)):03d}"
+    parts = [lead, f"N{s['ambulances']:02d}",
              f"req{s['request_min']:02d}", f"P{s['patients']}"]
     if not s['green_hold']:
         parts.append('greenhold_off')
@@ -77,6 +120,8 @@ def matrix():
         'E2_timing': [s(fraction=f, request_min=r) for f in (0.29, 0.60) for r in (0, 15, 30)],
         'E4_robustness': [s(), s(green_hold=False), s(observation='DELAYED'), s(patients=100), s(patients=1000)],
         # x1 rows are the existing runs; only x0.5 and x2 are new.
+        # Draw 0 is the uniform split with the same total; draws 1-3 are random splits.
+        'E1c_bed_distribution': [s(bed_ratio=r, bed_draw=d) for r in (0.75, 1.0, 1.5) for d in (0, 1, 2, 3)],
         'E5_deterioration': [s(fraction=f, ambulances=n, deterioration_scale=d)
                              for f, n in ((0.29, 49), (0.60, 49), (0.60, 24)) for d in (0.5, 1.0, 2.0)],
     }
@@ -145,8 +190,22 @@ def prepare(spec, batch):
             writer = csv.DictWriter(f, fieldnames=list(dynamics[0]), extrasaction='raise')
             writer.writeheader()
             writer.writerows(dynamics)
-    # Recompute both ED pools for this fraction; the code rejects a mismatch at run time.
     hospitals = read_rows(isolated / 'hospitals.csv')
+    bed_profile = None
+    if setting.get('bed_ratio') is not None:
+        transport_need = sum(str(p.get('requires_transport', 'TRUE')).upper() in ('TRUE', '1', 'YES')
+                             for p in read_rows(isolated / 'patients.csv')[:setting['patients']])
+        target = round(setting['bed_ratio'] * transport_need)
+        fractions, achieved = bed_fractions(hospitals, target, setting['bed_draw'])
+        effective['hospital_availability_fractions'] = fractions
+        bed_profile = {'bed_ratio': setting['bed_ratio'], 'bed_draw': setting['bed_draw'],
+                       'split': 'UNIFORM' if setting['bed_draw'] == 0 else 'RANDOM_LOGNORMAL',
+                       'lognormal_sigma': None if setting['bed_draw'] == 0 else BED_SIGMA,
+                       'weight_seed': f"E1c-bed-draw-{setting['bed_draw']}",
+                       'transport_need': transport_need, 'target_total_spaces': target,
+                       'achieved_total_spaces': achieved, 'hospital_availability_fractions': fractions,
+                       'note': 'Total covers both pools at all 14 hospitals; compatibility rules decide how much is usable.'}
+    # Recompute both ED pools for this fraction; the code rejects a mismatch at run time.
     rows, issues = calculate(hospitals, effective)
     fields = list(hospitals[0])
     with (isolated / 'hospitals.csv').open('w', encoding='utf-8', newline='') as f:
@@ -170,6 +229,7 @@ def prepare(spec, batch):
         'green_hold_enabled': setting['green_hold'],
         'simulation_horizon_min': 1440,
         'deterioration_scale': scale,
+        'hospital_availability_fractions': effective.get('hospital_availability_fractions', {}),
         'mci_availability_fraction': str(setting['fraction']),
         'patients': len(selected['patients.csv']),
         'ambulances': len(selected['ambulances.csv']),
@@ -189,7 +249,7 @@ def prepare(spec, batch):
         'experiment_scenario_relative_to_application': isolated.relative_to(BASE).as_posix(),
         'source_scenario_sha256': source_hashes, 'experiment_input_sha256': hashes(isolated),
         'resolved_config': resolved, 'inventory_selection': inventory,
-        'audit_expectations': expectations,
+        'audit_expectations': expectations, 'bed_profile': bed_profile,
         'initial_capacity_by_space': {h: c for h, c in capacity.items()},
         'capacity_preparation_issues': issues,
         'routing': {'routing_mode': 'REPLAY', 'route_replay_file': ROUTE_CACHE,

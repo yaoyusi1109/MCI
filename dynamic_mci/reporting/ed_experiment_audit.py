@@ -245,7 +245,9 @@ def create(directory,expected=None):
     E={**DEFAULT_EXPECTED,**preflight.get('audit_expectations',{}),**(expected or {})}
     from decimal import Decimal,ROUND_FLOOR
     rate=Decimal(str(E['mci_availability_fraction']))
-    def floor_rate(n):return int((Decimal(str(n))*rate).to_integral_value(rounding=ROUND_FLOOR))
+    hospital_rates={h:Decimal(str(v)) for h,v in (E.get('hospital_availability_fractions') or {}).items()}
+    def rate_for(hid):return hospital_rates.get(hid,rate)  # E1c per-hospital availability; else one fraction
+    def floor_rate(n,hid=None):return int((Decimal(str(n))*rate_for(hid)).to_integral_value(rounding=ROUND_FLOOR))
     snapshot=out/'scenario_snapshot';hospitals=read_rows(snapshot/'hospitals.csv')
     people=read_rows(snapshot/'ems_personnel.csv');ambulances=read_rows(snapshot/'ambulances.csv')
     units=read_rows(snapshot/'response_units.csv');source_patients=read_rows(snapshot/'patients.csv')
@@ -273,22 +275,22 @@ def create(directory,expected=None):
     check('assignment_designation_and_type_compatibility',all((e['optimizer_known_triage'],e['hospital_id']) in compatible and REQUIRED.get(e['optimizer_known_triage'])==e.get('space_type') for e in commits))
     h001=hbyid.get('H001',{})
     check('h001_single_shared_inventory_no_trauma_bay_addition',int(h001.get('ed_monitored_spaces',-1))==72 and int(h001.get('ed_non_monitored_spaces',-1))==17
-        and int(h001.get('available_monitored_beds',-1))==floor_rate(72) and int(h001.get('available_non_monitored_beds',-1))==floor_rate(17)
+        and int(h001.get('available_monitored_beds',-1))==floor_rate(72,'H001') and int(h001.get('available_non_monitored_beds',-1))==floor_rate(17,'H001')
         and sum((h.get('parent_hospital_id') or h['hospital_id'])=='H001' for h in hospitals)==1)
     check('h001_destinations_separated_without_green_trauma',all(e.get('receiving_destination')==('H001_ED' if e['optimizer_known_triage']=='GREEN' else 'H001_TRU') for e in commits if e['hospital_id']=='H001'))
     final=r['hospital_capacity_by_space_final'];space_timeline=r['hospital_capacity_by_space_timeline']
     expected_initial={(h['hospital_id'],s):int(h['available_monitored_beds' if s=='MONITORED' else 'available_non_monitored_beds']) for h in hospitals for s in SPACES}
     check('initial_type_capacity_exact',len(final)==28 and {(h['hospital_id'],h['space_type']):h['initial'] for h in final}==expected_initial
-          and sum(h['initial'] for h in final)==sum(floor_rate(h['ed_monitored_spaces'])+floor_rate(h['ed_non_monitored_spaces'])
+          and sum(h['initial'] for h in final)==sum(floor_rate(h['ed_monitored_spaces'],h['hospital_id'])+floor_rate(h['ed_non_monitored_spaces'],h['hospital_id'])
                                                     for h in read_rows(BASE/'data/reference/hospital_capacity_review/mhcc_table13_ed_capacity.csv')))
     verified=read_rows(BASE/'data/reference/hospital_capacity_review/mhcc_table13_ed_capacity.csv')
     check('published_ed_inventory_matches_verified_source',
         {(h['hospital_id'],int(h['ed_monitored_spaces']),int(h['ed_non_monitored_spaces']),h['ed_capacity_reference_date']) for h in hospitals}
         =={(h['hospital_id'],int(h['ed_monitored_spaces']),int(h['ed_non_monitored_spaces']),h['ed_capacity_reference_date']) for h in verified})
     check('separately_floored_fraction_pools',all(
-        Decimal(str(h.get('mci_availability_fraction')))==rate
-        and int(h['available_monitored_beds'])==floor_rate(h['ed_monitored_spaces'])
-        and int(h['available_non_monitored_beds'])==floor_rate(h['ed_non_monitored_spaces'])
+        Decimal(str(h.get('mci_availability_fraction')))==rate_for(h['hospital_id'])
+        and int(h['available_monitored_beds'])==floor_rate(h['ed_monitored_spaces'],h['hospital_id'])
+        and int(h['available_non_monitored_beds'])==floor_rate(h['ed_non_monitored_spaces'],h['hospital_id'])
         and int(h['available_beds'])==int(h['available_monitored_beds'])+int(h['available_non_monitored_beds']) for h in hospitals))
     check('separate_type_capacity_conservation',all(min(row[k] for k in ('available','reserved','occupied'))>=0 and row['available']+row['reserved']+row['occupied']==row['initial'] for row in space_timeline))
     by_pool=defaultdict(list)
@@ -476,9 +478,9 @@ def create(directory,expected=None):
         'definitions_and_limitations':[
             'Observed last delivery is not complete incident clearance when patients remain unserved/in transport. Model transport-clearance status excludes clinical EXPECTANT dispositions; all-initial-cohort delivery is reported separately.',
             'BLACK/EXPECTANT do not establish death and delivery does not establish survival. Final true, observed and assignment-known categories are distinct retrospective measures.',
-            f'H001 provisionally uses one shared UMMC source inventory of 72 monitored and 17 non-monitored spaces, yielding {floor_rate(72)} and {floor_rate(17)} estimated beds.'
+            f'H001 provisionally uses one shared UMMC source inventory of 72 monitored and 17 non-monitored spaces, yielding {floor_rate(72,"H001")} and {floor_rate(17,"H001")} estimated beds.'
             ' Dedicated trauma and general ED are receiving destinations, not additional capacity pools. Historical13 TRU bays are not added; source nesting remains unresolved.',
-            f'Published treatment spaces are not measured staffed/free beds. The {float(rate):.0%} initial availability and conservative designation/type constraints are approved research assumptions, not universal START destination rules.',
+            f'Published treatment spaces are not measured staffed/free beds. The {("per-hospital E1c" if hospital_rates else format(float(rate),".0%"))} initial availability and conservative designation/type constraints are approved research assumptions, not universal START destination rules.',
             'Pools are non-reusable. occupied/admitted means cumulative admissions, not measured real-time occupancy. A saturation time of zero for an initially zero pool indicates no initial modeled availability.',
             'A MONITORED_CAPACITY blockage means the designation-compatible monitored pool is exhausted, even if monitored capacity remains at non-trauma general EDs. Zero designation-only blockages does not mean designation constraints had no effect.',
             'Blockage counts are unique patients per reason and may overlap across reasons. Coalesced observations record first/last observations and counts, not continuous blockage duration or patient waiting-time exposure.',
