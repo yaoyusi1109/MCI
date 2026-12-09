@@ -1,0 +1,80 @@
+{
+  "scenario": "camden_yards_dynamic_1000",
+  "classification": "SYNTHETIC_RESEARCH_PARAMETERS_NOT_CLINICALLY_VALIDATED",
+  "settings": {
+    "seed": 42,
+    "distributions": {
+      "GREEN": {
+        "distribution": "uniform",
+        "min_minutes": 180,
+        "max_minutes": 1440
+      },
+      "YELLOW": {
+        "distribution": "uniform",
+        "min_minutes": 90,
+        "max_minutes": 180
+      },
+      "RED": {
+        "distribution": "uniform",
+        "min_minutes": 30,
+        "max_minutes": 60
+      }
+    }
+  },
+  "algorithm": "SHA256([seed,patient_id,current_stage]) seeds independent Python Random.uniform; round to six decimals.",
+  "stage_columns": {
+    "GREEN": "green_to_yellow_minutes",
+    "YELLOW": "yellow_to_red_minutes",
+    "RED": "red_to_black_minutes"
+  },
+  "draws_per_stage": 990,
+  "sample_statistics_minutes": {
+    "GREEN": {
+      "min": 180.002185,
+      "max": 1439.932854,
+      "mean": 810.4495293191919
+    },
+    "YELLOW": {
+      "min": 90.047672,
+      "max": 179.944842,
+      "mean": 134.27450104444443
+    },
+    "RED": {
+      "min": 30.023797,
+      "max": 59.973784,
+      "mean": 45.45147435959596
+    }
+  },
+  "bounds_semantics": "Untreated exposure intervals; stabilization can extend elapsed time beyond these bounds.",
+  "information_boundary": "Stage draws are simulator-only; optimizer inputs remain observed/communicated triage.",
+  "staffing": "Existing one provider per assigned stabilization patient remains; no group-care ratio change.",
+  "unchanged_files": [
+    "patients.csv",
+    "ambulances.csv",
+    "response_units.csv",
+    "ems_personnel.csv",
+    "stations.csv",
+    "hospitals.csv",
+    "hospital_compatibility.csv",
+    "incidents.csv"
+  ],
+  "prior_sha256": {
+    "ambulances.csv": "b98966e2bdca5af60073e51084adbabe0a66caf1a86e8b5475ca7c843c997562",
+    "config.json": "21c604534d8cfa69e0917d796c8bebebf5c674d6dd49f7c7bdf9c9c1b5c1a6a1",
+    "ems_personnel.csv": "49e049b0c478e5ac11a3b52b5358eb65a6ffeb33084b99dfb3c83d44658151d0",
+    "fire_support_provenance.json": "d5c15a4660390ff2840be48cd57e1cf3c24896e377e995b9e84dfd590068ed50",
+    "hospitals.csv": "7394b80077a89a386971c8d1dceff159b55b37fa9ce58a2607f9bc4ccc25b04d",
+    "hospital_compatibility.csv": "20b9ed00a1ee74583401a3be8928687eb617373f632de349cdbb34302276f8ea",
+    "incidents.csv": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467",
+    "patients.csv": "77798f3283212d6b03858a928cef30bcdb3739f068e3b5a198e057ff46e7e349",
+    "patient_dynamics.csv": "7c1add21421ef1481a321b2c92164599f67f05d0ea5dd4b75829834864bf12b9",
+    "patient_generation.json": "d655235412de68260cc456e1941236c1961827d7af939d0fed01aa2c02b39909",
+    "research_scenario_provenance.json": "537419ea51edf47356cd82e3a1606ed0e032a2723adb4da1ddfc6bb070dbf3f2",
+    "resource_requests.csv": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67",
+    "response_units.csv": "67dec60df47bb1ec1f9f21353e7b12e228c5a781e5954ab06993219c1bbe4c2a",
+    "road_conditions.csv": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b",
+    "stations.csv": "4bfd91b72b478433ce7343581f8c970d8336279e127d2db16c91bbf31dd6d19d"
+  },
+  "backup_relative_to_application": "outputs/input_backups/dynamic_randomized_20261208_005409_b04cc29b",
+  "simulation_executed": false
+}

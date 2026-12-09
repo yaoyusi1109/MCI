@@ -327,7 +327,13 @@ def create(directory,expected=None):
     releases=[e['time_min'] for e in events['GREEN_HOLD_RELEASED'] if e['reason']=='INITIAL_TRIAGE_COMPLETE']
     check('actual_triage_completed_for_all_patients',completion is not None and len(triage['assessments'])==E['patients'] and triage['execution_source']=='SHARED_PERSONNEL_INTEGRATED_SCHEDULER')
     if E['green_hold_enabled']:
-        check('green_hold_uses_actual_triage_completion',releases==[completion] and all(e['time_min']>=completion for e in commits if e['optimizer_known_triage']=='GREEN'))
+        if any(str(p['triage']).upper()=='GREEN' for p in source_patients):
+            check('green_hold_uses_actual_triage_completion',releases==[completion] and all(e['time_min']>=completion for e in commits if e['optimizer_known_triage']=='GREEN'))
+        else:
+            # Cohort with no initial GREEN (E6): the hold has nothing to hold and must stay inactive
+            # until triage completes; GREEN commits (deterioration cannot create GREEN) are impossible.
+            check('green_hold_uses_actual_triage_completion',all(e['time_min']>=completion for e in events['GREEN_HOLD_ACTIVATED'])
+                  and all(t>=completion for t in releases) and not any(e['optimizer_known_triage']=='GREEN' for e in commits))
     else:
         check('green_hold_disabled_never_activates',not events['GREEN_HOLD_ACTIVATED'] and not releases)
     tasks={(e['personnel_id'],e['patient_id'],e['start_min'],e['end_min']) for e in r['staff_timeline'] if e['role']=='TRIAGING'}

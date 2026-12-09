@@ -37,10 +37,13 @@ from simulation.treatment_spaces import capacity_inputs
 
 SOURCE = BASE / 'data/scenarios/camden_yards_dynamic'
 SOURCE_1000 = BASE / 'data/scenarios/camden_yards_dynamic_1000'  # experiments/build_cohort_1000.py
+SOURCE_FAIR_CONTRAST = BASE / 'data/scenarios/camden_yards_fair_contrast'  # experiments/build_fair_contrast.py
 
 
 def source_for(setting):
     """The 300-patient active scenario, or its separate 1,000-patient extension."""
+    if setting.get('cohort') == 'fair_contrast':
+        return SOURCE_FAIR_CONTRAST
     return SOURCE if setting['patients'] <= 300 else SOURCE_1000
 ROUTE_CACHE = 'data/route_cache/camden_yards_valhalla_routes.json'
 DEFAULT_RESULTS = BASE / 'results/final_report_experiments'
@@ -98,6 +101,8 @@ def setting_key(s):
         lead = f"beds{int(round(s['bed_ratio'] * 100)):03d}_{draw}"
     else:
         lead = f"frac{int(round(s['fraction'] * 100)):03d}"
+    if s.get('cohort') == 'fair_contrast':
+        lead = 'fc_' + lead
     parts = [lead, f"N{s['ambulances']:02d}",
              f"req{s['request_min']:02d}", f"P{s['patients']}"]
     if not s['green_hold']:
@@ -122,6 +127,10 @@ def matrix():
         # x1 rows are the existing runs; only x0.5 and x2 are new.
         # Draw 0 is the uniform split with the same total; draws 1-3 are random splits.
         'E1c_bed_distribution': [s(bed_ratio=r, bed_draw=d) for r in (0.75, 1.0, 1.5) for d in (0, 1, 2, 3)],
+        # Urgent-only 70-patient cohort (25 RED, 45 YELLOW). Beds ample at 1.0, so ambulance time
+        # binds and FAIR's alternation costs travel; 0.29 is the bed-limited control.
+        'E6_fair_contrast': [s(cohort='fair_contrast', patients=70, fraction=f, ambulances=n)
+                             for f, n in ((1.0, 6), (1.0, 12), (1.0, 24), (0.29, 12))],
         'E5_deterioration': [s(fraction=f, ambulances=n, deterioration_scale=d)
                              for f, n in ((0.29, 49), (0.60, 49), (0.60, 24)) for d in (0.5, 1.0, 2.0)],
     }

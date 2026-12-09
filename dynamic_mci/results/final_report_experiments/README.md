@@ -11,6 +11,7 @@ observed last delivery and is read together with the delivered, expectant and un
 | [E2_timing](E2_timing/comparison.csv) | 12 | 12 |
 | [E4_robustness](E4_robustness/comparison.csv) | 10 | 10 |
 | [E1c_bed_distribution](E1c_bed_distribution/comparison.csv) | 24 | 24 |
+| [E6_fair_contrast](E6_fair_contrast/comparison.csv) | 8 | 8 |
 | [E5_deterioration](E5_deterioration/comparison.csv) | 18 | 18 |
 
 Each run folder under `runs/<run_key>/<run_id>/` keeps the full published output

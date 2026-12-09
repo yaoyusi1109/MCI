@@ -2,7 +2,9 @@
 
 Status 2026-12-08: all 40 runs completed and audited PASS. E5 (deterioration speed, 12 new runs:
 saved stage intervals ×0.5 and ×2 at 0.29/N49, 0.60/N49 and 0.60/N24, ×1 reusing existing runs) was
-added afterwards and also passed; run keys carry `_det050` / `_det200`. E1c (uneven bed
+added afterwards and also passed; run keys carry `_det050` / `_det200`.
+E6 (FAIR-contrast scenario `camden_yards_fair_contrast`, 8 runs, keys `fc_*`) shows FAIR and NORMAL
+diverging when the nearest trauma hospital has spare beds and ambulances are scarce. E1c (uneven bed
 availability, 24 runs: total ED spaces 0.75 / 1.0 / 1.5 × transport need, uniform vs three random
 per-hospital splits; keys `beds<ratio>_<uniform|r1-r3>_...`) also passed. Results and findings are in
 `documents/experiment_results.md`; comparison tables are in `dynamic_mci/results/final_report_experiments/`.

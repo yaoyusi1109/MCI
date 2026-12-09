@@ -122,6 +122,25 @@ and should not be reported as effects.
     - Patients follow the beds: when capacity is concentrated, delivery load is concentrated too
       (load CV up to 2.74) and travel per delivered patient rises (15.0 to 18.7 minutes at 0.75×).
 
+11. **E6: FAIR and NORMAL do differ when beds are plentiful and ambulances are scarce.**
+   A separate scenario, `camden_yards_fair_contrast` (`experiments/build_fair_contrast.py`): the
+   first 25 RED and 45 YELLOW patients of the 1,000 cohort with their saved draws (no GREEN, no new
+   patients), all published ED spaces (fraction 1.0), and 6, 12 or 24 ambulances.
+   - Why it works: the nearest trauma-eligible hospital, H001 (4.2 min), then has 72 monitored
+     spaces, enough for all 70 patients. NORMAL sends every patient there. FAIR must alternate, so
+     half the trips go to H002 (12.1 min).
+   - With 12 ambulances: NORMAL delivers 48 and 22 become expectant; FAIR delivers 43 and 27 become
+     expectant. FAIR adds 144 ambulance-minutes of outbound travel (347 vs 203) and the last
+     delivery is 29 minutes later. In exchange, load is split 22/21 instead of 48/0.
+   - With 24 ambulances, totals nearly converge (69 vs 68), but FAIR's mean delivery is 4.1 minutes
+     later for RED and 15.4 minutes later for YELLOW.
+   - Control: the same cohort at fraction 0.29 (H001 has only 20 monitored spaces) gives identical
+     totals (43 / 27) under both policies, because NORMAL is already forced to spread.
+   - So FAIR's effect appears only when the nearest hospital has spare beds, and in this model it is
+     a cost: the model has no hospital congestion or treatment-time penalty, so balancing load cannot
+     improve patient outcomes here. "Cleared" is yes in every E6 run only because no patient was left
+     waiting; read it with the expectant counts.
+
 **Implication for E3 (policy improvement):** the largest lever is the GREEN capacity mismatch,
 not the dispatch rule. Letting GREEN patients overflow into unused monitored spaces, or relaxing
 the designation rule (E1b), would add capacity exactly where patients are blocked. Both are model
@@ -339,9 +358,32 @@ FAIR minus NORMAL:
 | frac060_N49_req00_P300_det050 | 0 | 0 | 3.8 | 3.9 / 1.5 / -0.3 | 1 | -0.036 | 19.1 |
 | frac060_N49_req00_P300_det200 | 0 | 0 | 0.0 | 3.9 / 3.3 / 1.2 | 0 | 0.000 | 0.0 |
 
+## E6. FAIR-contrast scenario (70 urgent patients: 25 RED, 45 YELLOW)
+
+| Capacity fraction | Ambulances | Delivered by initial R / Y | Deliveries by hospital | Policy | Delivered | Expectant | ↳ deteriorated to BLACK | Unserved | Cleared | Last delivery (min) | Mean delivery RED / YELLOW / GREEN (min) | Mean wait at assignment R / Y / G (min) | Hospitals used | Load CV | Outbound travel (amb-min) | Solves | Solver time (s) | Run time (s) | Audit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.00 | 6 | 10 / 14 | H001 24 | NORMAL | 24 | 46 | 47 | 0 | yes | 239.2 | 58.8 / 173.3 / – | 120.5 / 4.1 / – | 1 | 3.61 | 102 | 24 | 0.03 | 2 | PASS 59/59 |
+| 1.00 | 6 | 9 / 13 | H001 11, H002 11 | FAIR | 22 | 48 | 48 | 0 | yes | 278.2 | 63.0 / 177.1 / – | 122.4 / 4.1 / – | 2 | 2.45 | 180 | 22 | 0.03 | 2 | PASS 59/59 |
+| 1.00 | 12 | 19 / 29 | H001 48 | NORMAL | 48 | 22 | 23 | 0 | yes | 244.5 | 51.7 / 178.7 / – | 119.2 / 53.0 / – | 1 | 3.61 | 203 | 48 | 0.08 | 3 | PASS 59/59 |
+| 1.00 | 12 | 17 / 26 | H001 22, H002 21 | FAIR | 43 | 27 | 27 | 0 | yes | 273.8 | 52.8 / 180.8 / – | 117.1 / 67.5 / – | 2 | 2.45 | 347 | 43 | 0.07 | 3 | PASS 59/59 |
+| 1.00 | 24 | 24 / 45 | H001 69 | NORMAL | 69 | 1 | 1 | 0 | yes | 182.2 | 29.2 / 127.3 / – | 53.9 / 99.5 / – | 1 | 3.61 | 292 | 69 | 0.12 | 5 | PASS 59/59 |
+| 1.00 | 24 | 24 / 44 | H001 34, H002 34 | FAIR | 68 | 2 | 2 | 0 | yes | 210.8 | 33.4 / 142.7 / – | 66.2 / 106.1 / – | 2 | 2.45 | 556 | 68 | 0.12 | 5 | PASS 59/59 |
+| 0.29 | 12 | 19 / 24 | H001 20, H002 15, H006 8 | NORMAL | 43 | 27 | 27 | 0 | yes | 269.2 | 52.1 / 182.7 / – | 110.1 / 53.0 / – | 3 | 2.05 | 408 | 43 | 0.08 | 2 | PASS 59/59 |
+| 0.29 | 12 | 17 / 26 | H001 20, H002 15, H003 2, H006 6 | FAIR | 43 | 27 | 27 | 0 | yes | 285.0 | 52.8 / 183.2 / – | 117.1 / 67.5 / – | 4 | 2.01 | 411 | 43 | 0.08 | 3 | PASS 59/59 |
+
+FAIR minus NORMAL:
+
+| Setting | Δ delivered | Δ expectant | Δ last delivery (min) | Δ mean delivery RED / YELLOW / GREEN | Δ hospitals used | Δ load CV | Δ outbound travel |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fc_frac029_N12_req00_P70 | 0 | 0 | 15.8 | 0.6 / 0.5 / – | 1 | -0.045 | 2.9 |
+| fc_frac100_N06_req00_P70 | -2 | 2 | 39.0 | 4.2 / 3.8 / – | 1 | -1.156 | 78.2 |
+| fc_frac100_N12_req00_P70 | -5 | 5 | 29.2 | 1.1 / 2.1 / – | 1 | -1.155 | 144.3 |
+| fc_frac100_N24_req00_P70 | -1 | 1 | 28.5 | 4.1 / 15.4 / – | 1 | -1.156 | 263.7 |
+
 ## Run-level checks
 
-- Distinct runs: 76; audits PASS: 76.
-- Gurobi solves: 12714, statuses: ['OPTIMAL']; MIP gaps [('0.0', '0.0')].
-- Total solver time 83.2 s; total run time 18.3 min; Gurobi ['14.0.0'].
+- Distinct runs: 84; audits PASS: 84.
+- Gurobi solves: 13074, statuses: ['OPTIMAL']; MIP gaps [('0.0', '0.0')].
+- Total solver time 83.9 s; total run time 18.7 min; Gurobi ['14.0.0'].
 - Routes: [('149', '149')] successful/total, mode ['REPLAY'].
+

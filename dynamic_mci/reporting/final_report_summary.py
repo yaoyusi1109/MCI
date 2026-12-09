@@ -62,6 +62,11 @@ spec = {
         ('Total beds', C('bed_total_available')), ('Capacity CV', C('hospital_capacity_cv', 2)),
         ('Usable RED/YELLOW (need 96) / GREEN (need 201)', lambda r: f"{r['usable_monitored_red_yellow']} / {r['usable_non_monitored_green']}")],
         lambda r: (float(r['bed_ratio']), int(r['bed_draw']), r['policy'] == 'FAIR')),
+    'E6_fair_contrast': ('E6. FAIR-contrast scenario (70 urgent patients: 25 RED, 45 YELLOW)', [
+        ('Capacity fraction', C('availability_fraction', 2)), ('Ambulances', C('ambulances_selected')),
+        ('Delivered by initial R / Y', lambda r: f"{r['delivered_initial_RED']} / {r['delivered_initial_YELLOW']}"),
+        ('Deliveries by hospital', lambda r: ', '.join(f'{k} {v}' for k, v in json.loads(r['hospital_loads']).items()))],
+        lambda r: (-float(r['availability_fraction']), int(r['ambulances_selected']), r['policy'] == 'FAIR')),
     'E5_deterioration': ('E5. Deterioration speed (all saved stage intervals × scale; ×1 = existing runs)', [
         ('Capacity fraction', C('availability_fraction', 2)), ('Ambulances', C('ambulances_selected')),
         ('Interval scale', lambda r: f"×{float(r.get('deterioration_scale') or 1):g}"),
