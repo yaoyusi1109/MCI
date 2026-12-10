@@ -1,0 +1,238 @@
+{
+  "hospital_assignment_policy": "FAIR",
+  "last_hospital": "H002",
+  "fair_pairs_excluded": 2,
+  "mip_gap_configured": 0.0,
+  "mip_gap_abs_configured": 0.0,
+  "decision_time_min": 6.0,
+  "ambulance_id": "A001",
+  "optimizer": "GUROBI",
+  "model": "single_dispatch_treatment_space_v3",
+  "candidate_patients": 2,
+  "feasible_pairs": 6,
+  "blocked_patients": [],
+  "optimizer_status": "OPTIMAL",
+  "solve_time_ms": 8.072,
+  "objective_value": 2.0,
+  "solver_runtime_sec": 0.003000020980834961,
+  "model_variables": 6,
+  "model_constraints": 29,
+  "solution_count": 2,
+  "objective_values": {
+    "triage_priority": 2.0,
+    "waiting_time": 0.0,
+    "travel_time": -4.231716666666666,
+    "deterministic_tiebreak": 0.0
+  },
+  "fair_pre_policy_nearest_hospital_id": "H001",
+  "fair_nearest_feasible_outbound_min": 4.231716666666666,
+  "selected_outbound_travel_min": 4.231716666666666,
+  "fair_additional_outbound_travel_min": 0.0,
+  "fair_normal_snapshot_patient_id": "P000014",
+  "fair_normal_snapshot_hospital_id": "H001",
+  "fair_normal_snapshot_space_type": "MONITORED",
+  "fair_assignment_affected": false,
+  "fair_destination_affected_for_selected_patient": false,
+  "fair_candidate_restriction_applied": true,
+  "selected_priority": "YELLOW",
+  "selected_waiting_min": 0.0,
+  "selected_patient_id": "P000014",
+  "selected_hospital_id": "H001",
+  "fair_repeat_exception": false,
+  "selected_space_type": "MONITORED",
+  "explanation": {
+    "rule": "1) highest observed triage, 2) longest wait since triage, 3) shortest drive to a compatible hospital with a free bed; consecutive hospital restriction applied per patient",
+    "patients": [
+      {
+        "id": "P000014",
+        "observed": "YELLOW",
+        "waiting_min": 0.0,
+        "chosen": true,
+        "why": "chosen: highest observed triage, then longest wait"
+      },
+      {
+        "id": "P000018",
+        "observed": "YELLOW",
+        "waiting_min": 0.0,
+        "chosen": false,
+        "why": "same triage and wait; fixed tie-break order"
+      }
+    ],
+    "hospitals": [
+      {
+        "id": "H001",
+        "beds": 18,
+        "travel_min": 4.23,
+        "chosen": true,
+        "why": "chosen: fastest drive among compatible hospitals with a free bed"
+      },
+      {
+        "id": "H002",
+        "beds": 13,
+        "travel_min": 12.11,
+        "chosen": false,
+        "why": "excluded by FAIR consecutive-assignment policy"
+      },
+      {
+        "id": "H003",
+        "beds": 29,
+        "travel_min": 19.16,
+        "chosen": false,
+        "why": "+14.9 min farther"
+      },
+      {
+        "id": "H004",
+        "beds": 9,
+        "travel_min": 7.84,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H005",
+        "beds": 6,
+        "travel_min": 12.48,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H006",
+        "beds": 11,
+        "travel_min": 17.72,
+        "chosen": false,
+        "why": "+13.5 min farther"
+      },
+      {
+        "id": "H007",
+        "beds": 9,
+        "travel_min": 17.16,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H008",
+        "beds": 8,
+        "travel_min": 29.68,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H009",
+        "beds": 15,
+        "travel_min": 11.45,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H010",
+        "beds": 6,
+        "travel_min": 7.64,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H011",
+        "beds": 8,
+        "travel_min": 28.59,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H012",
+        "beds": 21,
+        "travel_min": 26.43,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H013",
+        "beds": 11,
+        "travel_min": 25.52,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      },
+      {
+        "id": "H014",
+        "beds": 8,
+        "travel_min": 30.82,
+        "chosen": false,
+        "why": "cannot take YELLOW patients"
+      }
+    ]
+  },
+  "selected_parent_hospital_id": "H001",
+  "available_beds_snapshot": {
+    "H001": {
+      "MONITORED": 18,
+      "NON_MONITORED": 4
+    },
+    "H002": {
+      "MONITORED": 13,
+      "NON_MONITORED": 9
+    },
+    "H003": {
+      "MONITORED": 29,
+      "NON_MONITORED": 8
+    },
+    "H004": {
+      "MONITORED": 9,
+      "NON_MONITORED": 4
+    },
+    "H005": {
+      "MONITORED": 6,
+      "NON_MONITORED": 2
+    },
+    "H006": {
+      "MONITORED": 11,
+      "NON_MONITORED": 4
+    },
+    "H007": {
+      "MONITORED": 9,
+      "NON_MONITORED": 6
+    },
+    "H008": {
+      "MONITORED": 8,
+      "NON_MONITORED": 0
+    },
+    "H009": {
+      "MONITORED": 15,
+      "NON_MONITORED": 4
+    },
+    "H010": {
+      "MONITORED": 6,
+      "NON_MONITORED": 2
+    },
+    "H011": {
+      "MONITORED": 8,
+      "NON_MONITORED": 6
+    },
+    "H012": {
+      "MONITORED": 21,
+      "NON_MONITORED": 3
+    },
+    "H013": {
+      "MONITORED": 11,
+      "NON_MONITORED": 4
+    },
+    "H014": {
+      "MONITORED": 8,
+      "NON_MONITORED": 2
+    }
+  },
+  "outbound_travel_snapshot": {
+    "H001": 4.231716666666666,
+    "H002": 12.11265,
+    "H003": 19.164583333333333,
+    "H004": 7.844016666666667,
+    "H005": 12.47625,
+    "H006": 17.72245,
+    "H007": 17.155883333333335,
+    "H008": 29.68405,
+    "H009": 11.452733333333333,
+    "H010": 7.642133333333334,
+    "H011": 28.593433333333333,
+    "H012": 26.425483333333332,
+    "H013": 25.52446666666667,
+    "H014": 30.8179
+  },
+  "receiving_destination": "H001_TRU"
+}

@@ -1,0 +1,56 @@
+{
+  "scenario": "camden_yards_dynamic_1000",
+  "classification": "SYNTHETIC_RESEARCH_COHORT_NOT_CLINICALLY_VALIDATED",
+  "purpose": "Cohort-size robustness run (E4) of the final-report matrix; the active 300-patient scenario camden_yards_dynamic is unchanged.",
+  "patients": {
+    "source": "camden_yards_gold/patients.csv",
+    "count": 1000,
+    "initial_triage": {
+      "GREEN": 670,
+      "YELLOW": 250,
+      "RED": 70,
+      "BLACK": 10
+    },
+    "first_300_identical_to_camden_yards_dynamic": true
+  },
+  "stage_intervals": {
+    "algorithm": "SHA256([seed,patient_id,current_stage]) seeds independent Python Random.uniform; round to six decimals.",
+    "settings": {
+      "seed": 42,
+      "distributions": {
+        "GREEN": {
+          "distribution": "uniform",
+          "min_minutes": 180,
+          "max_minutes": 1440
+        },
+        "YELLOW": {
+          "distribution": "uniform",
+          "min_minutes": 90,
+          "max_minutes": 180
+        },
+        "RED": {
+          "distribution": "uniform",
+          "min_minutes": 30,
+          "max_minutes": 60
+        }
+      }
+    },
+    "first_300_reproduce_saved_dynamic_draws": true,
+    "new_draws": "patients P000301-P001000 (non-BLACK)"
+  },
+  "resources_and_configuration": "Copied unchanged from camden_yards_dynamic except patient_count = 1000.",
+  "source_sha256": {
+    "camden_yards_gold/patients.csv": "c9de2cd5637539adc5cd163719c3f6cfdaa2a5f1394b846b1e96845057e651ae",
+    "camden_yards_gold/patient_dynamics.csv": "28eec3f4b38197963f25d07afa96eb002846d6822dea47f27b826f648af15fd9",
+    "camden_yards_dynamic/patient_dynamics.csv": "d4b20569caae068e8e1b6ecfb702e65429b758521bb8355debb61b2673289610",
+    "camden_yards_dynamic/config.json": "ccbe2f91aa1535efd01f5766bc2a0794cad987d463d2edea612bca1d4c8efb73"
+  },
+  "output_sha256": {
+    "patients.csv": "c9de2cd5637539adc5cd163719c3f6cfdaa2a5f1394b846b1e96845057e651ae",
+    "patient_dynamics.csv": "0825d9eb3b3e7beb131c9df42a17acb92ff690018282002e240636d5ee1e8467",
+    "config.json": "ef37c1a4b5ab4d33d002d5a271b11708b13d1bb0c13f7039aee01fb61a4d2517",
+    "patient_generation.json": "0dfc372b1c1d73c463cb4ca4ad8b77d6a38481cf1d97bdc4e1c4ddd97b75500c",
+    "deterioration_randomization.json": "a44129a5cc0f88ef99b55c668490f264666dc8e413f44e186aa32ef0e662c31e"
+  },
+  "created_at_utc": "2026-12-08T06:27:26.815456+00:00"
+}

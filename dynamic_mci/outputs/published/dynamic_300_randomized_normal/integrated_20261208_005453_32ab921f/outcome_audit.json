@@ -1,0 +1,77 @@
+{
+  "patients_total": 300,
+  "initially_black": 3,
+  "patients_deteriorating_to_black": 69,
+  "final_dispositions": {
+    "DELIVERED": 240,
+    "EXPECTANT": 59,
+    "PENDING": 1
+  },
+  "delivered_with_final_true_black": 13,
+  "delivered_with_final_observed_black": 0,
+  "state_disposition_breakdown": [
+    {
+      "origin": "deteriorated_to_BLACK",
+      "disposition": "DELIVERED",
+      "final_true_triage": "BLACK",
+      "final_observed_triage": "RED",
+      "patients": 13
+    },
+    {
+      "origin": "deteriorated_to_BLACK",
+      "disposition": "EXPECTANT",
+      "final_true_triage": "BLACK",
+      "final_observed_triage": "BLACK",
+      "patients": 56
+    },
+    {
+      "origin": "initially_BLACK",
+      "disposition": "EXPECTANT",
+      "final_true_triage": "BLACK",
+      "final_observed_triage": "BLACK",
+      "patients": 3
+    },
+    {
+      "origin": "no_BLACK_transition",
+      "disposition": "DELIVERED",
+      "final_true_triage": "GREEN",
+      "final_observed_triage": "GREEN",
+      "patients": 14
+    },
+    {
+      "origin": "no_BLACK_transition",
+      "disposition": "DELIVERED",
+      "final_true_triage": "RED",
+      "final_observed_triage": "RED",
+      "patients": 67
+    },
+    {
+      "origin": "no_BLACK_transition",
+      "disposition": "DELIVERED",
+      "final_true_triage": "RED",
+      "final_observed_triage": "YELLOW",
+      "patients": 2
+    },
+    {
+      "origin": "no_BLACK_transition",
+      "disposition": "DELIVERED",
+      "final_true_triage": "YELLOW",
+      "final_observed_triage": "YELLOW",
+      "patients": 144
+    },
+    {
+      "origin": "no_BLACK_transition",
+      "disposition": "PENDING",
+      "final_true_triage": "GREEN",
+      "final_observed_triage": "GREEN",
+      "patients": 1
+    }
+  ],
+  "interpretation": [
+    "BLACK state, expectant disposition and delivered disposition are separate modeled attributes.",
+    "The existing simulator can deliver a patient whose true or observed state is BLACK; this report does not change commitment or observation behavior.",
+    "Final observed triage is not necessarily the optimizer-known triage at assignment.",
+    "Neither BLACK nor expectant establishes death; delivery does not establish survival.",
+    "This audit only reports outcomes; it does not change the simulation or optimizer."
+  ]
+}

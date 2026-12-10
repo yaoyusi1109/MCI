@@ -1,0 +1,66 @@
+{
+  "optimization_mode": "SEQUENTIAL_DISPATCH",
+  "gurobi_mip_gap": 0.0,
+  "gurobi_mip_gap_abs": 0.0,
+  "gurobi_reporting_enabled": true,
+  "hospital_assignment_policy": "FAIR",
+  "patient_count": 300,
+  "ambulance_count": 49,
+  "green_hold_enabled": false,
+  "prepositioned_ambulance_count": null,
+  "capacity_method": "ED_TREATMENT_SPACE_ESTIMATE",
+  "mci_availability_fraction": 0.29,
+  "routing_mode": "REPLAY",
+  "route_replay_file": "data/route_cache/camden_yards_valhalla_routes.json",
+  "scenario_id": "MCI01",
+  "simulation_horizon_min": 1440,
+  "loading_minutes": 5,
+  "hospital_turnover_minutes": 60,
+  "primary_objective": "patient_delivery_makespan",
+  "routing_provider": "valhalla",
+  "non_reusable_beds": true,
+  "triage_precedence": [
+    "RED",
+    "YELLOW",
+    "GREEN"
+  ],
+  "black_triage_transport_policy": "NO_AUTOMATIC_TRANSPORT",
+  "random_seed": 42,
+  "deterioration_minutes_by_triage": {
+    "GREEN": 360,
+    "YELLOW": 180,
+    "RED": 60
+  },
+  "deterioration_randomization": {
+    "seed": 42,
+    "distributions": {
+      "GREEN": {
+        "distribution": "uniform",
+        "min_minutes": 180,
+        "max_minutes": 1440
+      },
+      "YELLOW": {
+        "distribution": "uniform",
+        "min_minutes": 90,
+        "max_minutes": 180
+      },
+      "RED": {
+        "distribution": "uniform",
+        "min_minutes": 30,
+        "max_minutes": 60
+      }
+    }
+  },
+  "resource_mobilization_delays_min": {
+    "EVENT_STANDBY": 0,
+    "HOSPITAL_STAGED_PRIVATE": 10,
+    "PRIVATE_DEPOT": 15
+  },
+  "resource_request_times_min": {
+    "EVENT_STANDBY": 0,
+    "HOSPITAL_STAGED_PRIVATE": 0,
+    "PRIVATE_DEPOT": 0
+  },
+  "h001_capacity_representation": "PROVISIONAL_COMBINED_MHCC",
+  "optimizer_observation_policy": "NORMAL"
+}

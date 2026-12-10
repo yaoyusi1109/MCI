@@ -53,17 +53,36 @@ def generate(folder, result):
                 'optimizer_status', 'objective_value', 'solve_time_ms',
                 'candidate_patients', 'feasible_pairs', 'selected_patient_id',
                 'selected_hospital_id', 'reoptimization_reason',
-                'available_beds_snapshot']
+                'available_beds_snapshot','selected_space_type','selected_parent_hospital_id','objective_values','blocked_patients']
         opt.append(keys)
         for entry in decision_rows:
-            opt.append([json.dumps(entry.get(k)) if isinstance(entry.get(k), dict)
+            opt.append([json.dumps(entry.get(k)) if isinstance(entry.get(k), (dict,list))
                         else entry.get(k, '') for k in keys])
     else:
         opt.append(['No Gurobi decisions recorded'])
+    for name,values in [('Resource Responses',result.get('resource_response_timeline',[])),
+                        ('Incident Command',result.get('command_history',[])),
+                        ('Personnel Tasks',result.get('staff_timeline',[])),
+                        ('Ambulance Utilization',result.get('ambulance_utilization',[])),
+                        ('Capacity by Space',result.get('hospital_capacity_by_space_final',[])),
+                        ('Space Capacity Timeline',result.get('hospital_capacity_by_space_timeline',[])),
+                        ('Dispatch Blockages',result.get('dispatch_blockages',[])),
+                        ('Unserved Capacity Reasons',result.get('unserved_capacity_reasons_at_horizon',[])),
+                        ('Unserved Patients',result.get('unserved_patients_at_horizon',[]))]:
+        sheet=wb.create_sheet(name)
+        if values:
+            keys=sorted({k for row in values for k in row});sheet.append(keys)
+            for row in values:sheet.append([json.dumps(row.get(k)) if isinstance(row.get(k),(dict,list)) else row.get(k,'') for k in keys])
+            if name in ('Capacity by Space','Space Capacity Timeline','Dispatch Blockages','Unserved Capacity Reasons','Unserved Patients'):
+                with (folder/(name.lower().replace(' ','_')+'.csv')).open('w',encoding='utf-8',newline='') as f:
+                    writer=csv.DictWriter(f,fieldnames=keys);writer.writeheader();writer.writerows(values)
     val = wb.create_sheet('Validation')
     val.append(['Status', summary['validation']['status']])
     val.append(['Transport policy', summary['transport_policy']])
     val.append(['Clinical interpretation', 'Synthetic deterioration; BLACK does not equal death'])
+    if 'personnel_validation' in result:
+        val.append(['Personnel interval validation',result['personnel_validation']['status']])
+        val.append(['Overlapping task pairs',result['personnel_validation']['overlapping_task_pairs']])
     for issue in summary['validation']['issues']:
         val.append(['Issue', issue])
     for sheet in wb:

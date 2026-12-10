@@ -1,0 +1,61 @@
+GREEN hold (green_hold_enabled)
+
+Enabled by default in built-in and global configuration; a scenario may explicitly
+set false. This is an operational patient-eligibility gate, not a Gurobi objective.
+
+While released/known patients remain untriaged, GREEN transport is ineligible.
+Available ambulances remain at the CCP when only held GREEN transport is possible.
+RED and YELLOW remain eligible throughout and use the existing objective hierarchy.
+If urgent patients have no compatible hospital with available capacity and a route,
+GREEN remains held until initial triage completes; there is no early GREEN fallback.
+After triage completes, normal feasibility rules apply, so a feasible GREEN may
+be transported even if an urgent patient still has no feasible hospital.
+
+The gate uses optimizer-known categories and released-casualty counts, never hidden
+true states, deterioration draws or future triage outcomes. Future, unreleased
+patients do not activate the hold. The scheduler reevaluates after assignments
+and every simulation tick. Initial-triage completion follows current scheduler
+boundaries and executed initial-triage tasks in the authoritative shared personnel
+scheduler. A legacy standalone triage preview cannot release the hold. The same
+personnel state protects command, assessments, stabilization and complete transport
+crews throughout loading, travel, turnover and return.
+
+Reports include GREEN_HOLD_ACTIVATED, GREEN_HOLD_RELEASED and, when necessary,
+GREEN_HOLD_REASON_CHANGED events, plus reasons and counts. Summary fields record
+enabled/active status and activation/release counts. Dispatch summaries record
+the applicable gate state. Existing timestamps/unique run IDs and resolved input
+snapshots identify the policy used. A historical run lacks this gate unless its
+saved configuration says otherwise; explicitly disable it for a controlled replay.
+
+Retired controls
+
+planning_horizon_min, reoptimization_interval_min and reoptimize_on_state_change
+have no runtime consumers and are removed from active defaults. Old snapshots
+remain immutable; the loader ignores those keys if encountered during replay.
+Rolling-horizon optimization remains deferred. Simulation horizon is independent
+and remains controlled by the existing run argument/resolved simulation horizon.
+
+Approved resource selection and mobilization
+
+JSON and Python global defaults use NORMAL and null/None patient and ambulance
+counts. Scenario overrides remain authoritative; active Dynamic selects 300 saved
+patients. No patient generation or deterioration redraw occurs when limiting N.
+
+Ordinary ambulance_count includes and preserves both time-zero MedStar units.
+The remaining order is municipal A001-A012, hospital H001-H014 pairs, then seven
+depots. Counts below two require an explicit prepositioned_ambulance_count change;
+this changes composition, rather than only quantity. Reports include categories
+and providers. Fire units remain fixed when only ambulance_count changes.
+
+resource_request_times_min and resource_mobilization_delays_min map categories
+to minutes; resource_request_overrides_min and mobilization_delay_overrides_min
+override individual unit IDs. Defaults in active Dynamic are request zero,
+hospital-staged private delay 10, depot delay 15 and standby zero. Initial arrival
+adds travel once. Prepositioned units must remain at the CCP at minute zero;
+model changing their standby timing by changing composition/category explicitly.
+Quantity, composition and mobilization experiments must be labeled separately.
+
+Installed capacity totals 1,371: floor(0.29 * mean of FY2026 and iMAP licensed
+capacity). Original fields are retained. This is estimated allocatable simulation
+capacity, not a real-time ED/trauma measurement. resource_expansion_provenance.json
+records the approved installation, source hashes, calculations and backup.

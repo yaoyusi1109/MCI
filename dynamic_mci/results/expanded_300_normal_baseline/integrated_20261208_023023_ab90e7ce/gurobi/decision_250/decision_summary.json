@@ -1,0 +1,458 @@
+{
+  "hospital_assignment_policy": "NORMAL",
+  "last_hospital": "H009",
+  "fair_pairs_excluded": 0,
+  "mip_gap_configured": 0.0,
+  "mip_gap_abs_configured": 0.0,
+  "decision_time_min": 418.5,
+  "ambulance_id": "A_HOSP_H009_01",
+  "optimizer": "GUROBI",
+  "model": "single_dispatch_multiobjective_v2",
+  "candidate_patients": 46,
+  "feasible_pairs": 368,
+  "optimizer_status": "OPTIMAL",
+  "solve_time_ms": 18.838,
+  "objective_value": 1.0,
+  "solver_runtime_sec": 0.006000041961669922,
+  "model_variables": 368,
+  "model_constraints": 1,
+  "solution_count": 3,
+  "objective_values": {
+    "triage_priority": 1.0,
+    "waiting_time": 399.0,
+    "travel_time": -11.452733333333333,
+    "deterministic_tiebreak": -3.0
+  },
+  "selected_priority": "GREEN",
+  "selected_waiting_min": 399.0,
+  "selected_patient_id": "P000204",
+  "selected_hospital_id": "H009",
+  "fair_repeat_exception": false,
+  "explanation": {
+    "rule": "1) highest observed triage, 2) longest wait since triage, 3) shortest drive to a compatible hospital with a free bed",
+    "patients": [
+      {
+        "id": "P000204",
+        "observed": "GREEN",
+        "waiting_min": 399.0,
+        "chosen": true,
+        "why": "chosen: highest observed triage, then longest wait"
+      },
+      {
+        "id": "P000208",
+        "observed": "GREEN",
+        "waiting_min": 399.0,
+        "chosen": false,
+        "why": "same triage and wait; fixed tie-break order"
+      },
+      {
+        "id": "P000209",
+        "observed": "GREEN",
+        "waiting_min": 399.0,
+        "chosen": false,
+        "why": "same triage and wait; fixed tie-break order"
+      },
+      {
+        "id": "P000210",
+        "observed": "GREEN",
+        "waiting_min": 399.0,
+        "chosen": false,
+        "why": "same triage and wait; fixed tie-break order"
+      },
+      {
+        "id": "P000212",
+        "observed": "GREEN",
+        "waiting_min": 399.0,
+        "chosen": false,
+        "why": "same triage and wait; fixed tie-break order"
+      },
+      {
+        "id": "P000213",
+        "observed": "GREEN",
+        "waiting_min": 399.0,
+        "chosen": false,
+        "why": "same triage and wait; fixed tie-break order"
+      },
+      {
+        "id": "P000215",
+        "observed": "GREEN",
+        "waiting_min": 398.25,
+        "chosen": false,
+        "why": "same triage, waited less (398.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000216",
+        "observed": "GREEN",
+        "waiting_min": 398.25,
+        "chosen": false,
+        "why": "same triage, waited less (398.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000219",
+        "observed": "GREEN",
+        "waiting_min": 398.25,
+        "chosen": false,
+        "why": "same triage, waited less (398.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000220",
+        "observed": "GREEN",
+        "waiting_min": 398.25,
+        "chosen": false,
+        "why": "same triage, waited less (398.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000222",
+        "observed": "GREEN",
+        "waiting_min": 398.25,
+        "chosen": false,
+        "why": "same triage, waited less (398.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000224",
+        "observed": "GREEN",
+        "waiting_min": 398.25,
+        "chosen": false,
+        "why": "same triage, waited less (398.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000227",
+        "observed": "GREEN",
+        "waiting_min": 397.5,
+        "chosen": false,
+        "why": "same triage, waited less (397.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000228",
+        "observed": "GREEN",
+        "waiting_min": 397.5,
+        "chosen": false,
+        "why": "same triage, waited less (397.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000229",
+        "observed": "GREEN",
+        "waiting_min": 397.5,
+        "chosen": false,
+        "why": "same triage, waited less (397.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000231",
+        "observed": "GREEN",
+        "waiting_min": 397.5,
+        "chosen": false,
+        "why": "same triage, waited less (397.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000232",
+        "observed": "GREEN",
+        "waiting_min": 397.5,
+        "chosen": false,
+        "why": "same triage, waited less (397.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000234",
+        "observed": "GREEN",
+        "waiting_min": 396.75,
+        "chosen": false,
+        "why": "same triage, waited less (396.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000236",
+        "observed": "GREEN",
+        "waiting_min": 396.75,
+        "chosen": false,
+        "why": "same triage, waited less (396.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000237",
+        "observed": "GREEN",
+        "waiting_min": 396.75,
+        "chosen": false,
+        "why": "same triage, waited less (396.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000239",
+        "observed": "GREEN",
+        "waiting_min": 396.75,
+        "chosen": false,
+        "why": "same triage, waited less (396.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000241",
+        "observed": "GREEN",
+        "waiting_min": 396.75,
+        "chosen": false,
+        "why": "same triage, waited less (396.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000242",
+        "observed": "GREEN",
+        "waiting_min": 396.75,
+        "chosen": false,
+        "why": "same triage, waited less (396.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000243",
+        "observed": "GREEN",
+        "waiting_min": 396.75,
+        "chosen": false,
+        "why": "same triage, waited less (396.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000245",
+        "observed": "GREEN",
+        "waiting_min": 396.75,
+        "chosen": false,
+        "why": "same triage, waited less (396.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000246",
+        "observed": "GREEN",
+        "waiting_min": 396.0,
+        "chosen": false,
+        "why": "same triage, waited less (396.0 vs 399.0 min)"
+      },
+      {
+        "id": "P000248",
+        "observed": "GREEN",
+        "waiting_min": 396.0,
+        "chosen": false,
+        "why": "same triage, waited less (396.0 vs 399.0 min)"
+      },
+      {
+        "id": "P000249",
+        "observed": "GREEN",
+        "waiting_min": 396.0,
+        "chosen": false,
+        "why": "same triage, waited less (396.0 vs 399.0 min)"
+      },
+      {
+        "id": "P000254",
+        "observed": "GREEN",
+        "waiting_min": 396.0,
+        "chosen": false,
+        "why": "same triage, waited less (396.0 vs 399.0 min)"
+      },
+      {
+        "id": "P000255",
+        "observed": "GREEN",
+        "waiting_min": 395.25,
+        "chosen": false,
+        "why": "same triage, waited less (395.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000257",
+        "observed": "GREEN",
+        "waiting_min": 395.25,
+        "chosen": false,
+        "why": "same triage, waited less (395.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000258",
+        "observed": "GREEN",
+        "waiting_min": 395.25,
+        "chosen": false,
+        "why": "same triage, waited less (395.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000260",
+        "observed": "GREEN",
+        "waiting_min": 395.25,
+        "chosen": false,
+        "why": "same triage, waited less (395.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000261",
+        "observed": "GREEN",
+        "waiting_min": 395.25,
+        "chosen": false,
+        "why": "same triage, waited less (395.2 vs 399.0 min)"
+      },
+      {
+        "id": "P000264",
+        "observed": "GREEN",
+        "waiting_min": 394.5,
+        "chosen": false,
+        "why": "same triage, waited less (394.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000266",
+        "observed": "GREEN",
+        "waiting_min": 394.5,
+        "chosen": false,
+        "why": "same triage, waited less (394.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000267",
+        "observed": "GREEN",
+        "waiting_min": 394.5,
+        "chosen": false,
+        "why": "same triage, waited less (394.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000269",
+        "observed": "GREEN",
+        "waiting_min": 394.5,
+        "chosen": false,
+        "why": "same triage, waited less (394.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000270",
+        "observed": "GREEN",
+        "waiting_min": 394.5,
+        "chosen": false,
+        "why": "same triage, waited less (394.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000272",
+        "observed": "GREEN",
+        "waiting_min": 394.5,
+        "chosen": false,
+        "why": "same triage, waited less (394.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000273",
+        "observed": "GREEN",
+        "waiting_min": 394.5,
+        "chosen": false,
+        "why": "same triage, waited less (394.5 vs 399.0 min)"
+      },
+      {
+        "id": "P000277",
+        "observed": "GREEN",
+        "waiting_min": 393.75,
+        "chosen": false,
+        "why": "same triage, waited less (393.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000279",
+        "observed": "GREEN",
+        "waiting_min": 393.75,
+        "chosen": false,
+        "why": "same triage, waited less (393.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000280",
+        "observed": "GREEN",
+        "waiting_min": 393.75,
+        "chosen": false,
+        "why": "same triage, waited less (393.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000284",
+        "observed": "GREEN",
+        "waiting_min": 393.75,
+        "chosen": false,
+        "why": "same triage, waited less (393.8 vs 399.0 min)"
+      },
+      {
+        "id": "P000298",
+        "observed": "GREEN",
+        "waiting_min": 392.25,
+        "chosen": false,
+        "why": "same triage, waited less (392.2 vs 399.0 min)"
+      }
+    ],
+    "hospitals": [
+      {
+        "id": "H001",
+        "beds": 101,
+        "travel_min": 4.23,
+        "chosen": false,
+        "why": "cannot take GREEN patients"
+      },
+      {
+        "id": "H002",
+        "beds": 335,
+        "travel_min": 12.11,
+        "chosen": false,
+        "why": "cannot take GREEN patients"
+      },
+      {
+        "id": "H003",
+        "beds": 123,
+        "travel_min": 19.16,
+        "chosen": false,
+        "why": "cannot take GREEN patients"
+      },
+      {
+        "id": "H004",
+        "beds": 0,
+        "travel_min": 7.84,
+        "chosen": false,
+        "why": "no free bed"
+      },
+      {
+        "id": "H005",
+        "beds": 34,
+        "travel_min": 12.48,
+        "chosen": false,
+        "why": "+1.0 min farther"
+      },
+      {
+        "id": "H006",
+        "beds": 116,
+        "travel_min": 17.72,
+        "chosen": false,
+        "why": "cannot take GREEN patients"
+      },
+      {
+        "id": "H007",
+        "beds": 57,
+        "travel_min": 17.16,
+        "chosen": false,
+        "why": "+5.7 min farther"
+      },
+      {
+        "id": "H008",
+        "beds": 50,
+        "travel_min": 29.68,
+        "chosen": false,
+        "why": "+18.2 min farther"
+      },
+      {
+        "id": "H009",
+        "beds": 13,
+        "travel_min": 11.45,
+        "chosen": true,
+        "why": "chosen: fastest drive among compatible hospitals with a free bed"
+      },
+      {
+        "id": "H010",
+        "beds": 0,
+        "travel_min": 7.64,
+        "chosen": false,
+        "why": "no free bed"
+      },
+      {
+        "id": "H011",
+        "beds": 64,
+        "travel_min": 28.59,
+        "chosen": false,
+        "why": "+17.1 min farther"
+      },
+      {
+        "id": "H012",
+        "beds": 106,
+        "travel_min": 26.43,
+        "chosen": false,
+        "why": "+15.0 min farther"
+      },
+      {
+        "id": "H013",
+        "beds": 58,
+        "travel_min": 25.52,
+        "chosen": false,
+        "why": "+14.1 min farther"
+      },
+      {
+        "id": "H014",
+        "beds": 65,
+        "travel_min": 30.82,
+        "chosen": false,
+        "why": "+19.4 min farther"
+      }
+    ]
+  }
+}

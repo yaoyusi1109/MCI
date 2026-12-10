@@ -31,6 +31,10 @@ from simulation.engine import (
     location,
 )
 
+from simulation.run_config import load_config, select_inventory, save_inputs
+from simulation import route_replay
+from simulation.resource_response import initial_response
+
 BASE = Path(__file__).resolve().parents[1]
 DEFAULT_SCENARIO = (
     BASE / "data" / "scenarios" / "camden_yards_dynamic"
@@ -71,9 +75,12 @@ def run_triage(
 ):
     scenario_dir = Path(scenario_dir).resolve()
 
-    patients = load_csv(scenario_dir / "patients.csv")
-    units = load_csv(scenario_dir / "response_units.csv")
-    people = load_csv(scenario_dir / "ems_personnel.csv")
+    config = load_config(scenario_dir)
+    route_replay.configure(config)
+    selected, inventory = select_inventory(scenario_dir, config)
+    patients = selected["patients.csv"]
+    units = selected["response_units.csv"]
+    people = selected["ems_personnel.csv"]
     stations = load_csv(scenario_dir / "stations.csv")
     incidents = load_csv(scenario_dir / "incidents.csv")
 
@@ -318,14 +325,10 @@ def run_triage(
                 f"Unknown station {sid} for {uid}"
             )
 
-        origin = get_station_location(
-            stations_by_id[sid]
-        )
-
-        route = get_route(origin, pickup)
-
-        dispatch = minutes(unit.get("dispatch_min"))
-        arrival = dispatch + route["travel_minutes"]
+        response=initial_response(unit,stations_by_id[sid],pickup,config,get_route,get_station_location)
+        route=response['route']
+        dispatch=response['dispatch_min']
+        arrival=response['arrival_min']
 
         arrivals[uid] = arrival
 
@@ -335,7 +338,8 @@ def run_triage(
             "start_min": round(dispatch, 4),
             "end_min": round(arrival, 4),
             "distance_miles": route["distance_miles"],
-            "coordinates": route["coordinates"]
+            "coordinates": route["coordinates"],
+            "vertex_minutes": route.get("vertex_minutes")
         })
 
         log(dispatch, "UNIT_DISPATCHED", unit_id=uid)
@@ -517,6 +521,7 @@ def run_triage(
 
     result = {
         "scenario": scenario_dir.name,
+        "inventory_selection": inventory,
         "mode": (
             "AMBULANCE_PLUS_FIRE"
             if include_fire else "AMBULANCE_ONLY"
@@ -584,10 +589,7 @@ def run_triage(
             encoding="utf-8"
         )
 
-        shutil.copytree(
-            scenario_dir,
-            run_dir / "scenario_snapshot"
-        )
+        save_inputs(scenario_dir, run_dir, config, selected, inventory)
 
         print("Saved:", run_dir / "triage_results.json")
 

@@ -1,0 +1,218 @@
+{
+  "original_run_id": "integrated_20261208_000412_464fde66",
+  "triage_run_id": "triage_20261208_000412_5b868b1e",
+  "scenario": "camden_yards_dynamic",
+  "hospital_assignment_policy": "NORMAL",
+  "source_code_commit": "9520d2a63bbb15fbef814307798ec53fee8fe582",
+  "working_tree_has_uncommitted_changes": true,
+  "scenario_sha256": {
+    "ambulances.csv": "b98966e2bdca5af60073e51084adbabe0a66caf1a86e8b5475ca7c843c997562",
+    "config.json": "737f64e9856d8176214b5c5f6545789b679cce35adad34df8f64944d2f713f0d",
+    "ems_personnel.csv": "5db29f6f376860f6b252d139582cedba6ae566da51f34b6a03214ee027639039",
+    "hospitals.csv": "7394b80077a89a386971c8d1dceff159b55b37fa9ce58a2607f9bc4ccc25b04d",
+    "hospital_compatibility.csv": "20b9ed00a1ee74583401a3be8928687eb617373f632de349cdbb34302276f8ea",
+    "incidents.csv": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467",
+    "patients.csv": "df253d8c175c1118ec070636b8efd384c71528e5118c7595ef55431d8e957309",
+    "patient_dynamics.csv": "d13e2146994902f99317c6f71afc0ac378498f8d624c2fb8689db5ca1ab5ee27",
+    "resource_requests.csv": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67",
+    "response_units.csv": "2a92952531a2bb83f3c9782790d062530773395cb4941aba2a877f6d7fc64cd7",
+    "road_conditions.csv": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b",
+    "stations.csv": "4bfd91b72b478433ce7343581f8c970d8336279e127d2db16c91bbf31dd6d19d"
+  },
+  "execution_tool_sha256": "2d48cc4c282ef332c6e9ee2e5c1c114834be5b1e8e299b154bc9b4c3abcd2e96",
+  "runtime_seconds": {
+    "total_including_imports_triage_routing_solver_reports": 6.255983399983961,
+    "triage": 0.48961679998319596,
+    "integrated_simulation": 5.192434800032061,
+    "summed_gurobi_solver": 0.010999917984008789
+  },
+  "inventory_selection": {
+    "patients_requested": null,
+    "patients_available": 4,
+    "patients_selected": 4,
+    "ambulances_requested": null,
+    "ambulances_available": 12,
+    "ambulances_selected": 12,
+    "patient_ids": [
+      "P001",
+      "P002",
+      "P003",
+      "P004"
+    ],
+    "ambulance_ids": [
+      "A001",
+      "A002",
+      "A003",
+      "A004",
+      "A005",
+      "A006",
+      "A007",
+      "A008",
+      "A009",
+      "A010",
+      "A011",
+      "A012"
+    ],
+    "selection_policy": "FIRST_N"
+  },
+  "available_resource_counts": {
+    "hospitals": 14,
+    "stations": 99,
+    "ambulances": 12,
+    "response_units": 13,
+    "ems_personnel": 28,
+    "incidents": 1,
+    "fire_ems_units": 1,
+    "active_stations": 12,
+    "hospital_compatibility": 56
+  },
+  "triage_validation": {
+    "status": "PASS",
+    "issues": []
+  },
+  "simulation_summary": {
+    "scenario": "camden_yards_dynamic",
+    "mode": "AMBULANCE_PLUS_FIRE",
+    "horizon_min": 240.0,
+    "patients_total": 4,
+    "delivered": 3,
+    "expectant": 1,
+    "deceased": 0,
+    "deceased_note": "No explicit death process modeled",
+    "still_awaiting_or_in_transport": 0,
+    "observed_makespan_min": 19.5,
+    "completed_incident": true,
+    "ambulances": "A001, A002, A003, A004, A005, A006, A007, A008, A009, A010, A011, A012",
+    "transport_policy": "Gurobi rolling single-dispatch MILP, one decision per free ambulance in ambulance-id order; not full-horizon optimal",
+    "validation": {
+      "status": "PASS",
+      "issues": []
+    },
+    "optimizer_observation_policy": "NORMAL",
+    "optimizer_observation_release_min": 120.0
+  },
+  "initial_triage_distribution": {
+    "RED": 1,
+    "YELLOW": 1,
+    "GREEN": 1,
+    "BLACK": 1
+  },
+  "final_dispositions": {
+    "DELIVERED": 3,
+    "EXPECTANT": 1
+  },
+  "initially_black": 1,
+  "patients_deteriorating_to_black": 0,
+  "deterioration_transitions": {},
+  "mean_delivery_time_min_by_initial_triage": {
+    "RED": 15.0,
+    "YELLOW": 15.0,
+    "GREEN": 19.5,
+    "BLACK": null
+  },
+  "delivered_by_initial_triage": {
+    "RED": 1,
+    "YELLOW": 1,
+    "GREEN": 1
+  },
+  "hospital_capacity_final": {
+    "H001": {
+      "initial": 999,
+      "available": 997,
+      "reserved": 0,
+      "occupied": 2
+    },
+    "H002": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H003": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H004": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H005": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H006": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H007": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H008": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H009": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H010": {
+      "initial": 999,
+      "available": 998,
+      "reserved": 0,
+      "occupied": 1
+    },
+    "H011": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H012": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H013": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H014": {
+      "initial": 999,
+      "available": 999,
+      "reserved": 0,
+      "occupied": 0
+    }
+  },
+  "ambulance_delivery_counts": {
+    "A002": 1,
+    "A003": 1,
+    "A001": 1
+  },
+  "optimizer_status_counts": {
+    "OPTIMAL": 3
+  },
+  "route_count": 127,
+  "successful_routes": 127,
+  "input_files_unchanged": true,
+  "output_directory_relative_to_application": "outputs/camden_yards_dynamic/integrated_tests/integrated_20261208_000412_464fde66",
+  "triage_output_relative_to_application": "outputs/camden_yards_dynamic/triage_tests/triage_20261208_000412_5b868b1e/triage_results.json",
+  "interpretation": "Synthetic deterioration and expectant outcomes are not verified deaths; delivery makespan alone is not an outcome ranking."
+}

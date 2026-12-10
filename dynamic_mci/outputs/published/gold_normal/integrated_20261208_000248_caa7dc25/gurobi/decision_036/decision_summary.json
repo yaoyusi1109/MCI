@@ -1,0 +1,4910 @@
+{
+  "hospital_assignment_policy": "NORMAL",
+  "last_hospital": "H001",
+  "fair_pairs_excluded": 0,
+  "mip_gap_configured": 0.0,
+  "mip_gap_abs_configured": 0.0,
+  "decision_time_min": 160.5,
+  "ambulance_id": "A003",
+  "optimizer": "GUROBI",
+  "model": "single_dispatch_multiobjective_v2",
+  "candidate_patients": 682,
+  "feasible_pairs": 6872,
+  "optimizer_status": "OPTIMAL",
+  "solve_time_ms": 86.207,
+  "objective_value": 2.0,
+  "solver_runtime_sec": 0.024000167846679688,
+  "model_variables": 6872,
+  "model_constraints": 1,
+  "solution_count": 2,
+  "objective_values": {
+    "triage_priority": 2.0,
+    "waiting_time": 148.3717,
+    "travel_time": -4.231716666666666,
+    "deterministic_tiebreak": -1030.0
+  },
+  "selected_priority": "YELLOW",
+  "selected_waiting_min": 148.3717,
+  "selected_patient_id": "P000156",
+  "selected_hospital_id": "H001",
+  "fair_repeat_exception": false,
+  "explanation": {
+    "rule": "1) highest observed triage, 2) longest wait since triage, 3) shortest drive to a compatible hospital with a free bed",
+    "patients": [
+      {
+        "id": "P000156",
+        "observed": "YELLOW",
+        "waiting_min": 148.37,
+        "chosen": true,
+        "why": "chosen: highest observed triage, then longest wait"
+      },
+      {
+        "id": "P000159",
+        "observed": "YELLOW",
+        "waiting_min": 148.28,
+        "chosen": false,
+        "why": "same triage, waited less (148.3 vs 148.4 min)"
+      },
+      {
+        "id": "P000918",
+        "observed": "YELLOW",
+        "waiting_min": 127.27,
+        "chosen": false,
+        "why": "same triage, waited less (127.3 vs 148.4 min)"
+      },
+      {
+        "id": "P000935",
+        "observed": "YELLOW",
+        "waiting_min": 126.69,
+        "chosen": false,
+        "why": "same triage, waited less (126.7 vs 148.4 min)"
+      },
+      {
+        "id": "P000940",
+        "observed": "YELLOW",
+        "waiting_min": 126.59,
+        "chosen": false,
+        "why": "same triage, waited less (126.6 vs 148.4 min)"
+      },
+      {
+        "id": "P000956",
+        "observed": "YELLOW",
+        "waiting_min": 126.19,
+        "chosen": false,
+        "why": "same triage, waited less (126.2 vs 148.4 min)"
+      },
+      {
+        "id": "P000959",
+        "observed": "YELLOW",
+        "waiting_min": 125.97,
+        "chosen": false,
+        "why": "same triage, waited less (126.0 vs 148.4 min)"
+      },
+      {
+        "id": "P000963",
+        "observed": "YELLOW",
+        "waiting_min": 125.87,
+        "chosen": false,
+        "why": "same triage, waited less (125.9 vs 148.4 min)"
+      },
+      {
+        "id": "P000968",
+        "observed": "YELLOW",
+        "waiting_min": 125.84,
+        "chosen": false,
+        "why": "same triage, waited less (125.8 vs 148.4 min)"
+      },
+      {
+        "id": "P000983",
+        "observed": "YELLOW",
+        "waiting_min": 125.44,
+        "chosen": false,
+        "why": "same triage, waited less (125.4 vs 148.4 min)"
+      },
+      {
+        "id": "P000987",
+        "observed": "YELLOW",
+        "waiting_min": 125.22,
+        "chosen": false,
+        "why": "same triage, waited less (125.2 vs 148.4 min)"
+      },
+      {
+        "id": "P000990",
+        "observed": "YELLOW",
+        "waiting_min": 125.12,
+        "chosen": false,
+        "why": "same triage, waited less (125.1 vs 148.4 min)"
+      },
+      {
+        "id": "P000995",
+        "observed": "YELLOW",
+        "waiting_min": 125.09,
+        "chosen": false,
+        "why": "same triage, waited less (125.1 vs 148.4 min)"
+      },
+      {
+        "id": "P000003",
+        "observed": "GREEN",
+        "waiting_min": 155.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000004",
+        "observed": "GREEN",
+        "waiting_min": 155.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000006",
+        "observed": "GREEN",
+        "waiting_min": 154.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000008",
+        "observed": "GREEN",
+        "waiting_min": 154.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000009",
+        "observed": "GREEN",
+        "waiting_min": 154.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000010",
+        "observed": "GREEN",
+        "waiting_min": 154.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000012",
+        "observed": "GREEN",
+        "waiting_min": 154.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000013",
+        "observed": "GREEN",
+        "waiting_min": 154.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000015",
+        "observed": "GREEN",
+        "waiting_min": 153.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000016",
+        "observed": "GREEN",
+        "waiting_min": 153.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000017",
+        "observed": "GREEN",
+        "waiting_min": 153.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000019",
+        "observed": "GREEN",
+        "waiting_min": 153.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000020",
+        "observed": "GREEN",
+        "waiting_min": 153.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000022",
+        "observed": "GREEN",
+        "waiting_min": 153.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000024",
+        "observed": "GREEN",
+        "waiting_min": 153.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000025",
+        "observed": "GREEN",
+        "waiting_min": 152.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000027",
+        "observed": "GREEN",
+        "waiting_min": 152.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000028",
+        "observed": "GREEN",
+        "waiting_min": 152.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000029",
+        "observed": "GREEN",
+        "waiting_min": 152.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000031",
+        "observed": "GREEN",
+        "waiting_min": 152.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000032",
+        "observed": "GREEN",
+        "waiting_min": 152.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000034",
+        "observed": "GREEN",
+        "waiting_min": 152.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000036",
+        "observed": "GREEN",
+        "waiting_min": 152.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000037",
+        "observed": "GREEN",
+        "waiting_min": 152.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000039",
+        "observed": "GREEN",
+        "waiting_min": 152.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000041",
+        "observed": "GREEN",
+        "waiting_min": 152.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000042",
+        "observed": "GREEN",
+        "waiting_min": 152.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000043",
+        "observed": "GREEN",
+        "waiting_min": 152.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000045",
+        "observed": "GREEN",
+        "waiting_min": 152.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000046",
+        "observed": "GREEN",
+        "waiting_min": 151.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000048",
+        "observed": "GREEN",
+        "waiting_min": 151.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000049",
+        "observed": "GREEN",
+        "waiting_min": 151.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000051",
+        "observed": "GREEN",
+        "waiting_min": 151.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000053",
+        "observed": "GREEN",
+        "waiting_min": 151.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000054",
+        "observed": "GREEN",
+        "waiting_min": 151.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000055",
+        "observed": "GREEN",
+        "waiting_min": 151.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000057",
+        "observed": "GREEN",
+        "waiting_min": 151.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000058",
+        "observed": "GREEN",
+        "waiting_min": 151.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000060",
+        "observed": "GREEN",
+        "waiting_min": 151.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000061",
+        "observed": "GREEN",
+        "waiting_min": 151.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000062",
+        "observed": "GREEN",
+        "waiting_min": 151.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000064",
+        "observed": "GREEN",
+        "waiting_min": 151.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000065",
+        "observed": "GREEN",
+        "waiting_min": 151.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000067",
+        "observed": "GREEN",
+        "waiting_min": 151.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000069",
+        "observed": "GREEN",
+        "waiting_min": 151.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000070",
+        "observed": "GREEN",
+        "waiting_min": 150.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000072",
+        "observed": "GREEN",
+        "waiting_min": 150.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000073",
+        "observed": "GREEN",
+        "waiting_min": 150.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000074",
+        "observed": "GREEN",
+        "waiting_min": 150.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000076",
+        "observed": "GREEN",
+        "waiting_min": 150.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000077",
+        "observed": "GREEN",
+        "waiting_min": 150.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000079",
+        "observed": "GREEN",
+        "waiting_min": 150.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000080",
+        "observed": "GREEN",
+        "waiting_min": 150.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000082",
+        "observed": "GREEN",
+        "waiting_min": 150.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000084",
+        "observed": "GREEN",
+        "waiting_min": 150.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000085",
+        "observed": "GREEN",
+        "waiting_min": 150.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000086",
+        "observed": "GREEN",
+        "waiting_min": 150.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000088",
+        "observed": "GREEN",
+        "waiting_min": 150.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000089",
+        "observed": "GREEN",
+        "waiting_min": 150.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000091",
+        "observed": "GREEN",
+        "waiting_min": 150.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000092",
+        "observed": "GREEN",
+        "waiting_min": 150.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000094",
+        "observed": "GREEN",
+        "waiting_min": 150.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000096",
+        "observed": "GREEN",
+        "waiting_min": 149.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000097",
+        "observed": "GREEN",
+        "waiting_min": 149.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000098",
+        "observed": "GREEN",
+        "waiting_min": 149.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000100",
+        "observed": "GREEN",
+        "waiting_min": 149.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000101",
+        "observed": "GREEN",
+        "waiting_min": 149.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000103",
+        "observed": "GREEN",
+        "waiting_min": 149.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000104",
+        "observed": "GREEN",
+        "waiting_min": 149.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000106",
+        "observed": "GREEN",
+        "waiting_min": 149.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000108",
+        "observed": "GREEN",
+        "waiting_min": 149.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000109",
+        "observed": "GREEN",
+        "waiting_min": 149.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000110",
+        "observed": "GREEN",
+        "waiting_min": 149.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000112",
+        "observed": "GREEN",
+        "waiting_min": 149.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000113",
+        "observed": "GREEN",
+        "waiting_min": 149.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000115",
+        "observed": "GREEN",
+        "waiting_min": 149.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000116",
+        "observed": "GREEN",
+        "waiting_min": 149.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000117",
+        "observed": "GREEN",
+        "waiting_min": 149.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000119",
+        "observed": "GREEN",
+        "waiting_min": 149.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000120",
+        "observed": "GREEN",
+        "waiting_min": 149.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000122",
+        "observed": "GREEN",
+        "waiting_min": 149.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000124",
+        "observed": "GREEN",
+        "waiting_min": 149.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000125",
+        "observed": "GREEN",
+        "waiting_min": 149.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000127",
+        "observed": "GREEN",
+        "waiting_min": 149.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000128",
+        "observed": "GREEN",
+        "waiting_min": 149.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000129",
+        "observed": "GREEN",
+        "waiting_min": 149.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000131",
+        "observed": "GREEN",
+        "waiting_min": 149.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000132",
+        "observed": "GREEN",
+        "waiting_min": 149.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000134",
+        "observed": "GREEN",
+        "waiting_min": 149.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000136",
+        "observed": "GREEN",
+        "waiting_min": 149.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000137",
+        "observed": "GREEN",
+        "waiting_min": 149.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000139",
+        "observed": "GREEN",
+        "waiting_min": 148.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000141",
+        "observed": "GREEN",
+        "waiting_min": 148.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000142",
+        "observed": "GREEN",
+        "waiting_min": 148.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000143",
+        "observed": "GREEN",
+        "waiting_min": 148.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000145",
+        "observed": "GREEN",
+        "waiting_min": 148.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000146",
+        "observed": "GREEN",
+        "waiting_min": 148.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000148",
+        "observed": "GREEN",
+        "waiting_min": 148.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000149",
+        "observed": "GREEN",
+        "waiting_min": 148.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000151",
+        "observed": "GREEN",
+        "waiting_min": 148.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000153",
+        "observed": "GREEN",
+        "waiting_min": 148.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000154",
+        "observed": "GREEN",
+        "waiting_min": 148.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000155",
+        "observed": "GREEN",
+        "waiting_min": 148.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000157",
+        "observed": "GREEN",
+        "waiting_min": 148.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000158",
+        "observed": "GREEN",
+        "waiting_min": 148.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000160",
+        "observed": "GREEN",
+        "waiting_min": 148.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000161",
+        "observed": "GREEN",
+        "waiting_min": 148.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000162",
+        "observed": "GREEN",
+        "waiting_min": 148.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000164",
+        "observed": "GREEN",
+        "waiting_min": 148.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000166",
+        "observed": "GREEN",
+        "waiting_min": 148.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000167",
+        "observed": "GREEN",
+        "waiting_min": 148.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000169",
+        "observed": "GREEN",
+        "waiting_min": 148.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000170",
+        "observed": "GREEN",
+        "waiting_min": 148.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000172",
+        "observed": "GREEN",
+        "waiting_min": 147.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000173",
+        "observed": "GREEN",
+        "waiting_min": 147.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000174",
+        "observed": "GREEN",
+        "waiting_min": 147.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000176",
+        "observed": "GREEN",
+        "waiting_min": 147.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000177",
+        "observed": "GREEN",
+        "waiting_min": 147.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000179",
+        "observed": "GREEN",
+        "waiting_min": 147.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000180",
+        "observed": "GREEN",
+        "waiting_min": 147.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000182",
+        "observed": "GREEN",
+        "waiting_min": 147.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000184",
+        "observed": "GREEN",
+        "waiting_min": 147.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000185",
+        "observed": "GREEN",
+        "waiting_min": 147.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000186",
+        "observed": "GREEN",
+        "waiting_min": 147.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000188",
+        "observed": "GREEN",
+        "waiting_min": 147.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000189",
+        "observed": "GREEN",
+        "waiting_min": 147.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000191",
+        "observed": "GREEN",
+        "waiting_min": 147.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000192",
+        "observed": "GREEN",
+        "waiting_min": 147.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000194",
+        "observed": "GREEN",
+        "waiting_min": 147.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000196",
+        "observed": "GREEN",
+        "waiting_min": 147.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000197",
+        "observed": "GREEN",
+        "waiting_min": 147.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000198",
+        "observed": "GREEN",
+        "waiting_min": 147.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000200",
+        "observed": "GREEN",
+        "waiting_min": 147.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000201",
+        "observed": "GREEN",
+        "waiting_min": 147.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000203",
+        "observed": "GREEN",
+        "waiting_min": 146.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000204",
+        "observed": "GREEN",
+        "waiting_min": 146.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000206",
+        "observed": "GREEN",
+        "waiting_min": 146.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000208",
+        "observed": "GREEN",
+        "waiting_min": 146.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000209",
+        "observed": "GREEN",
+        "waiting_min": 146.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000210",
+        "observed": "GREEN",
+        "waiting_min": 146.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000212",
+        "observed": "GREEN",
+        "waiting_min": 146.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000213",
+        "observed": "GREEN",
+        "waiting_min": 146.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000215",
+        "observed": "GREEN",
+        "waiting_min": 146.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000216",
+        "observed": "GREEN",
+        "waiting_min": 146.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000217",
+        "observed": "GREEN",
+        "waiting_min": 146.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000219",
+        "observed": "GREEN",
+        "waiting_min": 146.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000220",
+        "observed": "GREEN",
+        "waiting_min": 146.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000222",
+        "observed": "GREEN",
+        "waiting_min": 146.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000224",
+        "observed": "GREEN",
+        "waiting_min": 146.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000225",
+        "observed": "GREEN",
+        "waiting_min": 146.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000227",
+        "observed": "GREEN",
+        "waiting_min": 146.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000228",
+        "observed": "GREEN",
+        "waiting_min": 146.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000229",
+        "observed": "GREEN",
+        "waiting_min": 146.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000231",
+        "observed": "GREEN",
+        "waiting_min": 146.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000232",
+        "observed": "GREEN",
+        "waiting_min": 146.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000234",
+        "observed": "GREEN",
+        "waiting_min": 146.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000236",
+        "observed": "GREEN",
+        "waiting_min": 146.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000237",
+        "observed": "GREEN",
+        "waiting_min": 146.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000239",
+        "observed": "GREEN",
+        "waiting_min": 146.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000241",
+        "observed": "GREEN",
+        "waiting_min": 146.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000242",
+        "observed": "GREEN",
+        "waiting_min": 146.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000243",
+        "observed": "GREEN",
+        "waiting_min": 146.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000245",
+        "observed": "GREEN",
+        "waiting_min": 146.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000246",
+        "observed": "GREEN",
+        "waiting_min": 145.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000248",
+        "observed": "GREEN",
+        "waiting_min": 145.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000249",
+        "observed": "GREEN",
+        "waiting_min": 145.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000251",
+        "observed": "GREEN",
+        "waiting_min": 145.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000252",
+        "observed": "GREEN",
+        "waiting_min": 145.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000254",
+        "observed": "GREEN",
+        "waiting_min": 145.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000255",
+        "observed": "GREEN",
+        "waiting_min": 145.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000257",
+        "observed": "GREEN",
+        "waiting_min": 145.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000258",
+        "observed": "GREEN",
+        "waiting_min": 145.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000260",
+        "observed": "GREEN",
+        "waiting_min": 145.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000261",
+        "observed": "GREEN",
+        "waiting_min": 145.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000262",
+        "observed": "GREEN",
+        "waiting_min": 145.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000264",
+        "observed": "GREEN",
+        "waiting_min": 145.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000266",
+        "observed": "GREEN",
+        "waiting_min": 145.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000267",
+        "observed": "GREEN",
+        "waiting_min": 145.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000269",
+        "observed": "GREEN",
+        "waiting_min": 145.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000270",
+        "observed": "GREEN",
+        "waiting_min": 145.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000272",
+        "observed": "GREEN",
+        "waiting_min": 145.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000273",
+        "observed": "GREEN",
+        "waiting_min": 145.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000274",
+        "observed": "GREEN",
+        "waiting_min": 145.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000276",
+        "observed": "GREEN",
+        "waiting_min": 145.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000277",
+        "observed": "GREEN",
+        "waiting_min": 145.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000279",
+        "observed": "GREEN",
+        "waiting_min": 145.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000280",
+        "observed": "GREEN",
+        "waiting_min": 144.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000282",
+        "observed": "GREEN",
+        "waiting_min": 144.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000284",
+        "observed": "GREEN",
+        "waiting_min": 144.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000285",
+        "observed": "GREEN",
+        "waiting_min": 144.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000286",
+        "observed": "GREEN",
+        "waiting_min": 144.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000288",
+        "observed": "GREEN",
+        "waiting_min": 144.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000289",
+        "observed": "GREEN",
+        "waiting_min": 144.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000291",
+        "observed": "GREEN",
+        "waiting_min": 144.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000292",
+        "observed": "GREEN",
+        "waiting_min": 144.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000294",
+        "observed": "GREEN",
+        "waiting_min": 144.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000296",
+        "observed": "GREEN",
+        "waiting_min": 144.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000297",
+        "observed": "GREEN",
+        "waiting_min": 144.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000298",
+        "observed": "GREEN",
+        "waiting_min": 144.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000300",
+        "observed": "GREEN",
+        "waiting_min": 144.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000301",
+        "observed": "GREEN",
+        "waiting_min": 144.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000303",
+        "observed": "GREEN",
+        "waiting_min": 144.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000304",
+        "observed": "GREEN",
+        "waiting_min": 144.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000306",
+        "observed": "GREEN",
+        "waiting_min": 144.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000308",
+        "observed": "GREEN",
+        "waiting_min": 144.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000309",
+        "observed": "GREEN",
+        "waiting_min": 144.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000310",
+        "observed": "GREEN",
+        "waiting_min": 144.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000312",
+        "observed": "GREEN",
+        "waiting_min": 143.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000313",
+        "observed": "GREEN",
+        "waiting_min": 143.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000315",
+        "observed": "GREEN",
+        "waiting_min": 143.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000316",
+        "observed": "GREEN",
+        "waiting_min": 143.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000317",
+        "observed": "GREEN",
+        "waiting_min": 143.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000319",
+        "observed": "GREEN",
+        "waiting_min": 143.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000321",
+        "observed": "GREEN",
+        "waiting_min": 143.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000322",
+        "observed": "GREEN",
+        "waiting_min": 143.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000324",
+        "observed": "GREEN",
+        "waiting_min": 143.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000325",
+        "observed": "GREEN",
+        "waiting_min": 143.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000327",
+        "observed": "GREEN",
+        "waiting_min": 143.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000328",
+        "observed": "GREEN",
+        "waiting_min": 143.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000329",
+        "observed": "GREEN",
+        "waiting_min": 143.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000331",
+        "observed": "GREEN",
+        "waiting_min": 143.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000332",
+        "observed": "GREEN",
+        "waiting_min": 143.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000334",
+        "observed": "GREEN",
+        "waiting_min": 143.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000336",
+        "observed": "GREEN",
+        "waiting_min": 143.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000337",
+        "observed": "GREEN",
+        "waiting_min": 143.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000339",
+        "observed": "GREEN",
+        "waiting_min": 143.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000341",
+        "observed": "GREEN",
+        "waiting_min": 143.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000342",
+        "observed": "GREEN",
+        "waiting_min": 143.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000343",
+        "observed": "GREEN",
+        "waiting_min": 143.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000345",
+        "observed": "GREEN",
+        "waiting_min": 143.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000346",
+        "observed": "GREEN",
+        "waiting_min": 143.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000348",
+        "observed": "GREEN",
+        "waiting_min": 143.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000349",
+        "observed": "GREEN",
+        "waiting_min": 143.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000350",
+        "observed": "GREEN",
+        "waiting_min": 143.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000352",
+        "observed": "GREEN",
+        "waiting_min": 143.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000354",
+        "observed": "GREEN",
+        "waiting_min": 142.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000355",
+        "observed": "GREEN",
+        "waiting_min": 142.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000357",
+        "observed": "GREEN",
+        "waiting_min": 142.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000358",
+        "observed": "GREEN",
+        "waiting_min": 142.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000360",
+        "observed": "GREEN",
+        "waiting_min": 142.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000361",
+        "observed": "GREEN",
+        "waiting_min": 142.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000362",
+        "observed": "GREEN",
+        "waiting_min": 142.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000364",
+        "observed": "GREEN",
+        "waiting_min": 142.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000366",
+        "observed": "GREEN",
+        "waiting_min": 142.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000367",
+        "observed": "GREEN",
+        "waiting_min": 142.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000369",
+        "observed": "GREEN",
+        "waiting_min": 142.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000370",
+        "observed": "GREEN",
+        "waiting_min": 142.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000372",
+        "observed": "GREEN",
+        "waiting_min": 142.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000373",
+        "observed": "GREEN",
+        "waiting_min": 142.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000374",
+        "observed": "GREEN",
+        "waiting_min": 142.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000376",
+        "observed": "GREEN",
+        "waiting_min": 142.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000377",
+        "observed": "GREEN",
+        "waiting_min": 142.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000379",
+        "observed": "GREEN",
+        "waiting_min": 142.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000380",
+        "observed": "GREEN",
+        "waiting_min": 142.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000382",
+        "observed": "GREEN",
+        "waiting_min": 142.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000384",
+        "observed": "GREEN",
+        "waiting_min": 142.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000385",
+        "observed": "GREEN",
+        "waiting_min": 142.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000386",
+        "observed": "GREEN",
+        "waiting_min": 142.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000388",
+        "observed": "GREEN",
+        "waiting_min": 141.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000389",
+        "observed": "GREEN",
+        "waiting_min": 141.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000391",
+        "observed": "GREEN",
+        "waiting_min": 141.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000392",
+        "observed": "GREEN",
+        "waiting_min": 141.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000394",
+        "observed": "GREEN",
+        "waiting_min": 141.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000396",
+        "observed": "GREEN",
+        "waiting_min": 141.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000397",
+        "observed": "GREEN",
+        "waiting_min": 141.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000398",
+        "observed": "GREEN",
+        "waiting_min": 141.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000400",
+        "observed": "GREEN",
+        "waiting_min": 141.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000401",
+        "observed": "GREEN",
+        "waiting_min": 141.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000403",
+        "observed": "GREEN",
+        "waiting_min": 141.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000404",
+        "observed": "GREEN",
+        "waiting_min": 141.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000406",
+        "observed": "GREEN",
+        "waiting_min": 141.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000408",
+        "observed": "GREEN",
+        "waiting_min": 141.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000409",
+        "observed": "GREEN",
+        "waiting_min": 141.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000410",
+        "observed": "GREEN",
+        "waiting_min": 141.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000412",
+        "observed": "GREEN",
+        "waiting_min": 141.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000413",
+        "observed": "GREEN",
+        "waiting_min": 141.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000415",
+        "observed": "GREEN",
+        "waiting_min": 141.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000416",
+        "observed": "GREEN",
+        "waiting_min": 141.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000417",
+        "observed": "GREEN",
+        "waiting_min": 141.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000419",
+        "observed": "GREEN",
+        "waiting_min": 140.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000420",
+        "observed": "GREEN",
+        "waiting_min": 140.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000422",
+        "observed": "GREEN",
+        "waiting_min": 140.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000424",
+        "observed": "GREEN",
+        "waiting_min": 140.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000425",
+        "observed": "GREEN",
+        "waiting_min": 140.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000427",
+        "observed": "GREEN",
+        "waiting_min": 140.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000428",
+        "observed": "GREEN",
+        "waiting_min": 140.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000429",
+        "observed": "GREEN",
+        "waiting_min": 140.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000431",
+        "observed": "GREEN",
+        "waiting_min": 140.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000432",
+        "observed": "GREEN",
+        "waiting_min": 140.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000434",
+        "observed": "GREEN",
+        "waiting_min": 140.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000436",
+        "observed": "GREEN",
+        "waiting_min": 140.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000437",
+        "observed": "GREEN",
+        "waiting_min": 140.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000439",
+        "observed": "GREEN",
+        "waiting_min": 140.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000441",
+        "observed": "GREEN",
+        "waiting_min": 140.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000442",
+        "observed": "GREEN",
+        "waiting_min": 140.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000443",
+        "observed": "GREEN",
+        "waiting_min": 140.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000445",
+        "observed": "GREEN",
+        "waiting_min": 140.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000446",
+        "observed": "GREEN",
+        "waiting_min": 140.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000448",
+        "observed": "GREEN",
+        "waiting_min": 140.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000449",
+        "observed": "GREEN",
+        "waiting_min": 140.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000451",
+        "observed": "GREEN",
+        "waiting_min": 140.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000453",
+        "observed": "GREEN",
+        "waiting_min": 140.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000454",
+        "observed": "GREEN",
+        "waiting_min": 140.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000455",
+        "observed": "GREEN",
+        "waiting_min": 140.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000457",
+        "observed": "GREEN",
+        "waiting_min": 140.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000458",
+        "observed": "GREEN",
+        "waiting_min": 140.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000460",
+        "observed": "GREEN",
+        "waiting_min": 140.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000461",
+        "observed": "GREEN",
+        "waiting_min": 140.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000462",
+        "observed": "GREEN",
+        "waiting_min": 139.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000464",
+        "observed": "GREEN",
+        "waiting_min": 139.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000465",
+        "observed": "GREEN",
+        "waiting_min": 139.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000467",
+        "observed": "GREEN",
+        "waiting_min": 139.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000469",
+        "observed": "GREEN",
+        "waiting_min": 139.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000470",
+        "observed": "GREEN",
+        "waiting_min": 139.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000472",
+        "observed": "GREEN",
+        "waiting_min": 139.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000473",
+        "observed": "GREEN",
+        "waiting_min": 139.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000474",
+        "observed": "GREEN",
+        "waiting_min": 139.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000476",
+        "observed": "GREEN",
+        "waiting_min": 139.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000477",
+        "observed": "GREEN",
+        "waiting_min": 139.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000479",
+        "observed": "GREEN",
+        "waiting_min": 139.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000480",
+        "observed": "GREEN",
+        "waiting_min": 139.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000482",
+        "observed": "GREEN",
+        "waiting_min": 139.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000484",
+        "observed": "GREEN",
+        "waiting_min": 139.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000485",
+        "observed": "GREEN",
+        "waiting_min": 139.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000486",
+        "observed": "GREEN",
+        "waiting_min": 139.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000488",
+        "observed": "GREEN",
+        "waiting_min": 139.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000489",
+        "observed": "GREEN",
+        "waiting_min": 139.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000491",
+        "observed": "GREEN",
+        "waiting_min": 139.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000492",
+        "observed": "GREEN",
+        "waiting_min": 139.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000494",
+        "observed": "GREEN",
+        "waiting_min": 139.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000496",
+        "observed": "GREEN",
+        "waiting_min": 138.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000497",
+        "observed": "GREEN",
+        "waiting_min": 138.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000498",
+        "observed": "GREEN",
+        "waiting_min": 138.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000500",
+        "observed": "GREEN",
+        "waiting_min": 138.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000501",
+        "observed": "GREEN",
+        "waiting_min": 138.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000503",
+        "observed": "GREEN",
+        "waiting_min": 138.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000504",
+        "observed": "GREEN",
+        "waiting_min": 138.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000505",
+        "observed": "GREEN",
+        "waiting_min": 138.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000507",
+        "observed": "GREEN",
+        "waiting_min": 138.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000509",
+        "observed": "GREEN",
+        "waiting_min": 138.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000510",
+        "observed": "GREEN",
+        "waiting_min": 138.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000512",
+        "observed": "GREEN",
+        "waiting_min": 138.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000513",
+        "observed": "GREEN",
+        "waiting_min": 138.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000515",
+        "observed": "GREEN",
+        "waiting_min": 138.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000516",
+        "observed": "GREEN",
+        "waiting_min": 138.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000517",
+        "observed": "GREEN",
+        "waiting_min": 138.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000519",
+        "observed": "GREEN",
+        "waiting_min": 138.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000521",
+        "observed": "GREEN",
+        "waiting_min": 138.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000522",
+        "observed": "GREEN",
+        "waiting_min": 138.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000524",
+        "observed": "GREEN",
+        "waiting_min": 138.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000525",
+        "observed": "GREEN",
+        "waiting_min": 138.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000527",
+        "observed": "GREEN",
+        "waiting_min": 137.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000528",
+        "observed": "GREEN",
+        "waiting_min": 137.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000529",
+        "observed": "GREEN",
+        "waiting_min": 137.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000531",
+        "observed": "GREEN",
+        "waiting_min": 137.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000532",
+        "observed": "GREEN",
+        "waiting_min": 137.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000534",
+        "observed": "GREEN",
+        "waiting_min": 137.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000536",
+        "observed": "GREEN",
+        "waiting_min": 137.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000537",
+        "observed": "GREEN",
+        "waiting_min": 137.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000539",
+        "observed": "GREEN",
+        "waiting_min": 137.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000541",
+        "observed": "GREEN",
+        "waiting_min": 137.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000542",
+        "observed": "GREEN",
+        "waiting_min": 137.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000543",
+        "observed": "GREEN",
+        "waiting_min": 137.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000545",
+        "observed": "GREEN",
+        "waiting_min": 137.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000546",
+        "observed": "GREEN",
+        "waiting_min": 137.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000548",
+        "observed": "GREEN",
+        "waiting_min": 137.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000549",
+        "observed": "GREEN",
+        "waiting_min": 137.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000550",
+        "observed": "GREEN",
+        "waiting_min": 137.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000552",
+        "observed": "GREEN",
+        "waiting_min": 137.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000554",
+        "observed": "GREEN",
+        "waiting_min": 137.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000555",
+        "observed": "GREEN",
+        "waiting_min": 137.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000557",
+        "observed": "GREEN",
+        "waiting_min": 137.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000558",
+        "observed": "GREEN",
+        "waiting_min": 137.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000560",
+        "observed": "GREEN",
+        "waiting_min": 137.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000561",
+        "observed": "GREEN",
+        "waiting_min": 137.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000562",
+        "observed": "GREEN",
+        "waiting_min": 137.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000564",
+        "observed": "GREEN",
+        "waiting_min": 137.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000565",
+        "observed": "GREEN",
+        "waiting_min": 137.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000567",
+        "observed": "GREEN",
+        "waiting_min": 137.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000569",
+        "observed": "GREEN",
+        "waiting_min": 137.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000570",
+        "observed": "GREEN",
+        "waiting_min": 136.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000572",
+        "observed": "GREEN",
+        "waiting_min": 136.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000573",
+        "observed": "GREEN",
+        "waiting_min": 136.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000574",
+        "observed": "GREEN",
+        "waiting_min": 136.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000576",
+        "observed": "GREEN",
+        "waiting_min": 136.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000577",
+        "observed": "GREEN",
+        "waiting_min": 136.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000579",
+        "observed": "GREEN",
+        "waiting_min": 136.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000580",
+        "observed": "GREEN",
+        "waiting_min": 136.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000582",
+        "observed": "GREEN",
+        "waiting_min": 136.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000584",
+        "observed": "GREEN",
+        "waiting_min": 136.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000585",
+        "observed": "GREEN",
+        "waiting_min": 136.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000586",
+        "observed": "GREEN",
+        "waiting_min": 136.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000588",
+        "observed": "GREEN",
+        "waiting_min": 136.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000589",
+        "observed": "GREEN",
+        "waiting_min": 136.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000591",
+        "observed": "GREEN",
+        "waiting_min": 136.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000592",
+        "observed": "GREEN",
+        "waiting_min": 136.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000594",
+        "observed": "GREEN",
+        "waiting_min": 136.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000596",
+        "observed": "GREEN",
+        "waiting_min": 136.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000597",
+        "observed": "GREEN",
+        "waiting_min": 136.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000598",
+        "observed": "GREEN",
+        "waiting_min": 136.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000600",
+        "observed": "GREEN",
+        "waiting_min": 136.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000601",
+        "observed": "GREEN",
+        "waiting_min": 136.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000603",
+        "observed": "GREEN",
+        "waiting_min": 136.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000604",
+        "observed": "GREEN",
+        "waiting_min": 135.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000606",
+        "observed": "GREEN",
+        "waiting_min": 135.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000608",
+        "observed": "GREEN",
+        "waiting_min": 135.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000609",
+        "observed": "GREEN",
+        "waiting_min": 135.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000610",
+        "observed": "GREEN",
+        "waiting_min": 135.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000612",
+        "observed": "GREEN",
+        "waiting_min": 135.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000613",
+        "observed": "GREEN",
+        "waiting_min": 135.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000615",
+        "observed": "GREEN",
+        "waiting_min": 135.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000616",
+        "observed": "GREEN",
+        "waiting_min": 135.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000617",
+        "observed": "GREEN",
+        "waiting_min": 135.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000619",
+        "observed": "GREEN",
+        "waiting_min": 135.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000621",
+        "observed": "GREEN",
+        "waiting_min": 135.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000622",
+        "observed": "GREEN",
+        "waiting_min": 135.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000624",
+        "observed": "GREEN",
+        "waiting_min": 135.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000625",
+        "observed": "GREEN",
+        "waiting_min": 135.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000627",
+        "observed": "GREEN",
+        "waiting_min": 135.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000628",
+        "observed": "GREEN",
+        "waiting_min": 135.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000629",
+        "observed": "GREEN",
+        "waiting_min": 135.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000631",
+        "observed": "GREEN",
+        "waiting_min": 135.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000632",
+        "observed": "GREEN",
+        "waiting_min": 135.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000634",
+        "observed": "GREEN",
+        "waiting_min": 135.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000636",
+        "observed": "GREEN",
+        "waiting_min": 134.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000637",
+        "observed": "GREEN",
+        "waiting_min": 134.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000639",
+        "observed": "GREEN",
+        "waiting_min": 134.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000641",
+        "observed": "GREEN",
+        "waiting_min": 134.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000642",
+        "observed": "GREEN",
+        "waiting_min": 134.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000643",
+        "observed": "GREEN",
+        "waiting_min": 134.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000645",
+        "observed": "GREEN",
+        "waiting_min": 134.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000646",
+        "observed": "GREEN",
+        "waiting_min": 134.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000648",
+        "observed": "GREEN",
+        "waiting_min": 134.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000649",
+        "observed": "GREEN",
+        "waiting_min": 134.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000651",
+        "observed": "GREEN",
+        "waiting_min": 134.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000652",
+        "observed": "GREEN",
+        "waiting_min": 134.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000654",
+        "observed": "GREEN",
+        "waiting_min": 134.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000655",
+        "observed": "GREEN",
+        "waiting_min": 134.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000657",
+        "observed": "GREEN",
+        "waiting_min": 134.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000658",
+        "observed": "GREEN",
+        "waiting_min": 134.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000660",
+        "observed": "GREEN",
+        "waiting_min": 134.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000661",
+        "observed": "GREEN",
+        "waiting_min": 134.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000662",
+        "observed": "GREEN",
+        "waiting_min": 134.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000664",
+        "observed": "GREEN",
+        "waiting_min": 134.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000666",
+        "observed": "GREEN",
+        "waiting_min": 134.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000667",
+        "observed": "GREEN",
+        "waiting_min": 134.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000669",
+        "observed": "GREEN",
+        "waiting_min": 134.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000670",
+        "observed": "GREEN",
+        "waiting_min": 134.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000672",
+        "observed": "GREEN",
+        "waiting_min": 134.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000673",
+        "observed": "GREEN",
+        "waiting_min": 134.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000674",
+        "observed": "GREEN",
+        "waiting_min": 134.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000676",
+        "observed": "GREEN",
+        "waiting_min": 134.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000677",
+        "observed": "GREEN",
+        "waiting_min": 134.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000679",
+        "observed": "GREEN",
+        "waiting_min": 133.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000680",
+        "observed": "GREEN",
+        "waiting_min": 133.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000682",
+        "observed": "GREEN",
+        "waiting_min": 133.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000684",
+        "observed": "GREEN",
+        "waiting_min": 133.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000685",
+        "observed": "GREEN",
+        "waiting_min": 133.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000686",
+        "observed": "GREEN",
+        "waiting_min": 133.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000688",
+        "observed": "GREEN",
+        "waiting_min": 133.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000689",
+        "observed": "GREEN",
+        "waiting_min": 133.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000691",
+        "observed": "GREEN",
+        "waiting_min": 133.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000692",
+        "observed": "GREEN",
+        "waiting_min": 133.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000694",
+        "observed": "GREEN",
+        "waiting_min": 133.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000696",
+        "observed": "GREEN",
+        "waiting_min": 133.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000697",
+        "observed": "GREEN",
+        "waiting_min": 133.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000698",
+        "observed": "GREEN",
+        "waiting_min": 133.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000700",
+        "observed": "GREEN",
+        "waiting_min": 133.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000701",
+        "observed": "GREEN",
+        "waiting_min": 133.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000703",
+        "observed": "GREEN",
+        "waiting_min": 133.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000704",
+        "observed": "GREEN",
+        "waiting_min": 133.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000705",
+        "observed": "GREEN",
+        "waiting_min": 133.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000707",
+        "observed": "GREEN",
+        "waiting_min": 133.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000709",
+        "observed": "GREEN",
+        "waiting_min": 133.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000710",
+        "observed": "GREEN",
+        "waiting_min": 133.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000712",
+        "observed": "GREEN",
+        "waiting_min": 132.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000713",
+        "observed": "GREEN",
+        "waiting_min": 132.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000715",
+        "observed": "GREEN",
+        "waiting_min": 132.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000716",
+        "observed": "GREEN",
+        "waiting_min": 132.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000717",
+        "observed": "GREEN",
+        "waiting_min": 132.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000719",
+        "observed": "GREEN",
+        "waiting_min": 132.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000721",
+        "observed": "GREEN",
+        "waiting_min": 132.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000722",
+        "observed": "GREEN",
+        "waiting_min": 132.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000724",
+        "observed": "GREEN",
+        "waiting_min": 132.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000725",
+        "observed": "GREEN",
+        "waiting_min": 132.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000727",
+        "observed": "GREEN",
+        "waiting_min": 132.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000728",
+        "observed": "GREEN",
+        "waiting_min": 132.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000729",
+        "observed": "GREEN",
+        "waiting_min": 132.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000731",
+        "observed": "GREEN",
+        "waiting_min": 132.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000732",
+        "observed": "GREEN",
+        "waiting_min": 132.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000734",
+        "observed": "GREEN",
+        "waiting_min": 132.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000736",
+        "observed": "GREEN",
+        "waiting_min": 132.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000737",
+        "observed": "GREEN",
+        "waiting_min": 132.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000739",
+        "observed": "GREEN",
+        "waiting_min": 132.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000741",
+        "observed": "GREEN",
+        "waiting_min": 132.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000742",
+        "observed": "GREEN",
+        "waiting_min": 132.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000743",
+        "observed": "GREEN",
+        "waiting_min": 131.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000745",
+        "observed": "GREEN",
+        "waiting_min": 131.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000746",
+        "observed": "GREEN",
+        "waiting_min": 131.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000748",
+        "observed": "GREEN",
+        "waiting_min": 131.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000749",
+        "observed": "GREEN",
+        "waiting_min": 131.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000750",
+        "observed": "GREEN",
+        "waiting_min": 131.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000752",
+        "observed": "GREEN",
+        "waiting_min": 131.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000754",
+        "observed": "GREEN",
+        "waiting_min": 131.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000755",
+        "observed": "GREEN",
+        "waiting_min": 131.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000757",
+        "observed": "GREEN",
+        "waiting_min": 131.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000758",
+        "observed": "GREEN",
+        "waiting_min": 131.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000760",
+        "observed": "GREEN",
+        "waiting_min": 131.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000761",
+        "observed": "GREEN",
+        "waiting_min": 131.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000762",
+        "observed": "GREEN",
+        "waiting_min": 131.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000764",
+        "observed": "GREEN",
+        "waiting_min": 131.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000765",
+        "observed": "GREEN",
+        "waiting_min": 131.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000767",
+        "observed": "GREEN",
+        "waiting_min": 131.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000769",
+        "observed": "GREEN",
+        "waiting_min": 131.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000770",
+        "observed": "GREEN",
+        "waiting_min": 131.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000772",
+        "observed": "GREEN",
+        "waiting_min": 131.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000773",
+        "observed": "GREEN",
+        "waiting_min": 131.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000774",
+        "observed": "GREEN",
+        "waiting_min": 131.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000776",
+        "observed": "GREEN",
+        "waiting_min": 131.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000777",
+        "observed": "GREEN",
+        "waiting_min": 131.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000779",
+        "observed": "GREEN",
+        "waiting_min": 131.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000781",
+        "observed": "GREEN",
+        "waiting_min": 131.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000782",
+        "observed": "GREEN",
+        "waiting_min": 131.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000784",
+        "observed": "GREEN",
+        "waiting_min": 131.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000785",
+        "observed": "GREEN",
+        "waiting_min": 131.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000786",
+        "observed": "GREEN",
+        "waiting_min": 130.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000788",
+        "observed": "GREEN",
+        "waiting_min": 130.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000789",
+        "observed": "GREEN",
+        "waiting_min": 130.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000791",
+        "observed": "GREEN",
+        "waiting_min": 130.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000792",
+        "observed": "GREEN",
+        "waiting_min": 130.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000794",
+        "observed": "GREEN",
+        "waiting_min": 130.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000796",
+        "observed": "GREEN",
+        "waiting_min": 130.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000797",
+        "observed": "GREEN",
+        "waiting_min": 130.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000798",
+        "observed": "GREEN",
+        "waiting_min": 130.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000800",
+        "observed": "GREEN",
+        "waiting_min": 130.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000801",
+        "observed": "GREEN",
+        "waiting_min": 130.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000803",
+        "observed": "GREEN",
+        "waiting_min": 130.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000804",
+        "observed": "GREEN",
+        "waiting_min": 130.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000806",
+        "observed": "GREEN",
+        "waiting_min": 130.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000808",
+        "observed": "GREEN",
+        "waiting_min": 130.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000809",
+        "observed": "GREEN",
+        "waiting_min": 130.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000810",
+        "observed": "GREEN",
+        "waiting_min": 130.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000812",
+        "observed": "GREEN",
+        "waiting_min": 130.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000813",
+        "observed": "GREEN",
+        "waiting_min": 130.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000815",
+        "observed": "GREEN",
+        "waiting_min": 130.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000816",
+        "observed": "GREEN",
+        "waiting_min": 130.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000817",
+        "observed": "GREEN",
+        "waiting_min": 130.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000819",
+        "observed": "GREEN",
+        "waiting_min": 130.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000821",
+        "observed": "GREEN",
+        "waiting_min": 129.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000822",
+        "observed": "GREEN",
+        "waiting_min": 129.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000824",
+        "observed": "GREEN",
+        "waiting_min": 129.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000825",
+        "observed": "GREEN",
+        "waiting_min": 129.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000827",
+        "observed": "GREEN",
+        "waiting_min": 129.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000828",
+        "observed": "GREEN",
+        "waiting_min": 129.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000829",
+        "observed": "GREEN",
+        "waiting_min": 129.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000831",
+        "observed": "GREEN",
+        "waiting_min": 129.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000832",
+        "observed": "GREEN",
+        "waiting_min": 129.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000834",
+        "observed": "GREEN",
+        "waiting_min": 129.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000836",
+        "observed": "GREEN",
+        "waiting_min": 129.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000837",
+        "observed": "GREEN",
+        "waiting_min": 129.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000839",
+        "observed": "GREEN",
+        "waiting_min": 129.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000841",
+        "observed": "GREEN",
+        "waiting_min": 129.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000842",
+        "observed": "GREEN",
+        "waiting_min": 129.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000843",
+        "observed": "GREEN",
+        "waiting_min": 129.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000845",
+        "observed": "GREEN",
+        "waiting_min": 129.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000846",
+        "observed": "GREEN",
+        "waiting_min": 129.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000848",
+        "observed": "GREEN",
+        "waiting_min": 129.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000849",
+        "observed": "GREEN",
+        "waiting_min": 129.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000850",
+        "observed": "GREEN",
+        "waiting_min": 129.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000852",
+        "observed": "GREEN",
+        "waiting_min": 128.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000854",
+        "observed": "GREEN",
+        "waiting_min": 128.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000855",
+        "observed": "GREEN",
+        "waiting_min": 128.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000857",
+        "observed": "GREEN",
+        "waiting_min": 128.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000858",
+        "observed": "GREEN",
+        "waiting_min": 128.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000860",
+        "observed": "GREEN",
+        "waiting_min": 128.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000861",
+        "observed": "GREEN",
+        "waiting_min": 128.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000862",
+        "observed": "GREEN",
+        "waiting_min": 128.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000864",
+        "observed": "GREEN",
+        "waiting_min": 128.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000865",
+        "observed": "GREEN",
+        "waiting_min": 128.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000867",
+        "observed": "GREEN",
+        "waiting_min": 128.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000869",
+        "observed": "GREEN",
+        "waiting_min": 128.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000870",
+        "observed": "GREEN",
+        "waiting_min": 128.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000872",
+        "observed": "GREEN",
+        "waiting_min": 128.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000873",
+        "observed": "GREEN",
+        "waiting_min": 128.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000874",
+        "observed": "GREEN",
+        "waiting_min": 128.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000876",
+        "observed": "GREEN",
+        "waiting_min": 128.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000877",
+        "observed": "GREEN",
+        "waiting_min": 128.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000879",
+        "observed": "GREEN",
+        "waiting_min": 128.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000880",
+        "observed": "GREEN",
+        "waiting_min": 128.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000882",
+        "observed": "GREEN",
+        "waiting_min": 128.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000884",
+        "observed": "GREEN",
+        "waiting_min": 128.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000885",
+        "observed": "GREEN",
+        "waiting_min": 128.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000886",
+        "observed": "GREEN",
+        "waiting_min": 128.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000888",
+        "observed": "GREEN",
+        "waiting_min": 128.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000889",
+        "observed": "GREEN",
+        "waiting_min": 128.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000891",
+        "observed": "GREEN",
+        "waiting_min": 128.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000892",
+        "observed": "GREEN",
+        "waiting_min": 128.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000894",
+        "observed": "GREEN",
+        "waiting_min": 127.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000896",
+        "observed": "GREEN",
+        "waiting_min": 127.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000897",
+        "observed": "GREEN",
+        "waiting_min": 127.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000898",
+        "observed": "GREEN",
+        "waiting_min": 127.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000900",
+        "observed": "GREEN",
+        "waiting_min": 127.76,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000901",
+        "observed": "GREEN",
+        "waiting_min": 127.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000903",
+        "observed": "GREEN",
+        "waiting_min": 127.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000904",
+        "observed": "GREEN",
+        "waiting_min": 127.63,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000905",
+        "observed": "GREEN",
+        "waiting_min": 127.47,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000907",
+        "observed": "GREEN",
+        "waiting_min": 127.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000909",
+        "observed": "GREEN",
+        "waiting_min": 127.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000910",
+        "observed": "GREEN",
+        "waiting_min": 127.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000912",
+        "observed": "GREEN",
+        "waiting_min": 127.37,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000913",
+        "observed": "GREEN",
+        "waiting_min": 127.34,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000915",
+        "observed": "GREEN",
+        "waiting_min": 127.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000916",
+        "observed": "GREEN",
+        "waiting_min": 127.28,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000917",
+        "observed": "GREEN",
+        "waiting_min": 127.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000919",
+        "observed": "GREEN",
+        "waiting_min": 127.27,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000921",
+        "observed": "GREEN",
+        "waiting_min": 127.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000922",
+        "observed": "GREEN",
+        "waiting_min": 127.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000924",
+        "observed": "GREEN",
+        "waiting_min": 127.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000925",
+        "observed": "GREEN",
+        "waiting_min": 127.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000927",
+        "observed": "GREEN",
+        "waiting_min": 127.01,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000928",
+        "observed": "GREEN",
+        "waiting_min": 126.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000929",
+        "observed": "GREEN",
+        "waiting_min": 126.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000931",
+        "observed": "GREEN",
+        "waiting_min": 126.88,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000932",
+        "observed": "GREEN",
+        "waiting_min": 126.72,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000934",
+        "observed": "GREEN",
+        "waiting_min": 126.69,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000936",
+        "observed": "GREEN",
+        "waiting_min": 126.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000937",
+        "observed": "GREEN",
+        "waiting_min": 126.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000939",
+        "observed": "GREEN",
+        "waiting_min": 126.62,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000941",
+        "observed": "GREEN",
+        "waiting_min": 126.59,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000942",
+        "observed": "GREEN",
+        "waiting_min": 126.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000943",
+        "observed": "GREEN",
+        "waiting_min": 126.53,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000945",
+        "observed": "GREEN",
+        "waiting_min": 126.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000946",
+        "observed": "GREEN",
+        "waiting_min": 126.52,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000948",
+        "observed": "GREEN",
+        "waiting_min": 126.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000949",
+        "observed": "GREEN",
+        "waiting_min": 126.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000951",
+        "observed": "GREEN",
+        "waiting_min": 126.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000952",
+        "observed": "GREEN",
+        "waiting_min": 126.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000954",
+        "observed": "GREEN",
+        "waiting_min": 126.26,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000955",
+        "observed": "GREEN",
+        "waiting_min": 126.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000957",
+        "observed": "GREEN",
+        "waiting_min": 126.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000958",
+        "observed": "GREEN",
+        "waiting_min": 126.13,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000960",
+        "observed": "GREEN",
+        "waiting_min": 125.97,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000961",
+        "observed": "GREEN",
+        "waiting_min": 125.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000962",
+        "observed": "GREEN",
+        "waiting_min": 125.94,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000964",
+        "observed": "GREEN",
+        "waiting_min": 125.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000966",
+        "observed": "GREEN",
+        "waiting_min": 125.87,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000967",
+        "observed": "GREEN",
+        "waiting_min": 125.84,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000969",
+        "observed": "GREEN",
+        "waiting_min": 125.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000970",
+        "observed": "GREEN",
+        "waiting_min": 125.78,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000972",
+        "observed": "GREEN",
+        "waiting_min": 125.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000973",
+        "observed": "GREEN",
+        "waiting_min": 125.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000974",
+        "observed": "GREEN",
+        "waiting_min": 125.77,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000976",
+        "observed": "GREEN",
+        "waiting_min": 125.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000977",
+        "observed": "GREEN",
+        "waiting_min": 125.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000979",
+        "observed": "GREEN",
+        "waiting_min": 125.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000980",
+        "observed": "GREEN",
+        "waiting_min": 125.51,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000982",
+        "observed": "GREEN",
+        "waiting_min": 125.44,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000984",
+        "observed": "GREEN",
+        "waiting_min": 125.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000985",
+        "observed": "GREEN",
+        "waiting_min": 125.38,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000986",
+        "observed": "GREEN",
+        "waiting_min": 125.22,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000988",
+        "observed": "GREEN",
+        "waiting_min": 125.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000989",
+        "observed": "GREEN",
+        "waiting_min": 125.19,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000991",
+        "observed": "GREEN",
+        "waiting_min": 125.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000992",
+        "observed": "GREEN",
+        "waiting_min": 125.12,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000994",
+        "observed": "GREEN",
+        "waiting_min": 125.09,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000996",
+        "observed": "GREEN",
+        "waiting_min": 125.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000997",
+        "observed": "GREEN",
+        "waiting_min": 125.03,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P000998",
+        "observed": "GREEN",
+        "waiting_min": 125.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      },
+      {
+        "id": "P001000",
+        "observed": "GREEN",
+        "waiting_min": 125.02,
+        "chosen": false,
+        "why": "lower observed triage (GREEN < YELLOW)"
+      }
+    ],
+    "hospitals": [
+      {
+        "id": "H001",
+        "beds": 965,
+        "travel_min": 4.23,
+        "chosen": true,
+        "why": "chosen: fastest drive among compatible hospitals with a free bed"
+      },
+      {
+        "id": "H002",
+        "beds": 999,
+        "travel_min": 12.11,
+        "chosen": false,
+        "why": "+7.9 min farther"
+      },
+      {
+        "id": "H003",
+        "beds": 999,
+        "travel_min": 19.16,
+        "chosen": false,
+        "why": "+14.9 min farther"
+      },
+      {
+        "id": "H004",
+        "beds": 999,
+        "travel_min": 7.84,
+        "chosen": false,
+        "why": "+3.6 min farther"
+      },
+      {
+        "id": "H005",
+        "beds": 999,
+        "travel_min": 12.48,
+        "chosen": false,
+        "why": "+8.2 min farther"
+      },
+      {
+        "id": "H006",
+        "beds": 999,
+        "travel_min": 17.72,
+        "chosen": false,
+        "why": "+13.5 min farther"
+      },
+      {
+        "id": "H007",
+        "beds": 999,
+        "travel_min": 17.16,
+        "chosen": false,
+        "why": "+12.9 min farther"
+      },
+      {
+        "id": "H008",
+        "beds": 999,
+        "travel_min": 29.68,
+        "chosen": false,
+        "why": "+25.5 min farther"
+      },
+      {
+        "id": "H009",
+        "beds": 999,
+        "travel_min": 11.45,
+        "chosen": false,
+        "why": "+7.2 min farther"
+      },
+      {
+        "id": "H010",
+        "beds": 998,
+        "travel_min": 7.64,
+        "chosen": false,
+        "why": "+3.4 min farther"
+      },
+      {
+        "id": "H011",
+        "beds": 999,
+        "travel_min": 28.59,
+        "chosen": false,
+        "why": "+24.4 min farther"
+      },
+      {
+        "id": "H012",
+        "beds": 999,
+        "travel_min": 26.43,
+        "chosen": false,
+        "why": "+22.2 min farther"
+      },
+      {
+        "id": "H013",
+        "beds": 999,
+        "travel_min": 25.52,
+        "chosen": false,
+        "why": "+21.3 min farther"
+      },
+      {
+        "id": "H014",
+        "beds": 999,
+        "travel_min": 30.82,
+        "chosen": false,
+        "why": "+26.6 min farther"
+      }
+    ]
+  }
+}

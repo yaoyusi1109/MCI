@@ -1,0 +1,162 @@
+Approved sequential treatment-space formulation and code mapping
+
+Indices: p is an eligible patient, h is a receiving-service ID and s is
+MONITORED or NON_MONITORED. A physical site may have separately verified services
+with parent_hospital_id for fleet-wide FAIR history; no vehicles are created.
+k[p] is the optimizer-known category. No hidden patient state or future event
+is supplied to the optimizer. r[p] is the existing scheduler-provided readiness
+timestamp (actual initial triage completion); t is current simulation time.
+
+Feasible variable set F:
+  (p,h,s) belongs to F only if
+    p passes existing scheduler eligibility/personnel/command/GREEN-hold gates,
+    A[k[p],h] = 1, Q[k[p],s] = 1,
+    B[h,s,t] > 0 and the required route is available.
+  x[p,h,s] is binary for triples in F; all other triples are fixed to zero.
+
+If F is nonempty:
+  sum_(p,h,s in F) x[p,h,s] = 1
+  sum_p x[p,h,s] <= B[h,s,t] for each h,s
+  x[p,h,s] <= A[k[p],h]
+  x[p,h,s] <= Q[k[p],s]
+The final two constraints use equivalent feasible-variable filtering. Exactly
+one dispatch already implies at most one hospital/space for each patient in a
+single solve. The scheduler commits the chosen patient and reservation before
+the next available ambulance's sequential solve.
+
+If F is empty: do not instantiate a MILP. Return NO_FEASIBLE_PAIR with patient
+blockage reasons; leave clinical state/disposition unchanged. No bed shortage
+causes BLACK or expectant classification.
+
+Code:
+  simulation/treatment_spaces.py::designation_allowed defines A.
+    RED/YELLOW: Level I/II general receiving EDs or dedicated PARC trauma.
+    A PARC label on a UMMC general-ED service does not inherit Shock Trauma's
+    RED/YELLOW designation; GREEN uses that general ED's non-monitored pool only.
+    GREEN: GENERAL_ED services including Level I/II, III and non-trauma.
+    GREEN is prohibited at DEDICATED_TRAUMA. BLACK is prohibited everywhere.
+  REQUIRED_SPACE defines Q: RED/YELLOW -> MONITORED; GREEN -> NON_MONITORED.
+  feasible_assignments constructs F, validates nonnegative pool counts and
+    checks routes, without reading true clinical state.
+  simulation/gurobi_dispatch.py::choose_dispatch uses one enumerated binary
+    assign[i] for each triple, mapped explicitly in variable_mapping.csv.
+    exactly_one_dispatch and capacity_{h}_{s} implement the displayed equations.
+    Flat legacy capacity uses triples with space=None and preserves its old MILP.
+
+The four lexicographic objectives are unchanged:
+  1. maximize sum rank(k[p]) * x[p,h,s], priority 3
+  2. maximize sum max(0,t-r[p]) * x[p,h,s], priority 2
+  3. minimize sum outbound_travel[h] * x[p,h,s], priority 1
+  4. minimize sum deterministic_enumeration_index[p,h,s] * x[p,h,s], priority 0
+GRB.MAXIMIZE implements objectives 3 and 4 with negative signs, as before.
+All four setObjectiveN priority/weight/tolerance settings are unchanged. No
+full-incident makespan objective, joint ambulance assignment or future-trip plan
+is introduced. Zero relative/absolute gaps remain configurable, default zero.
+Optimal termination applies to an individual dispatch, not global incident flow.
+
+FAIR:
+  For each patient, find alternative physical hospitals only among F, so a
+  hospital with only the wrong space type or no route is not an alternative.
+  Exclude the last physical hospital when that patient has a feasible alternative;
+  otherwise allow its repeat. Preserve global fleet history at assignment.
+  hospital_parent_ids prevents service-ID splitting from bypassing this policy.
+
+Ledger:
+  B[h,s,t] = I[h,s] - R[h,s,t] - D[h,s,t]
+  I is estimated initial available capacity, R is outstanding reservations and D
+  is cumulative admissions (the existing report field occupied), not measured
+  present hospital occupancy. TreatmentSpaceBedLedger owns this state.
+  reserve moves one available unit to reserved at committed assignment.
+  occupy moves the same reservation to admitted at arrival, preserving available.
+  There is no discharge/release/replenishment operation. Each type conserves
+  I = available + reserved + cumulative admitted. available_beds aggregates types
+  for reporting only and is never supplied as a third ED constraint pool.
+  snapshot_by_space and space_timeline expose normalized type records, with first
+  zero-availability times. A zero-initial pool records unavailability at minute 0;
+  that is not an observed real-world saturation event.
+
+Preparation and operational integration:
+  experiments/hospital_capacity.py::calculate floors each source pool separately
+    with Decimal arithmetic, validates counts, supports global/hospital fractions
+    and records source/date/formula/scope. No minimum-one rounding is used.
+  prepare_reference_data.py preserves expanded fields by default; explicit
+    recalculation is preview-only unless --write is requested. Unresolved H001
+    scope blocks writing before backup/mutation. Its compatibility output and
+    scenario config are synchronized only for a verified explicit installation.
+  data/reference/apply_real_baltimore_data.py delegates to that same entry point;
+    prepare_gold.py continues to use the same transformation function.
+  simulation/run_config.py defaults capacity_method to LICENSED_INPATIENT_ESTIMATE
+    and mci_availability_fraction to 0.29; no active scenario/default JSON was
+    changed. Scenario/global/hospital controls can be used for future preparation.
+    Runtime ED rows must match the resolved fraction; changing it requires
+    re-preparation rather than silently retaining stale capacities.
+  integrated_scheduler.py validates ED row/source scope and designation matrix,
+    selects the typed ledger only in explicit ED mode and passes its pool snapshot
+    to each dispatch. Actual shared personnel/triage/command/crew logic remains.
+    Existing road-event routing remains in place. An unavailable initial ED
+    receiving route is recorded and excluded; committed-trip routing behavior is
+    not replaced by a new travel or hospital-release model.
+  reporting/integrated_report.py preserves old sheets and adds per-space capacity,
+    saturation, blockage and unserved tables/CSV exports. Assignments/decision
+    mappings include the selected space. Native logs/models/solutions/decisions,
+    objective values and the independent external Valhalla product remain.
+
+Legacy reproduction:
+  Use the original diagnostic scenario_snapshot's hospitals.csv, compatibility,
+  patients, dynamics and resolved configuration together, on an isolated copy.
+  An absent capacity_method resolves to LICENSED_INPATIENT_ESTIMATE. The flat
+  ledger/MILP and original compatibility are retained. Do not merely switch an
+  ED scenario's method while keeping the new compatibility matrix. Exact
+  historical source code is also preserved at dcb7479. No full replay was run in
+  this revision; current legacy unit tests and a tiny real-MILP equivalence test
+  pass, and original source inputs/results remain unchanged.
+
+Static feasibility:
+  experiments/prepare_ed_policy_review.py uses an audit-only integer max-flow
+  network: source -> category demand -> compatible hospital/space -> sink.
+  Each pool has one sink edge, preventing RED/YELLOW double-counting. This is a
+  structural assignment bound with frozen labels and no clock/crews/deterioration,
+  not a new simulation optimizer, receiving-throughput estimate or outcome forecast.
+  Prior realized assignment counts are a reference case only.
+
+H001 remains a data/representation blocker for installation. All numeric
+comparisons explicitly separate raw all-14 source estimates, a verified 13-site
+view excluding H001, and a conditional general-ED GREEN-only contribution. No
+TRU+ED sum is made, no source values are invented and no revised scenario is run.
+
+SUBSEQUENT APPROVED REPRESENTATION AND EXECUTION
+The preceding pending-scope statements describe the initial implementation review.
+The user subsequently approved H001_PROVISIONAL / PROVISIONAL_COMBINED_MHCC.
+H001 is one physical capacity key with SHARED_ED_TRAUMA receiving-service type.
+Its PARC label applies to known RED/YELLOW's dedicated H001_TRU destination;
+known GREEN uses H001_ED. receiving_destination() records this distinction.
+The physical inventory is exactly the published72 monitored/17 non-monitored;
+no historical13 bays are added. At29%, the sole H001 pools are20/4. Runtime
+validation requires explicit config opt-in and rejects duplicate physical rows,
+invented scope resolution and altered source inventory. The general ED does not
+inherit a universal PARC designation; the shared row represents two explicitly
+separated destination services with one provisional combined physical limit.
+
+Active Dynamic config/hospitals/compatibility were explicitly installed with
+NORMAL policy; the isolated approved experiment uses FAIR. Global NORMAL/null
+inventory defaults remain unchanged. Existing clinical/personnel code is intact.
+prepare_gold.validate now validates the explicit capacity-method compatibility
+instead of rejecting the ED matrix under its legacy assumptions.
+
+For an empty feasible set, the integrated scheduler records compact no-dispatch
+checks and coalesced patient/reason observations without constructing a MILP or
+duplicating full patient registries. Observation first/last times and counts are
+samples, not continuous blockage durations. Nonempty sets retain full decision
+snapshots, all four native objective values, solver statuses/models/solutions.
+
+FAIR reports compare the chosen assignment to the unfiltered four-objective
+choice from the same current snapshot. Additional travel compares the same
+selected patient's chosen outbound time to its nearest pre-FAIR feasible hospital,
+not a full NORMAL incident counterfactual. reporting.ed_experiment_audit checks
+these metrics independently from recorded compatibility, pools, routes and known
+patient data, and independently validates all original operational constraints.
+
+The approved static comparison is reproduced with prepare_ed_policy_review
+--approved-h001 and counts H001 once. At29%, 75 trauma-eligible monitored and58
+GREEN-compatible non-monitored spaces give a frozen-label assignment bound133;
+101 additional monitored spaces at non-trauma sites remain incompatible.

@@ -1,0 +1,62 @@
+Approved expansion validation (local, uncommitted)
+
+Installed in camden_yards_dynamic after full input backup:
+12 municipal + 28 hospital-staged private + 7 private depot + 2 MedStar standby
+= 49 ambulances; 3 fire/EMS units; 110 personnel. No BLS van.
+Existing resource fields and records were compared against the backup and retained.
+All 300 patient records and their saved deterioration draws remain unchanged.
+The reviewed draft retains its original pending-approval metadata labels; the
+installed resource_expansion_provenance.json records the user's approval and
+supersedes those historical draft labels. Staffing remains synthetic, and staging
+coordinates remain approximate; approval does not establish verified rosters.
+
+Hospital capacity: 1,371 estimated allocatable beds, using floor(0.29 * mean of
+FY2026 and iMAP licensed capacity). Both original source capacity fields remain.
+This is not measured real-time ED or trauma availability.
+
+Backup relative to dynamic_mci:
+outputs/input_backups/approved_expansion_20261208_020348_23ecc01b/scenario
+
+Small validation uses the first 50 EXISTING patients and all approved resources,
+NORMAL, GREEN hold enabled and a 180-minute simulation cutoff. Unique run:
+outputs/expanded_acceptance_50_20261208_021548_62878828/integrated_tests/integrated_20261208_021552_c86e5838
+
+49 delivered, 1 expectant, none awaiting/in transport; incident completed.
+Delivery makespan 77.25 minutes. Expectant does not establish death.
+Initial command: A_EVT_001_ALS at 0; handoff to F002/FIRE21 at 4.5 minutes.
+First urgent assignment: 0.75 minutes, before initial triage completed.
+Actual triage completion and GREEN release: 8.25 minutes.
+Independent personnel audit: zero overlaps and zero pre-arrival tasks.
+Executed timelines include triage, command, stabilization, reassessment and all
+four transport phases. Complete crews were reserved at loading; all ambulances
+returned by cutoff. Hospital reservations/admissions conserved capacity.
+149/149 external routes succeeded: 148 Valhalla routes and one explicitly marked
+exact-zero CCP route. Current product and version-zero history were retained.
+Native Gurobi model/solution/mapping/decision files are present. All decisions
+terminated OPTIMAL; the sequential formulation file is unchanged.
+Total runtime about 11.30 seconds; summed Gurobi runtime about 0.227 seconds.
+These timings describe this small run and do not predict large-run performance.
+The Excel report was reopened successfully with openpyxl, including its new
+personnel, command, response and utilization sheets and all previous sheets.
+
+48 unit/acceptance tests passed, with zero expected failures. The former command
+handover and triage/transport failure reproductions are passing acceptance tests.
+The manual OSMnx demonstration test_direct.py is not a unit-test suite.
+
+Reproduce from dynamic_mci using the project virtual-environment Python:
+python -B -m experiments.validate_expansion
+This creates a NEW isolated input copy and run; it does not run all 300 patients.
+Re-audit without rerunning simulation:
+python -B -m experiments.validate_expansion --audit-run <run-directory>
+From dynamic_mci/tests, run:
+python -B -m unittest test_scheduler_reproduction test_green_hold test_run_config_controls test_reference_preparation test_patient_progression test_randomized_deterioration test_patient_generation test_publish_results test_outcome_audit test_resource_availability test_shared_personnel -v
+
+Both global JSON and Python defaults use NORMAL and null/None patient/ambulance
+counts. Active Dynamic retains its scenario override selecting 300 saved patients.
+Quantity scaling preserves the MedStar pair within the requested total, followed
+by municipal, hospital pairs and depot records. See CONTROLS.txt for category and
+unit timing controls and explicit composition changes.
+
+No full 300-patient experiment, sensitivity matrix, dashboard change, patient
+generation, mathematical formulation change, commit, merge or push was performed.
+Published historical results remain unchanged. Full-run approval is still pending.

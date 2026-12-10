@@ -1,0 +1,80 @@
+{
+  "classification": "SYNTHETIC_SIMULATION_INPUT_NOT_CLINICALLY_VALIDATED",
+  "algorithm": "largest cumulative triage deficit with seeded tie breaking",
+  "seed": 42,
+  "patient_count": 70,
+  "incident_id": "MCI01",
+  "triage_percentages": {
+    "BLACK": 1,
+    "RED": 7,
+    "YELLOW": 25,
+    "GREEN": 67
+  },
+  "prefix_distributions": {
+    "50": {
+      "GREEN": 33,
+      "YELLOW": 12,
+      "RED": 4,
+      "BLACK": 1
+    },
+    "100": {
+      "GREEN": 67,
+      "YELLOW": 25,
+      "RED": 7,
+      "BLACK": 1
+    },
+    "250": {
+      "GREEN": 167,
+      "YELLOW": 63,
+      "RED": 17,
+      "BLACK": 3
+    },
+    "300": {
+      "GREEN": 201,
+      "YELLOW": 75,
+      "RED": 21,
+      "BLACK": 3
+    }
+  },
+  "stabilization_multiplier": {
+    "BLACK": 1.0,
+    "other": 0.5
+  },
+  "parameter_provenance": "Synthetic uniform ranges: GREEN 180-1440, YELLOW 90-180, RED 30-60 exposure minutes. Not clinically validated.",
+  "assumptions": [
+    "All patients ready at minute zero.",
+    "Initial BLACK patients do not require automatic transport.",
+    "The existing simulator begins deterioration after initial assessment.",
+    "Stabilization halves exposure accumulation; loading/transport stop deterioration.",
+    "No calibrated mortality or survival process.",
+    "Current true triage selects a new threshold at each transition; the stage exposure clock resets."
+  ],
+  "source_scenario": "camden_yards_gold",
+  "source_cohort_selection": "First 25 RED and first 45 YELLOW patients of camden_yards_dynamic_1000, in cohort order; rows and saved stage draws copied verbatim.",
+  "interval_semantics": "Persisted patient-specific stage draws override fallback category constants. Each stage is sampled once using seed, patient ID and category; current true triage selects the stage and exposure resets after transition. Stabilization slows exposure.",
+  "deterioration_randomization": {
+    "seed": 42,
+    "distributions": {
+      "GREEN": {
+        "distribution": "uniform",
+        "min_minutes": 180,
+        "max_minutes": 1440
+      },
+      "YELLOW": {
+        "distribution": "uniform",
+        "min_minutes": 90,
+        "max_minutes": 180
+      },
+      "RED": {
+        "distribution": "uniform",
+        "min_minutes": 30,
+        "max_minutes": 60
+      }
+    }
+  },
+  "fallback_deterioration_minutes_by_triage": {
+    "GREEN": 360,
+    "YELLOW": 180,
+    "RED": 60
+  }
+}

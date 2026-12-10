@@ -1,4 +1,5 @@
 from pathlib import Path
+import csv
 import os
 import requests
 from fastapi import FastAPI, HTTPException, Query
@@ -16,6 +17,8 @@ from scenario_manager import (
     save_scenario
 )
 
+from simulation import road_events
+
 app=FastAPI(title='Maryland MCI - Consolidated Routing')
 
 class RouteRequest(BaseModel):
@@ -31,7 +34,8 @@ def route(req:RouteRequest):
     if req.provider not in providers:
         raise HTTPException(400,'Provider must be valhalla or osmnx')
     try:
-        return providers[req.provider]((req.origin_lat,req.origin_lon),(req.destination_lat,req.destination_lon))
+        origin,destination=(req.origin_lat,req.origin_lon),(req.destination_lat,req.destination_lon)
+        return providers[req.provider](origin,destination)
     except Exception as exc:
         # Return clear failure, never silently switch providers.
         raise HTTPException(503,f'{req.provider} routing unavailable: {exc}') from exc
@@ -52,6 +56,18 @@ def geocode(q:str=Query(min_length=4,max_length=200)):
 def health():
     return {'status':'ok','osmnx_graph_present':osmnx_provider.GRAPH_PATH.exists(),
             'valhalla_url':valhalla_provider.VALHALLA_URL}
+
+
+# Real Baltimore hospitals and fire/EMS stations for the map (display only; scenarios carry their own copies).
+REFERENCE_DIR = Path(__file__).resolve().parent / 'data' / 'reference'
+
+
+@app.get('/api/reference')
+def reference_data():
+    def rows(name):
+        with (REFERENCE_DIR / name).open(newline='', encoding='utf-8-sig') as f:
+            return list(csv.DictReader(f))
+    return {'hospitals': rows('hospitals_baltimore.csv'), 'stations': rows('stations_baltimore.csv')}
 
 
 
@@ -129,9 +145,22 @@ class SimulationRequest(BaseModel):
     horizon: float = Field(default=240.0, gt=0, le=1440)
     # Reporting only: which Mills et al. (2013) curve to score arrivals with. Does not affect dispatch.
     survival_curve: str = 'moderate'
-    # Dynamic mode only: 'gurobi' or a baseline rule (simulation/baseline_dispatch.py).
-    policy: str = 'gurobi'
-    seed: int = 0
+    # Optional what-if road blocks placed on the map: [{lat, lon, at_min, label?}].
+    road_blocks: list[dict] = Field(default_factory=list, max_length=20)
+
+
+def _road_blocks(blocks, horizon):
+    out = []
+    for i, b in enumerate(blocks, 1):
+        try:
+            lat, lon, at = float(b['lat']), float(b['lon']), float(b.get('at_min', 0))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise HTTPException(400, f'Road block {i} needs numeric lat, lon and at_min') from exc
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180 and 0 <= at <= horizon):
+            raise HTTPException(400, f'Road block {i} is outside the map or the time horizon')
+        out.append({'id': f'block_{i}', 'road': str(b.get('label') or f'Road block {i}')[:80],
+                    'at_min': at, 'exclude_locations': [{'lat': lat, 'lon': lon}], 'user_block': True})
+    return out
 
 
 def _as_float(value, default=None):
@@ -139,6 +168,57 @@ def _as_float(value, default=None):
         return float(value) if value is not None else default
     except (TypeError, ValueError):
         return default
+
+
+# Per-decision audit data the dashboard never displays. The saved run keeps all of it; dropping it here
+# keeps a 300-patient response near 5 MB instead of 25 MB.
+_DECISION_AUDIT_KEYS = ('patient_registry', 'optimizer_input_snapshot', 'ems_observed_snapshot', 'true_triage_audit')
+_EXPLAIN_PATIENT_ROWS = 12
+
+
+def _dashboard_decision(decision):
+    """One optimizer decision as the dashboard needs it: no audit snapshots, top waiting patients only."""
+    d = {k: v for k, v in decision.items() if k not in _DECISION_AUDIT_KEYS}
+    blocked = d.pop('blocked_patients', None)
+    if blocked:
+        # Patients with no eligible hospital at this decision, counted by reason (ED capacity runs).
+        reasons = {}
+        for row in blocked:
+            for reason in row.get('reasons') or ['UNKNOWN']:
+                reasons[reason] = reasons.get(reason, 0) + 1
+        d['blocked_summary'] = {'patients': len(blocked), 'reasons': reasons}
+    ex = d.get('explanation')
+    rows = (ex or {}).get('patients') or []
+    if len(rows) > _EXPLAIN_PATIENT_ROWS:
+        keep = rows[:_EXPLAIN_PATIENT_ROWS]
+        chosen = next((p for p in rows if p.get('chosen')), None)
+        if chosen is not None and chosen not in keep:
+            keep = keep[:-1] + [chosen]
+        d['explanation'] = {**ex, 'patients': keep, 'patients_total': len(rows)}
+    return d
+
+
+def _compact_staff_timeline(rows):
+    """Staff timeline as index tables, decoded by the dashboard (index.html expandStaff).
+
+    Providers rotate between waiting patients every few minutes, so a run where patients wait for
+    hours has ~100,000 task intervals (17 MB as objects). Repeated ids become indexes; nothing is dropped.
+    """
+    people, roles, out = {}, {}, []
+    for r in rows:
+        who = (r.get('personnel_id'), r.get('unit_id'))
+        pi = people.setdefault(who, len(people))
+        ri = roles.setdefault(r.get('role'), len(roles))
+        out.append([pi, ri, r.get('patient_id'), r.get('start_min'), r.get('end_min')])
+    return {'people': [list(k) for k in people], 'roles': list(roles), 'rows': out}
+
+
+def _transport_patient_count(scenario):
+    """Patients in this run's inventory who need transport (the denominator for 'delivered')."""
+    from simulation.run_config import load_config, select_inventory
+    selected, _ = select_inventory(scenario, load_config(scenario))
+    return sum(str(p.get('requires_transport', 'TRUE')).strip().upper() in ('TRUE', 'YES', '1')
+               for p in selected['patients.csv'])
 
 
 def _dynamic_dashboard_result(raw, run_id, scenario_id):
@@ -185,31 +265,103 @@ def _dynamic_dashboard_result(raw, run_id, scenario_id):
         'expectant': summary.get('expectant'),
         'validation': summary.get('validation'),
         'assignments': assignments, 'events': events, 'routes': routes,
-        'optimizer_decisions': raw.get('optimizer_decisions') or [],
+        'optimizer_decisions': [_dashboard_decision(d) for d in raw.get('optimizer_decisions') or []],
+        'staff_timeline_compact': _compact_staff_timeline(raw.get('staff_timeline') or []),
         'patients': raw.get('patients') or [],
         'hospital_capacity_final': raw.get('hospital_capacity_final'),
-        'policy': summary.get('dispatch_policy', 'gurobi'),
-        'deteriorated_to_black': summary.get('deteriorated_to_black'),
-        'deterioration_transitions': summary.get('deterioration_transitions'),
-        'still_awaiting': summary.get('still_awaiting_or_in_transport'),
     }
-
-
-@app.get('/api/simulation/policies')
-def list_policies():
-    from simulation.baseline_dispatch import POLICY_DESCRIPTIONS
-    return [{'id': k, 'label': v} for k, v in POLICY_DESCRIPTIONS.items()]
 
 
 @app.post('/api/simulation/run')
 def run_simulation_api(req: SimulationRequest):
+    # What-if road blocks: those in effect from minute 0, and those that start during the run.
+    blocks = _road_blocks(req.road_blocks, req.horizon)
+    if req.mode == 'static':
+        # The static engine plans once; it can only use closures that exist from the start.
+        initial, later = [{**b, 'at_min': 0.0} for b in blocks], []
+    else:
+        initial = [b for b in blocks if b['at_min'] <= 0]
+        later = sorted((b for b in blocks if b['at_min'] > 0), key=lambda c: c['at_min'])
+    # Every Valhalla call made by this run (static engine, triage, integrated scheduler) avoids them.
+    with road_events.use_closures(initial):
+        result = _run_simulation(req, later)
+    result['road_closures_applied'] = [{'id': c['id'], 'road': c['road']} for c in initial]
+    # For the map: when each closure starts, and where it is.
+    result['road_closure_timeline'] = [
+        {'id': c['id'], 'road': road_events.label(c), 'at_min': round(float(c['at_min']), 2),
+         'user_block': bool(c.get('user_block')),
+         'points': [[loc['lat'], loc['lon']] for loc in c['exclude_locations']]}
+        for c in initial + later]
+    return result
+
+
+def _response_units(scenario, triage):
+    """Non-transport units (fire engines) for the map: who they are and how they drove in.
+
+    The ambulance has its own routes in the result; everything else the triage stage dispatched is
+    returned here with its station-to-scene route, so the dashboard can show it arriving and parked.
+    """
+    def rows(name):
+        with (scenario / name).open(newline='', encoding='utf-8-sig') as f:
+            return list(csv.DictReader(f))
+    units = {u['unit_id']: u for u in rows('response_units.csv')}
+    stations = {s['station_id']: s for s in rows('stations.csv')}
+    crew, unit_of = {}, {}
+    for p in rows('ems_personnel.csv'):
+        crew[p['unit_id']] = crew.get(p['unit_id'], 0) + 1
+        unit_of[p['personnel_id']] = p['unit_id']
+    commander_unit = unit_of.get(triage.get('incident_commander'))
+    info = []
+    for uid in triage.get('units', []):
+        u = units.get(uid, {})
+        if u.get('unit_type', '').upper() == 'AMBULANCE':
+            continue
+        st = stations.get(u.get('station_id'), {})
+        info.append({'unit_id': uid, 'unit_type': u.get('unit_type'), 'station': st.get('station_name'),
+                     'crew': crew.get(uid, 0), 'arrival_min': triage.get('unit_arrivals_min', {}).get(uid),
+                     'incident_command': uid == commander_unit})
+    ids = {u['unit_id'] for u in info}
+    return {'response_units': info,
+            'unit_routes': [r for r in triage.get('routes', []) if r.get('unit_id') in ids and r.get('coordinates')],
+            'incident_commander': triage.get('incident_commander')}
+
+
+def _patient_board(run_dir, raw, horizon):
+    """Casualty-board data (display only). A failure here must not discard a finished run."""
+    from dashboard_health import patient_board
+    try:
+        return patient_board(run_dir, raw, horizon)
+    except (OSError, KeyError, ValueError) as exc:
+        return {'error': f'Patient board unavailable: {exc}'}
+
+
+def _capacity(run_dir, raw):
+    """Bed pools, who may use them and how the incident ended (display only)."""
+    from dashboard_health import capacity_view
+    try:
+        return capacity_view(run_dir, raw)
+    except (OSError, KeyError, ValueError) as exc:
+        return {'error': f'Capacity view unavailable: {exc}'}
+
+
+def _run_static(req: SimulationRequest, scenario):
+    try:
+        result = run_simulation(scenario, req.ambulance_id)
+    except RuntimeError as exc:
+        if 'exceeded its time horizon' not in str(exc):
+            raise
+        raise ValueError('The static baseline sends one ambulance and cannot deliver every patient '
+                         'in this scenario within its time horizon. Use Dynamic mode.') from exc
+    result['mode'] = 'static'
+    result['scenario_id'] = req.scenario_id
+    return _add_survival(result, req.survival_curve)
+
+
+def _run_simulation(req: SimulationRequest, timed_closures=()):
     try:
         scenario = scenario_path(req.scenario_id)
         if req.mode == 'static':
-            result = run_simulation(scenario, req.ambulance_id)
-            result['mode'] = 'static'
-            result['scenario_id'] = req.scenario_id
-            return _add_survival(result, req.survival_curve)
+            return _run_static(req, scenario)
         if req.mode != 'dynamic':
             raise ValueError('Mode must be static or dynamic')
 
@@ -232,13 +384,18 @@ def run_simulation_api(req: SimulationRequest):
             run_folder = REPORT_ROOT / req.scenario_id / 'integrated_tests'
             existing = {p.name for p in run_folder.iterdir() if p.is_dir()} if run_folder.exists() else set()
             raw = run_integrated(scenario, triage_file, horizon=req.horizon, save=True,
-                                 policy=req.policy, seed=req.seed)
+                                 timed_closures=list(timed_closures))
             created = [p for p in run_folder.iterdir() if p.is_dir() and p.name not in existing
                        and (p / 'integrated_results.json').is_file()]
             if len(created) != 1:
                 raise RuntimeError('Could not uniquely identify the saved integrated run')
-            return _add_survival(_dynamic_dashboard_result(raw, created[0].name, req.scenario_id),
-                                 req.survival_curve)
+            result = _dynamic_dashboard_result(raw, created[0].name, req.scenario_id)
+            result['transport_patients'] = _transport_patient_count(scenario)
+            result['horizon_min'] = req.horizon
+            result['patient_board'] = _patient_board(created[0], raw, req.horizon)
+            result['capacity'] = _capacity(created[0], raw)
+            result.update(_response_units(scenario, triage))
+            return _add_survival(result, req.survival_curve)
         finally:
             _dynamic_run_lock.release()
     except HTTPException:
@@ -300,9 +457,13 @@ def download_report(scenario_id: str, run_id: str, report_type: str):
 # Expected survival (reporting metric only)
 # ---------------------------------------------
 # SF(t) = b0 / ((t / b1) ** b2 + 1), t = minutes from incident start to hospital arrival.
-# Chang et al. (2026) Fig. 12, values from Mills et al. (2013). Same table as AI_simulation/mci_ai/config.py.
+# Chang et al. (2026) Fig. 12, values from Mills et al. (2013).
 # It scores the plan after the fact; the dispatch objective above is unchanged.
-from reporting.survival import SURVIVAL_CURVES  # shared with experiments/compare_policies.py
+SURVIVAL_CURVES = {
+    'pessimistic': {'RED': (0.09, 17, 1.01), 'YELLOW': (0.57, 61, 2.03)},
+    'moderate':    {'RED': (0.24, 47, 1.30), 'YELLOW': (0.76, 138, 2.17)},
+    'optimistic':  {'RED': (0.56, 91, 1.58), 'YELLOW': (0.81, 160, 2.41)},
+}
 
 
 def _add_survival(result, curve):
@@ -323,85 +484,6 @@ def _add_survival(result, curve):
     result['expected_survivors'] = round(total, 2)
     result['survival_scored_patients'] = scored
     return result
-
-
-# ---------------------------------------------
-# AI simulation tab (separate model; does not read or write scenario CSVs)
-# ---------------------------------------------
-# Wraps ../AI_simulation/mci_ai: AI-estimated inputs (low / likely / high) -> one t0 Gurobi plan each.
-# The "claude" backend runs the Claude Code CLI of whoever runs this server, so keep the server
-# on 127.0.0.1; teammates run their own copy.
-import sys
-AI_SIM_DIR = Path(__file__).resolve().parent.parent / 'AI_simulation'
-if str(AI_SIM_DIR) not in sys.path:
-    sys.path.insert(0, str(AI_SIM_DIR))
-
-
-def _ai_modules():
-    try:
-        from mci_ai import ai_estimator, config as ai_config, gurobi_model, scenario as ai_scenario
-    except ImportError as exc:
-        raise HTTPException(503, f'AI simulation unavailable: {exc}') from exc
-    return ai_estimator, ai_config, gurobi_model, ai_scenario
-
-
-def _ai_call(fn):
-    try:
-        return fn()
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise HTTPException(500, f'{type(exc).__name__}: {exc}') from exc
-
-
-def _ai_scn(body):
-    _, _, _, ai_scenario = _ai_modules()
-    return ai_scenario.make_scenario(site=body.get('site'), ambulances=body.get('ambulances'),
-                                     hospital_ids=body.get('hospital_ids'), constants=body.get('constants'))
-
-
-@app.get('/api/ai-sim/defaults')
-def ai_sim_defaults():
-    est, cfg, _, _ = _ai_modules()
-    return {'site': cfg.DEFAULT_SITE, 'ambulances': cfg.DEFAULT_AMBULANCES,
-            'hospitals': cfg.HOSPITALS, 'hospital_ids': cfg.DEFAULT_HOSPITAL_IDS,
-            'constants': cfg.DEFAULT_CONSTANTS, 'assumptions': cfg.ASSUMPTIONS,
-            'survival_curves': list(cfg.SURVIVAL), 'backends': est.available_backends()}
-
-
-@app.post('/api/ai-sim/features')
-def ai_sim_features(body: dict = Body(...)):
-    def go():
-        _, _, _, ai_scenario = _ai_modules()
-        scn = _ai_scn(body)
-        return {'scenario': scn, 'features': ai_scenario.route_features(scn)}
-    return _ai_call(go)
-
-
-@app.post('/api/ai-sim/estimate')
-def ai_sim_estimate(body: dict = Body(...)):
-    def go():
-        est, _, _, ai_scenario = _ai_modules()
-        scn = _ai_scn(body)
-        feats = ai_scenario.route_features(scn)
-        return est.estimate(scn, feats, backend=body.get('backend', 'mock'),
-                            model=body.get('model') or 'sonnet', use_cache=not body.get('fresh'))
-    return _ai_call(go)
-
-
-@app.post('/api/ai-sim/solve')
-def ai_sim_solve(body: dict = Body(...)):
-    def go():
-        est, _, gm, _ = _ai_modules()
-        scn = _ai_scn(body)
-        params, log = est.validate(body['raw'], scn)  # same checks as AI output
-        name = body.get('name', 'likely')
-        res = gm.solve(gm.build_data(scn, params[name]))
-        res['validation_log'] = log
-        res['inputs'] = params[name]
-        return res
-    return _ai_call(go)
-
 
 
 app.mount('/',StaticFiles(directory=Path(__file__).resolve().parent/'frontend',html=True),name='frontend')

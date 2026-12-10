@@ -1,0 +1,76 @@
+{
+  "source_code_commit": "9520d2a63bbb15fbef814307798ec53fee8fe582",
+  "resource_source_scenario": "camden_yards_dynamic",
+  "reference_sha256": {
+    "hospitals_baltimore.csv": "e518942d0f8c7aa18a7d801a140865a3c74dd091cbb5369fd48d4c8bf68ed4c1",
+    "stations_baltimore.csv": "045f546ec6a73c711efb938dba791330cf11d26edb9da273af33a8bb9cb47509"
+  },
+  "original_dynamic_sha256": {
+    "ambulances.csv": "b98966e2bdca5af60073e51084adbabe0a66caf1a86e8b5475ca7c843c997562",
+    "config.json": "fbd8bc79846d6708269193bdb6f39e7f731f9c6e98a546076a0a5c849c474cd9",
+    "ems_personnel.csv": "5db29f6f376860f6b252d139582cedba6ae566da51f34b6a03214ee027639039",
+    "hospitals.csv": "40e18d13aca3cb5bd7765e4a9bc7dc94a5dc711663f3334b69907839119ae4c3",
+    "hospital_compatibility.csv": "20b9ed00a1ee74583401a3be8928687eb617373f632de349cdbb34302276f8ea",
+    "incidents.csv": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467",
+    "patients.csv": "df253d8c175c1118ec070636b8efd384c71528e5118c7595ef55431d8e957309",
+    "patient_dynamics.csv": "d13e2146994902f99317c6f71afc0ac378498f8d624c2fb8689db5ca1ab5ee27",
+    "resource_requests.csv": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67",
+    "response_units.csv": "2a92952531a2bb83f3c9782790d062530773395cb4941aba2a877f6d7fc64cd7",
+    "road_conditions.csv": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b",
+    "stations.csv": "92ad50bb5dc8cd3d3aa6d9fcab718b25dceca8642e62525651cd71f10c705287"
+  },
+  "backup_relative_to_application": "outputs/input_backups/dynamic_20261208_000105_909c6c19",
+  "dynamic_updated_by_explicit_user_instruction": true,
+  "before_counts": {
+    "hospitals": 14,
+    "stations": 12,
+    "ambulances": 12,
+    "response_units": 13,
+    "ems_personnel": 28,
+    "incidents": 1,
+    "fire_ems_units": 1,
+    "active_stations": 12,
+    "hospital_compatibility": 56
+  },
+  "after_counts": {
+    "hospitals": 14,
+    "stations": 99,
+    "ambulances": 12,
+    "response_units": 13,
+    "ems_personnel": 28,
+    "incidents": 1,
+    "fire_ems_units": 1,
+    "active_stations": 12,
+    "hospital_compatibility": 56
+  },
+  "provenance": {
+    "hospital_and_station_attributes": "Copied from immutable reference CSVs by existing IDs.",
+    "available_beds": "Retained existing 999 placeholders, not measured free beds.",
+    "licensed_capacity": "Reference attributes only, not substituted for MCI intake capacity.",
+    "vehicle_exits": "Existing overrides preserved; other stations use reference coordinates.",
+    "resources": "Existing scenario records copied byte-for-byte; no vehicles or people generated.",
+    "patients": "Approved synthetic cohort; see patient_generation.json."
+  },
+  "remaining_assumptions": [
+    "Existing ambulance placement and staffing are simulation inventory, not verified operational rosters.",
+    "99 station locations do not imply 99 ambulances; only 12 stations have assigned units.",
+    "Station S030/S032 share a name but have distinct IDs, addresses and coordinates.",
+    "Blank hospital specialties are unrecorded, not confirmed absence of specialty services.",
+    "Triage compatibility remains the existing modeling rule, not a clinical referral guideline."
+  ],
+  "gold_file_sha256": {
+    "ambulances.csv": "b98966e2bdca5af60073e51084adbabe0a66caf1a86e8b5475ca7c843c997562",
+    "config.json": "2bd0a3955b59a42fac793aeb45725888d35e965e347d3e1d1f21b22202dc1bcf",
+    "ems_personnel.csv": "5db29f6f376860f6b252d139582cedba6ae566da51f34b6a03214ee027639039",
+    "hospitals.csv": "7394b80077a89a386971c8d1dceff159b55b37fa9ce58a2607f9bc4ccc25b04d",
+    "hospital_compatibility.csv": "20b9ed00a1ee74583401a3be8928687eb617373f632de349cdbb34302276f8ea",
+    "incidents.csv": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467",
+    "patients.csv": "c9de2cd5637539adc5cd163719c3f6cfdaa2a5f1394b846b1e96845057e651ae",
+    "patient_dynamics.csv": "28eec3f4b38197963f25d07afa96eb002846d6822dea47f27b826f648af15fd9",
+    "patient_generation.json": "4308809e895350cbda1c055a80b8aba916ee3765ff8c0776c5220b5df07e0a1a",
+    "resource_requests.csv": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67",
+    "response_units.csv": "2a92952531a2bb83f3c9782790d062530773395cb4941aba2a877f6d7fc64cd7",
+    "road_conditions.csv": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b",
+    "stations.csv": "4bfd91b72b478433ce7343581f8c970d8336279e127d2db16c91bbf31dd6d19d"
+  }
+}

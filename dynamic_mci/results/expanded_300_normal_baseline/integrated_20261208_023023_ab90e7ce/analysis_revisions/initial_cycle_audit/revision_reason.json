@@ -1,0 +1,12 @@
+{
+  "reason": "Independent report validator incorrectly used a return at the new assignment boundary as the end of that same trip. That return belongs to the preceding trip. Correct check selects the strictly subsequent return.",
+  "example": {
+    "ambulance_id": "A_EVT_002",
+    "patient_id": "P000090",
+    "assignment_min": 74.25,
+    "previous_trip_return_min": 74.25,
+    "actual_current_trip_return_min": 147.75
+  },
+  "simulation_outputs_or_schedule_modified": false,
+  "regression_test": "test_baseline_report.BaselineReportTests.test_reuse_boundary_return_belongs_to_previous_trip"
+}
