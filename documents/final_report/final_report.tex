@@ -182,7 +182,7 @@ optimality for the whole incident.}
 Everything else (Sets and Parameters except $w_p$ and $h^{\text{last}}$, Decision Variables, objectives (1)--(4), constraints C1--C5) is unchanged from the midterm.
 
 \section{Results}
-\emph{Draft generated from the 76-run matrix (details in \path{documents/experiment_results.md}).
+\emph{Draft generated from the 108-run matrix (details in \path{documents/experiment_results.md}).
 Each cell gives NORMAL / FAIR on the same patients and seed-42 deterioration draws (1{,}440-minute
 horizon). Each configuration is a single run, so differences of a few patients or minutes are within
 noise. Expectant is a modelled disposition, not death.}
@@ -259,8 +259,31 @@ DELAYED observation & 133 / 133 & 97 / 98 & 70 / 69 & no & 264.8 / 264.8 & 31.7 
     unserved (167/0, 97/70, 40/127). Expectant counts therefore reflect the assumed deterioration speed and
     are reported as such. Slower deterioration can lower deliveries (279 to 248 at 0.60 with 49 ambulances),
     because fewer GREEN patients worsen to YELLOW and reach the unused monitored spaces.
-  \item \textbf{Computation.} 12{,}714 dispatch MILPs, all OPTIMAL with zero gaps; 6.5~ms on average per
-    solve. Optimality applies to each single dispatch, not to the incident.
+  \item \textbf{Where FAIR differs (E6, E7).} A separate urgent-only cohort (25 RED, 45 YELLOW) with
+    ample beds and few ambulances separates the policies. With 84 RED/YELLOW spaces split very unevenly,
+    the gap is largest when the nearest hospital holds the beds (72/4/4/4: FAIR delivers 42 vs 48 with 12
+    ambulances and adds 120 ambulance-minutes of travel) and disappears when the farthest one does
+    (4/4/4/72: identical runs, since only one hospital has room and FAIR's exception applies). FAIR never
+    delivers more: the model has no hospital-side congestion, so spreading load only adds travel.
+  \item \textbf{Hospital distance (E8).} Synthetic time-scaled hospital legs on a copy of the active
+    scenario: with beds scarce, distance moves timing (last delivery 159 min at $\times$0.1 to 781 min at
+    $\times$6 with 49 ambulances) but deliveries stay at the 133-bed limit; with 12 ambulances and
+    $\times$6 trips only 68 are delivered within the horizon. Equal distances leave the decision to the
+    deterministic tie-break.
+  \item \textbf{How close to optimal (E9).} Single-triage cohorts of 60 (all RED, YELLOW or GREEN), 12
+    ambulances, compatible beds at 0.5, 1 and 2$\times$ need. Every one of 3{,}633 E8/E9 decisions equals
+    the lexicographic optimum re-derived independently. Against bounds no schedule can beat, the delivered
+    count is provably optimal for YELLOW at 0.5$\times$ (30/30) and GREEN at 1--2$\times$ (60/60); RED
+    delivers 21--22 against a deterioration bound of 24, with makespan 93.0 vs a 91.0-min bound at 2$\times$.
+    For YELLOW with ample beds (42 and 48 of 60) the bounds are too loose to decide; an exact incident-level
+    benchmark would be needed.
+  \item \textbf{Triage mix alone (E11).} Same 30 usable beds (19 monitored, 11 GREEN) and 12 ambulances; only
+    the RED/YELLOW/GREEN proportion changes, averaged over 5 patient samples. With as many patients as beds,
+    equal thirds delivers 96.7\%, the real 7:25:67 mix 86\%, and single-triage cohorts 63--67\%, because each
+    triage can use only its own bed type. With twice as many patients, mixed cohorts fill all 30 beds while
+    all-RED or all-YELLOW stop at the 19 monitored beds.
+  \item \textbf{Computation.} 26{,}531 dispatch MILPs, all OPTIMAL with zero gaps. Optimality applies to
+    each single dispatch, not to the incident.
 \end{itemize}
 
 \section*{References}

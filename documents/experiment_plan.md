@@ -4,9 +4,12 @@ Status 2026-12-08: all 40 runs completed and audited PASS. E5 (deterioration spe
 saved stage intervals ×0.5 and ×2 at 0.29/N49, 0.60/N49 and 0.60/N24, ×1 reusing existing runs) was
 added afterwards and also passed; run keys carry `_det050` / `_det200`.
 E6 (FAIR-contrast scenario `camden_yards_fair_contrast`, 8 runs, keys `fc_*`) shows FAIR and NORMAL
-diverging when the nearest trauma hospital has spare beds and ambulances are scarce. E1c (uneven bed
+diverging when the nearest trauma hospital has spare beds and ambulances are scarce. E7 (24 runs,
+keys `fc_split<even|near|twonear|far>_*`) holds that cohort's RED/YELLOW spaces at 84 and makes the
+split very uneven: the gap is largest when the nearest hospital holds the beds and vanishes when the
+farthest does. E1c (uneven bed
 availability, 24 runs: total ED spaces 0.75 / 1.0 / 1.5 × transport need, uniform vs three random
-per-hospital splits; keys `beds<ratio>_<uniform|r1-r3>_...`) also passed. Results and findings are in
+per-hospital splits; keys `beds<ratio>_<uniform|r1-r3>_...`) also passed. E8 (24 runs, keys `dist<profile>_*`) replays synthetic time-scaled hospital legs on `simulate_camden_yards_distance_edge` (profiles real / compressed ×0.1 / stretched ×6 / equal 15 min / inverted / trauma_far ×6, at 49 and 12 ambulances). E9 (18 runs, keys `all<red|yellow|green>_pool<050|100|200>_*`) uses 60-patient single-triage scenarios `simulate_camden_yards_all_<red|yellow|green>` with compatible beds at 0.5 / 1 / 2 × need and 12 ambulances; `reporting/optimality_check.py` compares each run with incident-level bounds and re-derives every decision's lexicographic optimum. E11 (150 runs, keys `mix<red|yellow|green|real|thirds>_r<1-5>_*`) changes only the triage mix on 75 scenarios under `simulate_camden_yards_triage_mix/` (same 30 usable beds at fraction 0.075, 12 ambulances, N = 15 / 30 / 60, 5 common-random-number patient samples per cell); `reporting/triage_mix_summary.py` averages over samples with 95% CIs. All 332 matrix runs PASS. Results and findings are in
 `documents/experiment_results.md`; comparison tables are in `dynamic_mci/results/final_report_experiments/`.
 
 Drafted 2026-12-07; runs start from branch `clean` (`origin/clean` at `aebf979` plus the local `.gitignore` commit `f0fb903`).
