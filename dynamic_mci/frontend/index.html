@@ -176,10 +176,11 @@ body.resizing{cursor:col-resize;user-select:none}
   </div>
 
   <select id="scenarioSelect">
-    <option value="camden_yards">
-      Camden Yards
+    <option value="camden_yards_dynamic">
+      Dynamic 300 (baseline)
     </option>
   </select>
+  <div class="small" id="scenarioInfo" style="margin-top:6px"></div>
 
   <div class="row">
     <label for="scenarioTable">
@@ -238,6 +239,8 @@ body.resizing{cursor:col-resize;user-select:none}
 <!-- ================= Simulation ================= -->
 <div class="pane on" id="pane-sim">
 <section class="section"><h2>Simulation playback</h2>
+<div class="row"><label>Scenario</label><b id="simScenarioName" style="font-size:13px;text-align:right">Loading…</b></div>
+<div class="small" id="simScenarioInfo" style="margin:-6px 0 4px"></div>
 <div class="row"><label for="simulationMode">Simulation mode</label></div>
 <select id="simulationMode"><option value="static">Static baseline</option><option value="dynamic" selected>Dynamic Gurobi + rolling triage</option></select>
 <div class="row"><label for="simCurve">Survival curve (scoring only)</label><select id="simCurve" style="width:140px"><option value="optimistic">Optimistic</option><option value="moderate" selected>Moderate</option><option value="pessimistic">Pessimistic</option></select></div>
@@ -562,6 +565,43 @@ function scenarioMessage(message) {
 }
 
 
+// Scenarios shown in the dashboard, in display order. Labels follow the scenario folder names in
+// data/scenarios/; details give the final-report setting key (setting_key() in
+// experiments/run_final_report_matrix.py) that a dashboard run of the scenario's own config matches
+// (NORMAL policy). Scenario folders not listed here stay on disk but are hidden from the dropdown.
+const REPORT_GROUP = "Final report scenarios";
+const EARLIER_GROUP = "Earlier scenarios (not in final report)";
+const DASHBOARD_SCENARIOS = [
+  {id: "camden_yards_dynamic", group: REPORT_GROUP, label: "Dynamic 300 (baseline)",
+   details: "Report baseline frac029_N49_req00_P300 · 49 ambulances · 3 fire/EMS units · ED capacity 0.29"},
+  {id: "camden_yards_dynamic_1000", group: REPORT_GROUP, label: "Dynamic 1000",
+   details: "Report E4 frac029_N49_req00_P1000 · baseline resources · first 300 patients = Dynamic 300"},
+  {id: "camden_yards_fair_contrast", group: REPORT_GROUP, label: "FAIR contrast",
+   details: "Report E6 fc_frac100_N12_req00_P70 · 25 RED + 45 YELLOW · 12 ambulances · ED capacity 1.0"},
+  {id: "camden_yards_gold", group: EARLIER_GROUP, label: "Gold 1000",
+   details: "12 ambulances · 1 fire/EMS unit · fixed deterioration G 90 / Y 45 / R 30 min · 999 beds per hospital"},
+  {id: "camden_yards_gold_300_slower", group: EARLIER_GROUP, label: "Gold 300 slower",
+   details: "12 ambulances · 1 fire/EMS unit · fixed deterioration G 360 / Y 180 / R 30 min · 999 beds per hospital"},
+  {id: "camden_yards_gold_300_slower_3fire", group: EARLIER_GROUP, label: "Gold 300 slower, 3 fire",
+   details: "12 ambulances · 3 fire/EMS units · fixed deterioration G 360 / Y 180 / R 30 min · 999 beds per hospital"},
+  {id: "camden_yards_multi_unit", group: EARLIER_GROUP, label: "Multi-unit test",
+   details: "4 patients (one per triage color) · 12 ambulances · 4 fire/EMS units · 999 beds per hospital"},
+];
+
+function dashboardScenario(id) {
+  return DASHBOARD_SCENARIOS.find(s => s.id === id)
+    || {id, label: id.replaceAll("_", " "), details: ""};
+}
+
+// Show the loaded scenario in the Scenario tab, the Simulation tab and the map title.
+function showActiveScenario() {
+  const s = dashboardScenario(activeScenario?.scenario_id || scenarioSelect.value);
+  $("scenarioInfo").textContent = s.details;
+  $("simScenarioName").textContent = s.label;
+  $("simScenarioInfo").textContent = s.details;
+  $("mapSubtitle").textContent = "Scenario: " + s.label;
+}
+
 async function loadScenarioList() {
   const response = await fetch("/api/scenarios");
 
@@ -572,20 +612,25 @@ async function loadScenarioList() {
   const data = await response.json();
   scenarioSelect.replaceChildren();
 
-  for (const id of data.scenarios) {
+  const available = new Set(data.scenarios);
+  const shown = DASHBOARD_SCENARIOS.filter(s => available.has(s.id));
+
+  let group = null;
+  for (const s of shown) {
+    if (!group || group.label !== s.group) {
+      group = document.createElement("optgroup");
+      group.label = s.group;
+      scenarioSelect.appendChild(group);
+    }
     const option = document.createElement("option");
-    option.value = id;
-    option.textContent = id.replaceAll("_", " ");
-    scenarioSelect.appendChild(option);
+    option.value = s.id;
+    option.textContent = s.label;
+    option.title = s.details;
+    group.appendChild(option);
   }
 
-  if (data.scenarios.includes("camden_yards_dynamic")) {
-    scenarioSelect.value = "camden_yards_dynamic";
-  } else if (data.scenarios.includes("camden_yards")) {
-    scenarioSelect.value = "camden_yards";
-  }
-
-  if (data.scenarios.length > 0) {
+  if (shown.length > 0) {
+    scenarioSelect.value = shown[0].id;
     await loadSelectedScenario();
   }
 }
@@ -604,6 +649,7 @@ async function loadSelectedScenario() {
 
   activeScenario = await response.json();
   scenarioDirty = false;
+  showActiveScenario();
   // Default the run horizon to the scenario's own (capped at the API's 1440 min).
   const hz = Number(activeScenario.config?.simulation_horizon_min);
   $('simHorizon').value = Number.isFinite(hz) && hz > 0 ? Math.min(1440, hz) : 240;
