@@ -38,14 +38,33 @@ from simulation.treatment_spaces import capacity_inputs
 SOURCE = BASE / 'data/scenarios/camden_yards_dynamic'
 SOURCE_1000 = BASE / 'data/scenarios/camden_yards_dynamic_1000'  # experiments/build_cohort_1000.py
 SOURCE_FAIR_CONTRAST = BASE / 'data/scenarios/camden_yards_fair_contrast'  # experiments/build_fair_contrast.py
+# experiments/build_green_hold_cohorts.py; value: (source folder, run-key prefix)
+GREEN_HOLD_COHORTS = {'green_only': (BASE / 'data/scenarios/camden_yards_green_only', 'go_'),
+                      'green_late_red': (BASE / 'data/scenarios/camden_yards_green_late_red', 'glr_')}
+SOURCE_DISTANCE_EDGE = BASE / 'data/scenarios/simulate_camden_yards_distance_edge'  # experiments/build_distance_edge.py
 
 
 def source_for(setting):
     """The 300-patient active scenario, or its separate 1,000-patient extension."""
     if setting.get('cohort') == 'fair_contrast':
         return SOURCE_FAIR_CONTRAST
+    if setting.get('cohort') in GREEN_HOLD_COHORTS:
+        return GREEN_HOLD_COHORTS[setting['cohort']][0]
+    if setting.get('cohort') == 'triage_mix':
+        return BASE / f"data/scenarios/simulate_camden_yards_triage_mix/{setting['mix']}_P{setting['patients']}_r{setting['replicate']}"
+    if setting.get('cohort') in SINGLE_TRIAGE:
+        return BASE / f"data/scenarios/simulate_camden_yards_{setting['cohort']}"
+    if setting.get('distance') is not None:
+        return SOURCE_DISTANCE_EDGE
     return SOURCE if setting['patients'] <= 300 else SOURCE_1000
 ROUTE_CACHE = 'data/route_cache/camden_yards_valhalla_routes.json'
+
+
+def route_file(setting):
+    """E8 replays a synthetic, time-scaled copy of the recorded cache; every other run the cache."""
+    if setting.get('distance') is not None:
+        return f"data/route_cache/simulate_distance_edge/{setting['distance']}.json"
+    return ROUTE_CACHE
 DEFAULT_RESULTS = BASE / 'results/final_report_experiments'
 CONTROLS = BASE / 'outputs/final_report_controls'
 POLICIES = ('NORMAL', 'FAIR')
@@ -95,20 +114,85 @@ def bed_fractions(hospitals, target, draw):
     return {h: str(f) for h, f in best[0].items()}, best[1]
 
 
+# E7: very uneven monitored (RED/YELLOW) space among the four trauma-eligible services, urgent-only
+# cohort. Every profile holds 84 spaces (1.2 x the 70 patients) so total beds never bind; only
+# where they sit changes. Drive times from the MCI: H001 4.2, H002 12.1, H006 17.7, H003 19.2 min.
+# Other hospitals keep the setting's fraction (they cannot take RED/YELLOW).
+BED_SPLITS = {
+    'even': {'H001': 21, 'H002': 21, 'H006': 21, 'H003': 21},
+    'near': {'H001': 72, 'H002': 4, 'H006': 4, 'H003': 4},    # nearest holds 86%
+    'twonear': {'H001': 40, 'H002': 40, 'H006': 2, 'H003': 2},  # two closest split it
+    'far': {'H001': 4, 'H002': 4, 'H006': 4, 'H003': 72},     # farthest holds 86%
+}
+
+
+def split_fractions(hospitals, counts, column='ed_monitored_spaces'):
+    """Smallest 4-decimal fraction per hospital whose floored pool (column) equals the count."""
+    from decimal import Decimal, ROUND_CEILING
+    from simulation.treatment_spaces import estimate
+    spaces = {h['hospital_id']: h[column] for h in hospitals}
+    out = {}
+    for hid, n in counts.items():
+        f = min(Decimal(1), (Decimal(n) / Decimal(spaces[hid])).quantize(Decimal('0.0001'), rounding=ROUND_CEILING))
+        assert estimate(spaces[hid], f) == n, (hid, n, f)
+        out[hid] = str(f)
+    return out
+
+
+# E9: single-triage cohorts (experiments/build_simulate_single_triage.py), 60 patients, 12 ambulances.
+# The compatible pool (monitored spaces at RED/YELLOW-eligible services, or non-monitored spaces at
+# GREEN-eligible EDs) is set to pool_ratio x 60, split across eligible hospitals in proportion to
+# their published spaces (largest remainder). Below 1: beds bind; above 1: ambulances bind.
+SINGLE_TRIAGE = {'all_red': 'RED', 'all_yellow': 'YELLOW', 'all_green': 'GREEN'}
+E14_SETTINGS = [dict(fraction=f, ambulances=n) for f in (0.29, 0.60) for n in (12, 49)] + [
+    dict(cohort='fair_contrast', patients=70, fraction=1.0, ambulances=12, bed_split='near'),
+    dict(cohort='green_late_red', patients=200, fraction=1.0, ambulances=12)]
+
+
+def pool_counts(hospitals, triage, target):
+    from simulation.treatment_spaces import designation_allowed
+    column = 'ed_non_monitored_spaces' if triage == 'GREEN' else 'ed_monitored_spaces'
+    eligible = {h['hospital_id']: int(h[column]) for h in hospitals
+                if designation_allowed(triage, h) and int(h[column]) > 0}
+    total = sum(eligible.values())
+    assert target <= total, (triage, target, total)
+    raw = {h: target * n / total for h, n in eligible.items()}
+    counts = {h: int(v) for h, v in raw.items()}
+    for h in sorted(raw, key=lambda h: (-(raw[h] - counts[h]), h))[:target - sum(counts.values())]:
+        counts[h] += 1
+    assert sum(counts.values()) == target
+    return counts, column
+
+
 def setting_key(s):
-    if s.get('bed_ratio') is not None:
+    if s.get('cohort') == 'triage_mix':
+        lead = f"mix{s['mix']}_r{s['replicate']}"
+    elif s.get('pool_ratio') is not None:
+        lead = f"{s['cohort'].replace('_', '')}_pool{int(round(s['pool_ratio'] * 100)):03d}"
+    elif s.get('bed_split') is not None:
+        lead = f"split{s['bed_split']}"
+    elif s.get('bed_ratio') is not None:
         draw = 'uniform' if s['bed_draw'] == 0 else f"r{s['bed_draw']}"
         lead = f"beds{int(round(s['bed_ratio'] * 100)):03d}_{draw}"
     else:
         lead = f"frac{int(round(s['fraction'] * 100)):03d}"
     if s.get('cohort') == 'fair_contrast':
         lead = 'fc_' + lead
+    elif s.get('cohort') in GREEN_HOLD_COHORTS:
+        lead = GREEN_HOLD_COHORTS[s['cohort']][1] + lead
+    if s.get('distance') is not None:
+        lead = f"dist{s['distance'].replace('_', '')}_" + lead
     parts = [lead, f"N{s['ambulances']:02d}",
              f"req{s['request_min']:02d}", f"P{s['patients']}"]
     if not s['green_hold']:
         parts.append('greenhold_off')
     if s['observation'] != 'NORMAL':
         parts.append(s['observation'].lower())
+    if s.get('rule') is not None:  # E14 rule baseline (no optimizer)
+        parts.append({'FCFS': 'rule_fcfs', 'PRIORITY_RANDOM_HOSPITAL': 'rule_randhosp'}[s['rule']]
+                     + (f"_s{s['rule_seed']}" if s.get('rule_seed') is not None else ''))
+    if s.get('release_min') not in (None, 120):  # E12: DELAYED release time other than the code default
+        parts.append(f"rel{int(s['release_min'])}")
     scale = s.get('deterioration_scale', 1.0)  # runs before E5 have no scale: x1
     if scale != 1.0:
         parts.append(f"det{int(round(scale * 100)):03d}")
@@ -131,13 +215,47 @@ def matrix():
         # binds and FAIR's alternation costs travel; 0.29 is the bed-limited control.
         'E6_fair_contrast': [s(cohort='fair_contrast', patients=70, fraction=f, ambulances=n)
                              for f, n in ((1.0, 6), (1.0, 12), (1.0, 24), (0.29, 12))],
+        'E7_fair_uneven_beds': [s(cohort='fair_contrast', patients=70, fraction=1.0, ambulances=n, bed_split=b)
+                                for b in BED_SPLITS for n in (6, 12, 24)],
+        # E8: synthetic hospital travel times on the active scenario (experiments/build_distance_edge.py).
+        'E8_distance_edge': [s(distance=d, ambulances=n)
+                             for d in ('real', 'compressed', 'stretched', 'equal', 'inverted', 'trauma_far')
+                             for n in (49, 12)],
+        'E9_single_triage': [s(cohort=c, patients=60, fraction=1.0, ambulances=12, pool_ratio=r)
+                             for c in SINGLE_TRIAGE for r in (0.5, 1.0, 2.0)],
+        # GREEN hold on vs off where it can bind: 200 GREEN only (cost), or 190 GREEN with the
+        # 10 RED patients triaged last (intended benefit). All published beds, so beds never bind.
+        'E10_green_hold': [s(cohort=c, patients=200, fraction=1.0, ambulances=n, green_hold=h)
+                           for c in GREEN_HOLD_COHORTS for n in (6, 12, 24, 49) for h in (True, False)],
+        # E11: only the RED/YELLOW/GREEN mix changes (experiments/build_simulate_triage_mix.py). Same
+        # beds everywhere (fraction 0.075 = 30 usable spaces), 12 ambulances; N = 15/30/60 is half, equal
+        # to and double the usable beds; 5 replicate patient samples per cell (common random numbers).
+        'E11_triage_mix': [s(cohort='triage_mix', mix=m, patients=n, replicate=k, fraction=0.075, ambulances=12)
+                           for m in ('red', 'yellow', 'green', 'real', 'thirds') for n in (15, 30, 60)
+                           for k in range(1, 6)],
+        # E12: DELAYED observation where it can matter (beds 0.60, fewer ambulances); release at 120
+        # (code default) or 240 min. NORMAL-observation rows reuse the E2 runs.
+        'E12_delayed_observation': [s(fraction=0.60, ambulances=n, observation=o, release_min=r)
+                                    for n in (12, 24, 49)
+                                    for o, r in (('NORMAL', None), ('DELAYED', 120), ('DELAYED', 240))],
+        # E13: severe understaffing with the 'no delivery until all assessed' rule: E10's 200-GREEN cohort
+        # (the GREEN hold then holds every patient) at 2 ambulances, hold on vs off.
+        'E13_understaff_hold': [s(cohort='green_only', patients=200, fraction=1.0, ambulances=2, green_hold=h)
+                                for h in (True, False)],
+        # E14: rule baselines without the optimizer, NORMAL only. FCFS ignores triage; random-hospital
+        # keeps the patient priority but ignores distance (3 seeds). Reference rows (no rule) reuse the
+        # existing optimizer runs of E2, E7 and E10.
+        'E14_rule_baselines': [s(rule=r, rule_seed=k, **b) for b in E14_SETTINGS
+                               for r, k in (('FCFS', None), ('PRIORITY_RANDOM_HOSPITAL', 1),
+                                            ('PRIORITY_RANDOM_HOSPITAL', 2), ('PRIORITY_RANDOM_HOSPITAL', 3))]
+                              + [s(**b) for b in E14_SETTINGS],
         'E5_deterioration': [s(fraction=f, ambulances=n, deterioration_scale=d)
                              for f, n in ((0.29, 49), (0.60, 49), (0.60, 24)) for d in (0.5, 1.0, 2.0)],
     }
     runs = {}
     for name, settings in experiments.items():
         for setting in settings:
-            for policy in POLICIES:
+            for policy in (('NORMAL',) if setting.get('rule') else POLICIES):
                 key = f'{setting_key(setting)}_{policy.lower()}'
                 runs.setdefault(key, {'key': key, 'policy': policy, 'setting': setting, 'experiments': []})
                 runs[key]['experiments'].append(name)
@@ -177,7 +295,13 @@ def prepare(spec, batch):
                                                 'PRIVATE_DEPOT': setting['request_min']},
                  'optimization_mode': 'SEQUENTIAL_DISPATCH', 'gurobi_mip_gap': 0.0, 'gurobi_mip_gap_abs': 0.0,
                  'gurobi_reporting_enabled': True, 'simulation_horizon_min': 1440,
-                 'routing_mode': 'REPLAY', 'route_replay_file': ROUTE_CACHE}
+                 'routing_mode': 'REPLAY', 'route_replay_file': route_file(setting)}
+    if setting.get('rule') is not None:
+        effective['dispatch_rule'] = setting['rule']
+        if setting.get('rule_seed') is not None:
+            effective['dispatch_rule_seed'] = setting['rule_seed']
+    if setting.get('release_min') is not None:
+        effective['optimizer_observation_release_min'] = float(setting['release_min'])
     scale = setting.get('deterioration_scale', 1.0)
     if scale != 1.0:
         # E5: every saved stage interval (and its bounds/fallbacks) times the same factor. The
@@ -214,6 +338,25 @@ def prepare(spec, batch):
                        'transport_need': transport_need, 'target_total_spaces': target,
                        'achieved_total_spaces': achieved, 'hospital_availability_fractions': fractions,
                        'note': 'Total covers both pools at all 14 hospitals; compatibility rules decide how much is usable.'}
+    if setting.get('bed_split') is not None:
+        counts = BED_SPLITS[setting['bed_split']]
+        fractions = split_fractions(hospitals, counts)
+        effective['hospital_availability_fractions'] = fractions
+        bed_profile = {'bed_split': setting['bed_split'], 'monitored_spaces_by_trauma_service': counts,
+                       'total_trauma_monitored': sum(counts.values()), 'hospital_availability_fractions': fractions,
+                       'note': 'E7: only the four RED/YELLOW-eligible services are set; the fraction also '
+                               'floors their non-monitored pool, which this urgent-only cohort never uses.'}
+    if setting.get('pool_ratio') is not None:
+        triage = SINGLE_TRIAGE[setting['cohort']]
+        target = round(setting['pool_ratio'] * setting['patients'])
+        counts, column = pool_counts(hospitals, triage, target)
+        fractions = split_fractions(hospitals, counts, column)
+        effective['hospital_availability_fractions'] = fractions
+        bed_profile = {'cohort_triage': triage, 'pool_ratio': setting['pool_ratio'], 'pool_column': column,
+                       'target_compatible_spaces': target, 'compatible_spaces_by_hospital': counts,
+                       'hospital_availability_fractions': fractions,
+                       'note': 'E9: compatible pool only; each fraction also floors the other pool, which '
+                               'this single-triage cohort never uses. Ineligible hospitals keep the setting fraction.'}
     # Recompute both ED pools for this fraction; the code rejects a mismatch at run time.
     rows, issues = calculate(hospitals, effective)
     fields = list(hospitals[0])
@@ -238,6 +381,7 @@ def prepare(spec, batch):
         'green_hold_enabled': setting['green_hold'],
         'simulation_horizon_min': 1440,
         'deterioration_scale': scale,
+        'urgent_triaged_last': setting.get('cohort') == 'green_late_red',
         'hospital_availability_fractions': effective.get('hospital_availability_fractions', {}),
         'mci_availability_fraction': str(setting['fraction']),
         'patients': len(selected['patients.csv']),
@@ -261,9 +405,12 @@ def prepare(spec, batch):
         'audit_expectations': expectations, 'bed_profile': bed_profile,
         'initial_capacity_by_space': {h: c for h, c in capacity.items()},
         'capacity_preparation_issues': issues,
-        'routing': {'routing_mode': 'REPLAY', 'route_replay_file': ROUTE_CACHE,
-                    'route_replay_sha256': sha(BASE / ROUTE_CACHE),
-                    'note': 'Routes replayed from recorded Valhalla answers; no live Valhalla call.'},
+        'routing': {'routing_mode': 'REPLAY', 'route_replay_file': route_file(setting),
+                    'route_replay_sha256': sha(BASE / route_file(setting)),
+                    'note': ('Synthetic distance profile: recorded Valhalla routes with hospital legs time-scaled '
+                             '(experiments/build_distance_edge.py); no live Valhalla call.')
+                            if setting.get('distance') is not None else
+                            'Routes replayed from recorded Valhalla answers; no live Valhalla call.'},
         'gurobi_version': gurobi_version(),
         'parent_checkpoint': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=BASE, text=True).strip(),
         'working_tree_has_uncommitted_changes': bool(subprocess.check_output(

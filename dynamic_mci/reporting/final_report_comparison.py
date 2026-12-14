@@ -60,7 +60,10 @@ def metrics(run_dir):
            'private_request_min': setting['request_min'], 'patients_requested': setting['patients'],
            'green_hold': setting['green_hold'], 'optimizer_observation': setting['observation'],
            'deterioration_scale': setting.get('deterioration_scale', 1.0),
-           'bed_ratio': setting.get('bed_ratio'), 'bed_draw': setting.get('bed_draw')}
+           'bed_ratio': setting.get('bed_ratio'), 'bed_draw': setting.get('bed_draw'), 'bed_split': setting.get('bed_split'),
+           'distance_profile': setting.get('distance')}
+    if config.get('dispatch_rule'):  # E14 rule baselines only, so earlier tables keep their columns
+        row.update(dispatch_rule=config['dispatch_rule'], dispatch_rule_seed=setting.get('rule_seed'))
     # Usable vs total initial capacity, and how unevenly it is spread (E1c).
     from simulation.treatment_spaces import designation_allowed
     snap = {h['hospital_id']: h for h in read_csv(run_dir / 'scenario_snapshot' / 'hospitals.csv')}
@@ -73,6 +76,7 @@ def metrics(run_dir):
     caps = [int(h['available_monitored_beds']) + int(h['available_non_monitored_beds']) for h in snap.values()]
     row['hospital_capacity_cv'] = statistics.pstdev(caps) / statistics.fmean(caps) if sum(caps) else None
     row['hospital_capacity_by_id'] = json.dumps({k: int(h['available_monitored_beds']) + int(h['available_non_monitored_beds']) for k, h in sorted(snap.items())})
+    row['monitored_capacity_by_id'] = json.dumps({k: int(h['available_monitored_beds']) for k, h in sorted(snap.items())})
     # A. Patient outcomes
     row.update(delivered=s['delivered'], expectant=s['expectant'], initially_black=s['initially_black'],
                deteriorated_to_black=s['newly_deteriorated_to_black'], unserved=s['unserved_or_in_transport'])
@@ -209,8 +213,12 @@ def build(results_root):
              'observed last delivery and is read together with the delivered, expectant and unserved counts.', '',
              '| Experiment | Runs found | Runs planned |', '| --- | ---: | ---: |']
     for name, settings in experiments.items():
-        keys = [f'{setting_key(s)}_{p.lower()}' for s in settings for p in ('NORMAL', 'FAIR')]
+        keys = [f'{setting_key(s)}_{p.lower()}' for s in settings
+                for p in (('NORMAL',) if s.get('rule') else ('NORMAL', 'FAIR'))]  # rule baselines: NORMAL only
         rows = [found[k] for k in keys if k in found]
+        if any(s.get('rule') for s in settings):  # label the optimizer reference rows in E14
+            rows = [{**r, 'dispatch_rule': r.get('dispatch_rule', 'GUROBI'),
+                     'dispatch_rule_seed': r.get('dispatch_rule_seed')} for r in rows]
         index.append(f'| [{name}]({name}/comparison.csv) | {len(rows)} | {len(keys)} |')
         if not rows:
             continue

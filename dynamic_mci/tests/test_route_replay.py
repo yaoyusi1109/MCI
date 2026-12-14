@@ -34,6 +34,22 @@ class RouteReplayTests(unittest.TestCase):
         self.assertNotIn('why', route)
         self.assertNotIn('vertex_minutes', route)
 
+    def test_synthetic_distance_profile_is_labelled_and_scaled(self):
+        route_replay.configure({'routing_mode': 'REPLAY',
+                                'route_replay_file': 'data/route_cache/simulate_distance_edge/stretched.json'})
+        synthetic = json.loads((BASE / 'data/route_cache/simulate_distance_edge/stretched.json').read_text(encoding='utf-8'))
+        by_id = {e['route_id']: e for e in self.data['routes']}
+        scaled = set(synthetic['synthetic_profile']['scaled_route_ids'])
+        self.assertEqual(len(scaled), 28)
+        for entry in synthetic['routes']:
+            route = get_route(tuple(entry['origin']), tuple(entry['destination']))
+            if entry['route_id'] in scaled:
+                self.assertEqual(route['routing_provider'], 'SYNTHETIC_SCALED_REPLAY')
+                self.assertAlmostEqual(route['travel_minutes'], 6 * by_id[entry['route_id']]['travel_minutes'])
+            else:
+                self.assertEqual(route['routing_provider'], route_replay.PROVIDER)
+                self.assertEqual(route['travel_minutes'], by_id[entry['route_id']]['travel_minutes'])
+
     def test_unrecorded_pair_is_refused(self):
         with self.assertRaises(route_replay.RouteReplayError):
             get_route((39.0, -76.0), (39.1, -76.1))

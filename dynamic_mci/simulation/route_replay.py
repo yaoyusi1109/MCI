@@ -75,7 +75,7 @@ def get(origin, destination, explain, exclusions):
     route = {'travel_minutes': float(entry['travel_minutes']),
              'distance_miles': float(entry['distance_miles']),
              'coordinates': copy.deepcopy(entry['coordinates']),
-             'routing_provider': PROVIDER}
+             'routing_provider': entry.get('routing_provider', PROVIDER)}  # derived caches label their own routes
     if not explain:
         return route
     if entry.get('vertex_minutes') is not None:

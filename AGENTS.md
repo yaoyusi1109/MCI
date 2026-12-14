@@ -97,7 +97,7 @@ These priorities are a roadmap, not evidence that validation has already been co
 - Do not implement rolling-horizon optimization.
 - Do not generate synthetic resource inventory. The user approved 1,000 synthetic patients with the proposed deterioration/stabilization assumptions and authorized the specific Dynamic resource/configuration updates described above.
 - Do not access, expose, copy into artifacts or commit Gurobi license credentials.
-- Do not push to `main` or `clean`.
+- Do not push to `main`. Normal (non-force) pushes of the `clean` branch to `origin/clean` are allowed (user approval, 2026-12-08). Never force-push `clean`.
 - Do not commit or push any changes without explicit user approval.
 - Keep changes scoped to the authorized task and run appropriate validation for code changes. Preserve the sequential regression baseline and identify any deviations explicitly.
 

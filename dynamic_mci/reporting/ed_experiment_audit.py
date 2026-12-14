@@ -102,7 +102,8 @@ def fair_decision_audit(decisions,hospitals,compatible):
             nearest is not None and d.get('fair_pre_policy_nearest_hospital_id')==nearest
             and close(d.get('fair_nearest_feasible_outbound_min'),nearest_time)
             and close(d.get('selected_outbound_travel_min'),actual_time)
-            and close(d.get('fair_additional_outbound_travel_min'),extra)
+            # Recorded as a FAIR effect only; a NORMAL rule baseline may pick a farther hospital.
+            and close(d.get('fair_additional_outbound_travel_min'),extra if policy=='FAIR' else 0.0)
             and bool(d.get('fair_assignment_affected'))==affected
             and bool(d.get('fair_destination_affected_for_selected_patient'))==destination_affected
             and (d.get('fair_normal_snapshot_patient_id'),d.get('fair_normal_snapshot_hospital_id'),
@@ -338,7 +339,23 @@ def create(directory,expected=None):
         check('green_hold_disabled_never_activates',not events['GREEN_HOLD_ACTIVATED'] and not releases)
     tasks={(e['personnel_id'],e['patient_id'],e['start_min'],e['end_min']) for e in r['staff_timeline'] if e['role']=='TRIAGING'}
     check('initial_triage_tasks_match_executed_completion',all((a['personnel_id'],a['patient_id'],a['triage_start_min'],a['triage_complete_min']) in tasks for a in triage['assessments']))
-    check('urgent_transports_before_initial_triage_complete',any(e['time_min']<completion and e['optimizer_known_triage'] in ('RED','YELLOW') for e in commits))
+    if E.get('urgent_triaged_last'):
+        # E10 late-RED cohort: urgent patients are triaged last by design, so an urgent commit before
+        # completion is not guaranteed (whether one happens is the measured outcome). Check instead
+        # that the design held (every urgent initial triage completes after every GREEN one starts
+        # and no earlier than any GREEN completes) and that no urgent patient is committed before
+        # its own executed triage.
+        done={a['patient_id']:a for a in triage['assessments']}
+        urgent_done=[a['triage_complete_min'] for a in done.values() if a['triage'] in ('RED','YELLOW')]
+        green_done=[a['triage_complete_min'] for a in done.values() if a['triage']=='GREEN']
+        check('urgent_triaged_last_and_committed_after_own_triage',bool(urgent_done) and min(urgent_done)>=max(green_done)-EPS
+              and all(e['time_min']>=done[e['patient_id']]['triage_complete_min']-EPS for e in commits if e['optimizer_known_triage'] in ('RED','YELLOW')))
+    elif any(str(p['triage']).upper() in ('RED','YELLOW') for p in source_patients):
+        check('urgent_transports_before_initial_triage_complete',any(e['time_min']<completion and e['optimizer_known_triage'] in ('RED','YELLOW') for e in commits))
+    else:
+        # Cohort with no initial RED/YELLOW (E9 all-GREEN): nothing urgent exists before triage
+        # completes (GREEN deterioration takes hours), so no urgent commit may precede completion.
+        check('urgent_transports_before_initial_triage_complete',not any(e['time_min']<completion and e['optimizer_known_triage'] in ('RED','YELLOW') for e in commits))
     check('independent_preview_not_used',stages.get('preview_supplied_to_integrated_scheduler',False) is False)
     check('initial_travel_and_mobilization_not_double_counted',all(close(x['arrival_min'],x['request_min']+x['mobilization_delay_min']+x['travel_minutes']) for x in responses.values())
           and sum(x['prepositioned'] and x['arrival_min']==x['travel_minutes']==0 for x in responses.values())==E['prepositioned_ambulances'])
@@ -367,7 +384,11 @@ def create(directory,expected=None):
     check('native_solver_status_and_exports',native_ok and len(native)==len(decisions))
     check('zero_relative_and_absolute_mip_gaps_recorded',all(d.get('mip_gap_configured')==d.get('mip_gap_abs_configured')==0.0 for d in [*decisions,*native]))
     actual_solves=[d for d in decisions if 'solver_runtime_sec' in d]
-    check('actual_solver_terminations_optimal',bool(actual_solves) and all(d['optimizer_status']=='OPTIMAL' for d in actual_solves))
+    if config.get('dispatch_rule','GUROBI')=='GUROBI':
+        check('actual_solver_terminations_optimal',bool(actual_solves) and all(d['optimizer_status']=='OPTIMAL' for d in actual_solves))
+    else:  # rule baseline: no optimizer runs; every committed decision must come from the rule
+        check('rule_baseline_decisions_only',not actual_solves and any(d['optimizer_status']=='RULE' for d in decisions)
+              and all(d['optimizer_status'] in ('RULE','NO_FEASIBLE_PAIR') and d.get('dispatch_rule')==config['dispatch_rule'] for d in decisions))
     check('four_objective_values_recorded',all(set(d.get('objective_values',{}))=={'triage_priority','waiting_time','travel_time','deterministic_tiebreak'} for d in actual_solves))
     route_files=[out/'routing/route_matrix_current.json',*sorted((out/'routing/history').glob('route_matrix_v*.json'))]
     route_payloads=[json.loads(p.read_text()) for p in route_files]

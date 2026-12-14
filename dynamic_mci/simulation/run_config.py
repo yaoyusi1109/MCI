@@ -65,6 +65,11 @@ def load_config(scenario):
         raise ValueError('REPLAY routing requires route_replay_file')
     if config['optimization_mode'] != 'SEQUENTIAL_DISPATCH':
         raise ValueError('Only SEQUENTIAL_DISPATCH is implemented in this checkpoint')
+    # Optional rule-based baseline (simulation/gurobi_dispatch.py); absent means GUROBI.
+    if config.get('dispatch_rule','GUROBI') not in ('GUROBI','FCFS','PRIORITY_RANDOM_HOSPITAL'):
+        raise ValueError('dispatch_rule must be GUROBI, FCFS or PRIORITY_RANDOM_HOSPITAL')
+    if 'dispatch_rule_seed' in config and type(config['dispatch_rule_seed']) is not int:
+        raise ValueError('dispatch_rule_seed must be an integer')
     validate_stage_intervals(config.get('deterioration_minutes_by_triage'))
     validate_randomization(config.get('deterioration_randomization'))
     return config

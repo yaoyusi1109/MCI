@@ -67,6 +67,32 @@ spec = {
         ('Delivered by initial R / Y', lambda r: f"{r['delivered_initial_RED']} / {r['delivered_initial_YELLOW']}"),
         ('Deliveries by hospital', lambda r: ', '.join(f'{k} {v}' for k, v in json.loads(r['hospital_loads']).items()))],
         lambda r: (-float(r['availability_fraction']), int(r['ambulances_selected']), r['policy'] == 'FAIR')),
+    'E7_fair_uneven_beds': ('E7. FAIR vs NORMAL under very uneven trauma beds (70 urgent patients; 84 RED/YELLOW spaces in every profile)', [
+        ('Bed split', lambda r: r['bed_split']),
+        ('Spaces H001 / H002 / H006 / H003', lambda r: ' / '.join(str(json.loads(r['monitored_capacity_by_id'])[h]) for h in ('H001', 'H002', 'H006', 'H003'))),
+        ('Ambulances', C('ambulances_selected')),
+        ('Delivered by initial R / Y', lambda r: f"{r['delivered_initial_RED']} / {r['delivered_initial_YELLOW']}"),
+        ('Deliveries by hospital', lambda r: ', '.join(f'{k} {v}' for k, v in json.loads(r['hospital_loads']).items()))],
+        lambda r: (['even', 'near', 'twonear', 'far'].index(r['bed_split']), int(r['ambulances_selected']), r['policy'] == 'FAIR')),
+    'E8_distance_edge': ('E8. Synthetic hospital distances (300 patients, capacity 0.29; hospital legs time-scaled)', [
+        ('Distance profile', lambda r: r['distance_profile']), ('Ambulances', C('ambulances_selected')),
+        ('Delivered by initial R / Y / G', lambda r: ' / '.join(f(r.get(f'delivered_initial_{t}'), 0) for t in ('RED', 'YELLOW', 'GREEN'))),
+        ('Deliveries by hospital', lambda r: ', '.join(f'{k} {v}' for k, v in json.loads(r['hospital_loads']).items()))],
+        lambda r: (['real', 'compressed', 'stretched', 'equal', 'inverted', 'trauma_far'].index(r['distance_profile']),
+                   -int(r['ambulances_selected']), r['policy'] == 'FAIR')),
+    'E9_single_triage': ('E9. Single-triage cohorts (60 patients, 12 ambulances; compatible beds = ratio x 60)', [
+        ('Cohort', lambda r: r['run_key'].split('_')[0].replace('all', 'all ')),
+        ('Beds ÷ need', lambda r: f"{int(r['run_key'].split('_')[1][4:]) / 100:g}"),
+        ('Delivered by initial R / Y / G', lambda r: ' / '.join(f(r.get(f'delivered_initial_{t}'), 0) for t in ('RED', 'YELLOW', 'GREEN'))),
+        ('Deliveries by hospital', lambda r: ', '.join(f'{k} {v}' for k, v in json.loads(r['hospital_loads']).items()))],
+        lambda r: (['allred', 'allyellow', 'allgreen'].index(r['run_key'].split('_')[0]), r['run_key'].split('_')[1], r['policy'] == 'FAIR')),
+    'E10_green_hold': ('E10. GREEN hold on vs off where it can bind (200 patients, all published beds)', [
+        ('Cohort', lambda r: '200 GREEN' if r['setting_key'].startswith('go_') else '190 GREEN + 10 RED triaged last'),
+        ('Ambulances', C('ambulances_selected')),
+        ('GREEN hold', lambda r: 'on' if str(r['green_hold']) == 'True' else 'off'),
+        ('Initial triage done (min)', C('initial_triage_completion_min', 2)),
+        ('Delivered by initial R / G', lambda r: f"{f(r.get('delivered_initial_RED'), 0)} / {f(r.get('delivered_initial_GREEN'), 0)}")],
+        lambda r: (r['setting_key'].startswith('glr_'), int(r['ambulances_selected']), str(r['green_hold']) != 'True', r['policy'] == 'FAIR')),
     'E5_deterioration': ('E5. Deterioration speed (all saved stage intervals × scale; ×1 = existing runs)', [
         ('Capacity fraction', C('availability_fraction', 2)), ('Ambulances', C('ambulances_selected')),
         ('Interval scale', lambda r: f"×{float(r.get('deterioration_scale') or 1):g}"),

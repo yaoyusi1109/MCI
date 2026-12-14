@@ -34,10 +34,17 @@ Runs
 - [x] E4 Robustness: GREEN hold off; DELAYED observation; 100 patients; 1,000 patients (8 runs)
 - [x] E1c Uneven bed availability: total ED spaces 0.75 / 1.0 / 1.5 × transport need (297), uniform split vs three random lognormal splits (24 runs)
 - [x] E6 FAIR-contrast scenario `camden_yards_fair_contrast` (25 RED + 45 YELLOW, fraction 1.0, N = 6 / 12 / 24, plus 0.29 control; 8 runs): FAIR delivers 5 fewer at N = 12
+- [x] E7 Very uneven trauma beds, FAIR vs NORMAL (70 urgent patients, 84 RED/YELLOW spaces split even / near-heavy 72-4-4-4 / two-near 40-40-2-2 / far-heavy 4-4-4-72, N = 6 / 12 / 24; 24 runs): largest gap when the nearest hospital holds the beds (FAIR 42 vs 48 at N = 12); identical when the farthest does
+- [x] E8 Synthetic hospital distances on `simulate_camden_yards_distance_edge` (6 profiles × N = 49 / 12; 24 runs): distance moves timing (last delivery 159–781 min at N = 49) but deliveries only when trips are very long (68 vs 133 at N = 12 stretched)
+- [x] E9 Single-triage cohorts (all RED / YELLOW / GREEN, 60 patients, beds 0.5 / 1 / 2 × need, N = 12; 18 runs) + `reporting/optimality_check.py`: every decision equals its lexicographic optimum; incident-level counts provably optimal for YELLOW 0.5× and GREEN ≥ 1×, RED within 2–3 of the deterioration bound; YELLOW ≥ 1× not provable without an exact offline benchmark (needs approval)
+- [x] E10 GREEN hold on vs off where it can bind (200 GREEN; 190 GREEN + 10 RED triaged last; all published beds; N = 6 / 12 / 24 / 49; 32 runs): hold costs at most ~4 min of mean GREEN delivery; with 12 ambulances it saves 8 of 10 late-found RED from becoming expectant
+- [x] E11 Triage mix only (all RED / all YELLOW / all GREEN / real 7:25:67 / thirds; same 30 usable beds = 19 monitored + 11 GREEN, 12 ambulances; N = 15 / 30 / 60; 5 patient samples per cell; 150 runs): at N = beds, thirds delivers 96.7%, real mix 86%, single-triage 63–67%: the mix must match the bed types
+- [x] E12 DELAYED observation at fraction 0.60, N = 12 / 24 / 49, release 120 / 240 min (12 new runs; NORMAL rows reuse E2): release 120 identical to NORMAL (≤ 11 category changes before 120 min); release 240 moves deliveries by ≤ 1. See `documents/failure_cases.md`
+- [x] E13 Severe understaffing with 'no delivery until all assessed' (200 GREEN, hold on/off, 2 ambulances; 4 runs): hold delivers 23 vs 27 and mean delivery +97 min; at ≥ 6 ambulances the rule costs ≤ 14 min
 - [x] E5 Deterioration speed: saved stage intervals ×0.5 and ×2 at (0.29, N49), (0.60, N49), (0.60, N24); ×1 reuses existing runs (12 new runs)
 
 Results
-- [x] All 84 runs audited PASS (59 checks each); 13,074 Gurobi solves, all OPTIMAL
+- [x] All 108 runs audited PASS (59 checks each); 14,137 Gurobi solves, all OPTIMAL
 - [x] Comparison tables: `dynamic_mci/results/final_report_experiments/<experiment>/comparison.csv|xlsx`, `paired_differences.csv`
 - [x] Findings and tables: `documents/experiment_results.md`; Results draft in `documents/final_report/final_report.tex`
 - [ ] Repeat the main comparisons over several random seeds (single-seed results cannot separate small effects from noise)

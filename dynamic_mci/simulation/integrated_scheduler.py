@@ -688,7 +688,8 @@ def run(scenario, triage_file=None, horizon=240.0, save=True, timed_closures=Non
                     optimizer_inputs, snapshot, compatible,
                     {hid: legs[hid][0]['travel_minutes'] for hid in legs},
                     aid, decision_time_min=t,
-                    config={k:config[k] for k in ('hospital_assignment_policy','gurobi_mip_gap','gurobi_mip_gap_abs','gurobi_reporting_enabled')},
+                    config={**{k:config[k] for k in ('hospital_assignment_policy','gurobi_mip_gap','gurobi_mip_gap_abs','gurobi_reporting_enabled')},
+                            **{k:config[k] for k in ('dispatch_rule','dispatch_rule_seed') if k in config}},
                     last_hospital=last_hospital,
                     report_dir=(out / 'gurobi' / f'decision_{len(optimizer_decisions)+1:03d}') if out is not None else None,
                     **({'hospital_parent_ids':hospital_parents} if space_capacity is not None else {}))

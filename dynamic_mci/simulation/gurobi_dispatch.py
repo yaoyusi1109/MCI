@@ -23,6 +23,7 @@ from pathlib import Path
 import csv
 import json
 import math
+import random
 
 import gurobipy as gp
 from gurobipy import GRB
@@ -34,6 +35,35 @@ PRIORITY = {
     "YELLOW": 2,
     "GREEN": 1,
 }
+
+# Rule-based baselines (no optimizer). Same feasible set, eligibility and FAIR filter as the
+# MILP; only the choice among feasible patient/hospital pairs differs. GUROBI is the default.
+DISPATCH_RULES = {
+    "GUROBI": None,
+    "FCFS": "first come, first served: longest wait since readiness (triage ignored), "
+            "then nearest compatible hospital with a free bed",
+    "PRIORITY_RANDOM_HOSPITAL": "highest observed triage, then longest wait, then a seeded random "
+                                "compatible hospital with a free bed (distance ignored)",
+}
+
+
+def _rule_select(rule, choices, travel_minutes, decision_time_min, ambulance_id, seed):
+    """Index into choices picked by a rule baseline. Ties follow the existing candidate order."""
+    def wait(p):
+        return max(0.0, decision_time_min - float(p.get("ready_min", 0)))
+    if rule == "FCFS":
+        first = min(range(len(choices)), key=lambda i: (-wait(choices[i][0]), i))
+        pid = choices[first][0]["id"]
+        return min((i for i, c in enumerate(choices) if c[0]["id"] == pid),
+                   key=lambda i: (float(travel_minutes[choices[i][1]]), i))
+    if rule == "PRIORITY_RANDOM_HOSPITAL":
+        first = min(range(len(choices)), key=lambda i: (-PRIORITY[choices[i][0]["observed"]], -wait(choices[i][0]), i))
+        pid = choices[first][0]["id"]
+        options = sorted((i for i, c in enumerate(choices) if c[0]["id"] == pid), key=lambda i: (choices[i][1], i))
+        # Stateless and reproducible: the draw depends only on seed, ambulance, time and patient.
+        rng = random.Random(f"{seed}|{ambulance_id}|{decision_time_min:.4f}|{pid}")
+        return rng.choice(options)
+    raise ValueError(f"Unknown dispatch rule {rule}")
 
 
 def _explain(eligible, capacity, compatible, travel_minutes, t, chosen, chosen_h):
@@ -119,6 +149,10 @@ def choose_dispatch(
     policy = str(config.get("hospital_assignment_policy", "NORMAL")).upper()
     if policy not in ("NORMAL", "FAIR"):
         raise ValueError("Invalid hospital assignment policy")
+    rule = str(config.get("dispatch_rule", "GUROBI")).upper()
+    if rule not in DISPATCH_RULES:
+        raise ValueError("Invalid dispatch_rule")
+    rule_seed = config.get("dispatch_rule_seed", 42)
     gap = float(config.get("gurobi_mip_gap", 0.0001))
     gap_abs = float(config.get("gurobi_mip_gap_abs", 1e-10))
     if not all(math.isfinite(v) and v >= 0 for v in (gap, gap_abs)):
@@ -155,8 +189,10 @@ def choose_dispatch(
             decision_time_min, 4
         ),
         "ambulance_id": ambulance_id,
-        "optimizer": "GUROBI",
-        "model": "single_dispatch_treatment_space_v3" if typed(capacity) else "single_dispatch_multiobjective_v2",
+        "optimizer": "GUROBI" if rule == "GUROBI" else "RULE",
+        "dispatch_rule": rule,
+        "model": ("single_dispatch_treatment_space_v3" if typed(capacity) else "single_dispatch_multiobjective_v2")
+                 if rule == "GUROBI" else f"rule_baseline_{rule.lower()}",
         "candidate_patients": len(eligible),
         "feasible_pairs": len(choices),
         "blocked_patients": blocked,
@@ -171,6 +207,81 @@ def choose_dispatch(
         })
         write_summary(info)
         return None, info
+
+    def finish(selected):
+        patient, hospital, space = choices[selected]
+        patient_options=[h for p,h,s in pre_policy_choices if p['id']==patient['id']]
+        nearest=min(patient_options,key=lambda h:float(travel_minutes[h]))
+        _,normal_choice=min(enumerate(pre_policy_choices),key=lambda pair:(
+            -PRIORITY[pair[1][0]['observed']],
+            -max(0.0,decision_time_min-float(pair[1][0].get('ready_min',0))),
+            float(travel_minutes[pair[1][1]]),pair[0]))
+        normal_patient,normal_hospital,normal_space=normal_choice
+        # Same selected patient and decision snapshot; not a counterfactual
+        # NORMAL incident run. The four optimization objectives are unchanged.
+        info.update(fair_pre_policy_nearest_hospital_id=nearest,
+            fair_nearest_feasible_outbound_min=float(travel_minutes[nearest]),
+            selected_outbound_travel_min=float(travel_minutes[hospital]),
+            fair_additional_outbound_travel_min=max(0.0,float(travel_minutes[hospital])-float(travel_minutes[nearest])) if policy=='FAIR' else 0.0,
+            fair_normal_snapshot_patient_id=normal_patient['id'],fair_normal_snapshot_hospital_id=normal_hospital,
+            fair_normal_snapshot_space_type=normal_space,
+            fair_assignment_affected=policy=='FAIR' and (patient['id'],hospital,space)!=(normal_patient['id'],normal_hospital,normal_space),
+            fair_destination_affected_for_selected_patient=policy=='FAIR' and hospital!=nearest,
+            fair_candidate_restriction_applied=policy=='FAIR' and original_count>len(choices))
+
+        info["selected_priority"] = (
+            patient["observed"]
+        )
+
+        info["selected_waiting_min"] = round(
+            max(
+                0.0,
+                decision_time_min
+                - float(
+                    patient.get("ready_min", 0)
+                )
+            ),
+            4,
+        )
+
+        info.update(selected_patient_id=patient["id"], selected_hospital_id=hospital,
+                    fair_repeat_exception=policy == "FAIR" and parents.get(hospital,hospital) == last_hospital)
+        if space is not None:info['selected_space_type']=space
+        info["explanation"] = _explain(
+            eligible, capacity, compatible, travel_minutes,
+            decision_time_min, patient, hospital,
+        )
+        if rule != "GUROBI":
+            # _explain restates the MILP's objectives, which a rule baseline does not follow.
+            info["explanation"] = {"rule": DISPATCH_RULES[rule], "hospitals": info["explanation"]["hospitals"],
+                                   "note": "rule baseline; no optimizer was run"}
+            for entry in info["explanation"]["hospitals"]:
+                if entry["chosen"]:
+                    entry["why"] = f"chosen by {rule} rule"
+        if policy == "FAIR":
+            info["explanation"]["rule"] += "; consecutive hospital restriction applied per patient"
+            for entry in info["explanation"]["hospitals"]:
+                if parents.get(entry['id'],entry['id']) == last_hospital and patient["id"] in alternatives:
+                    entry["why"] = "excluded by FAIR consecutive-assignment policy"
+
+        write_summary(info)
+        decision = {
+            "patient_id": patient["id"],
+            "hospital_id": hospital,
+            "ambulance_id": ambulance_id,
+        }
+        if space is not None:decision['space_type']=space
+        if hospital_parent_ids is not None:
+            decision['parent_hospital_id']=parents.get(hospital,hospital)
+            info['selected_parent_hospital_id']=decision['parent_hospital_id']
+            write_summary(info)
+        return decision, info
+
+    if rule != "GUROBI":
+        selected = _rule_select(rule, choices, travel_minutes, decision_time_min, ambulance_id, rule_seed)
+        info.update(optimizer_status="RULE", objective_value=None, dispatch_rule_seed=rule_seed,
+                    solve_time_ms=round((perf_counter() - start) * 1000, 3))
+        return finish(selected)
 
     with gp.Env(empty=True) as env:
         env.setParam("OutputFlag", int(reporting))
@@ -329,63 +440,4 @@ def choose_dispatch(
                 if x[i].X > 0.5
             )
 
-            patient, hospital, space = choices[selected]
-            patient_options=[h for p,h,s in pre_policy_choices if p['id']==patient['id']]
-            nearest=min(patient_options,key=lambda h:float(travel_minutes[h]))
-            _,normal_choice=min(enumerate(pre_policy_choices),key=lambda pair:(
-                -PRIORITY[pair[1][0]['observed']],
-                -max(0.0,decision_time_min-float(pair[1][0].get('ready_min',0))),
-                float(travel_minutes[pair[1][1]]),pair[0]))
-            normal_patient,normal_hospital,normal_space=normal_choice
-            # Same selected patient and decision snapshot; not a counterfactual
-            # NORMAL incident run. The four optimization objectives are unchanged.
-            info.update(fair_pre_policy_nearest_hospital_id=nearest,
-                fair_nearest_feasible_outbound_min=float(travel_minutes[nearest]),
-                selected_outbound_travel_min=float(travel_minutes[hospital]),
-                fair_additional_outbound_travel_min=max(0.0,float(travel_minutes[hospital])-float(travel_minutes[nearest])) if policy=='FAIR' else 0.0,
-                fair_normal_snapshot_patient_id=normal_patient['id'],fair_normal_snapshot_hospital_id=normal_hospital,
-                fair_normal_snapshot_space_type=normal_space,
-                fair_assignment_affected=policy=='FAIR' and (patient['id'],hospital,space)!=(normal_patient['id'],normal_hospital,normal_space),
-                fair_destination_affected_for_selected_patient=policy=='FAIR' and hospital!=nearest,
-                fair_candidate_restriction_applied=policy=='FAIR' and original_count>len(choices))
-
-            info["selected_priority"] = (
-                patient["observed"]
-            )
-
-            info["selected_waiting_min"] = round(
-                max(
-                    0.0,
-                    decision_time_min
-                    - float(
-                        patient.get("ready_min", 0)
-                    )
-                ),
-                4,
-            )
-
-            info.update(selected_patient_id=patient["id"], selected_hospital_id=hospital,
-                        fair_repeat_exception=policy == "FAIR" and parents.get(hospital,hospital) == last_hospital)
-            if space is not None:info['selected_space_type']=space
-            info["explanation"] = _explain(
-                eligible, capacity, compatible, travel_minutes,
-                decision_time_min, patient, hospital,
-            )
-            if policy == "FAIR":
-                info["explanation"]["rule"] += "; consecutive hospital restriction applied per patient"
-                for entry in info["explanation"]["hospitals"]:
-                    if parents.get(entry['id'],entry['id']) == last_hospital and patient["id"] in alternatives:
-                        entry["why"] = "excluded by FAIR consecutive-assignment policy"
-
-            write_summary(info)
-            decision = {
-                "patient_id": patient["id"],
-                "hospital_id": hospital,
-                "ambulance_id": ambulance_id,
-            }
-            if space is not None:decision['space_type']=space
-            if hospital_parent_ids is not None:
-                decision['parent_hospital_id']=parents.get(hospital,hospital)
-                info['selected_parent_hospital_id']=decision['parent_hospital_id']
-                write_summary(info)
-            return decision, info
+            return finish(selected)
