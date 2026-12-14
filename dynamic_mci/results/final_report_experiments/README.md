@@ -12,6 +12,14 @@ observed last delivery and is read together with the delivered, expectant and un
 | [E4_robustness](E4_robustness/comparison.csv) | 10 | 10 |
 | [E1c_bed_distribution](E1c_bed_distribution/comparison.csv) | 24 | 24 |
 | [E6_fair_contrast](E6_fair_contrast/comparison.csv) | 8 | 8 |
+| [E7_fair_uneven_beds](E7_fair_uneven_beds/comparison.csv) | 24 | 24 |
+| [E8_distance_edge](E8_distance_edge/comparison.csv) | 24 | 24 |
+| [E9_single_triage](E9_single_triage/comparison.csv) | 18 | 18 |
+| [E10_green_hold](E10_green_hold/comparison.csv) | 32 | 32 |
+| [E11_triage_mix](E11_triage_mix/comparison.csv) | 150 | 150 |
+| [E12_delayed_observation](E12_delayed_observation/comparison.csv) | 18 | 18 |
+| [E13_understaff_hold](E13_understaff_hold/comparison.csv) | 4 | 4 |
+| [E14_rule_baselines](E14_rule_baselines/comparison.csv) | 36 | 36 |
 | [E5_deterioration](E5_deterioration/comparison.csv) | 18 | 18 |
 
 Each run folder under `runs/<run_key>/<run_id>/` keeps the full published output

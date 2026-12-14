@@ -1,0 +1,348 @@
+{
+  "original_run_id": "integrated_20261210_013744_70f198b6",
+  "triage_run_id": "integrated_20261210_013744_70f198b6_actual_triage",
+  "scenario": "frx_mixgreen_r5_N12_req00_P60_fair",
+  "hospital_assignment_policy": "FAIR",
+  "source_code_commit": "2b9f43cc5f3332ccaa00d0526bfd65ef2d36a029",
+  "working_tree_has_uncommitted_changes": true,
+  "scenario_sha256": {
+    "resource_requests.csv": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67",
+    "patient_generation.json": "bd6c7827c38eca5c914c3270e5cd913892f4c9a13a4260505f94660ca0c61c0b",
+    "ambulances.csv": "a0396327ae87a30d07b92cc4abe0c8167d84708e9ed6884327b66039698f32cb",
+    "response_units.csv": "cdee3c93d0a2cc69803b5c6ee2ba0cb4a47b913f15dcbe6df7ff1869a86109a2",
+    "config.json": "1dbb537bf5d7feed1b28ef17e3102a2454cc5441e14316d1285926e4dcbb9c26",
+    "ems_personnel.csv": "1fa9f987234f5fbd97a1a93aca00dda0b810926e171e0107d15d8c7b9262b1fd",
+    "road_conditions.csv": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b",
+    "deterioration_randomization.json": "a44129a5cc0f88ef99b55c668490f264666dc8e413f44e186aa32ef0e662c31e",
+    "reference_data_provenance.json": "c3042e98715e07f45fa5e607198fb7752d9fdf0906a82643bca01313f941224d",
+    "patient_dynamics.csv": "aa6bad006b09f355ce0010a427ca5345a37ffc8ed0e5aab86adbb9cd45d1b0ce",
+    "stations.csv": "f3434f0f40d8597ecefd9b01eac150f97fd58d960f68ade6ce4daa6c85cc4a34",
+    "research_scenario_provenance.json": "da0744172b99d53035343f6eddee2a116fdf80c5e8336735d0878527d06fecff",
+    "fire_support_provenance.json": "6f4fa57ad5822318d5b8a360a3b0bed25287e9615e00f832cbbba72031d5fec6",
+    "patients.csv": "7c4ac5825d17a7884ed422c020d73a742cb3f4c350630fe53c1aeefa27762f84",
+    "resource_expansion_provenance.json": "94af9f3dcf77510a04a2825db9bd444229f3f06a1db8616ece1861e34ca1662f",
+    "hospital_compatibility.csv": "f5d85562f8ad6d1d56acad98a181247d007784d4728a4e97a6b685f1436873a7",
+    "hospitals.csv": "598ca78eea244d69df6bdf66c5fa61b2313fe63450be47f5bfd56e98ff9f9f45",
+    "incidents.csv": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467"
+  },
+  "execution_tool_sha256": "59be2b285aef94699125f4f3af04019810382af8f0e5bf18f84af3288b754e34",
+  "simulation_code_sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "care_scheduler.py": "830e0616c6cd3586af7eaa8aa6c0e0e0ecb5c3328d416feb701b5725fc7400bd",
+    "engine.py": "e839302fffec9db73483c6eb6a031ba5d0095fcd776bce232513e6ea703ff372",
+    "green_hold.py": "ac37f4d2b72c34096ba3f277a081a87dd8e02dd0b66ca5b14b8b182699ee7f69",
+    "gurobi_dispatch.py": "1a8f8ab865ad65e584fd286b5b457beae56847cc1b881a730cd0cdcd67a23cc1",
+    "integrated_scheduler.py": "32b52701ad20db920142f4c0f2aeebe635c0554e8097e981de8b74267ab69724",
+    "patient_dynamics.py": "e7d8565fb2fc03144422ca86417c5ad5f12ea074e61ce5fbd28c03b211d02f62",
+    "patient_progression.py": "2e6b2b7f7a6232129c88b5e269d900106e94eb4d72f42037cf892605a43945ac",
+    "resource_response.py": "cffb265a926dec903cfcbff85697108666e2a54faec552f83c232a2f292f0ead",
+    "road_events.py": "3c69c58c2d2b1e068f2ca31fc112ec38ad8cb7bf03425a105c26d17237c637ce",
+    "route_precalculator.py": "9b1d6d5108218da87c8fe7db6283ab3f12837098159627ac2b5a0fd9f904179f",
+    "route_replay.py": "a52617d3289fa9144003c5f49ae53a3a12c93d75b61b25241afd17705d8f72db",
+    "run_config.py": "8bd8213e8a42bfa9063ff98fdf18c656aa42c8880c8fb59dd5d7119062cb2f10",
+    "treatment_spaces.py": "a6a2fa391886cfc85fb8a25deb7846fead50194c282a011de814f99a4a702959",
+    "triage_engine.py": "ebb6a28f85a23e09f33ded00476697ab4b7b3967a945c021613ceafc734875fa"
+  },
+  "runtime_seconds": {
+    "total_including_imports_triage_routing_solver_reports": 3.4883912089280784,
+    "triage": null,
+    "integrated_simulation": 3.3966816670726985,
+    "summed_gurobi_solver": 0.045885562896728516
+  },
+  "inventory_selection": {
+    "patients_requested": 60,
+    "patients_available": 60,
+    "patients_selected": 60,
+    "ambulances_requested": 12,
+    "ambulances_available": 49,
+    "ambulances_selected": 12,
+    "patient_ids": [
+      "P000006",
+      "P000015",
+      "P000039",
+      "P000045",
+      "P000067",
+      "P000077",
+      "P000085",
+      "P000091",
+      "P000094",
+      "P000096",
+      "P000122",
+      "P000127",
+      "P000158",
+      "P000180",
+      "P000184",
+      "P000188",
+      "P000196",
+      "P000198",
+      "P000213",
+      "P000264",
+      "P000272",
+      "P000308",
+      "P000325",
+      "P000343",
+      "P000376",
+      "P000384",
+      "P000385",
+      "P000415",
+      "P000419",
+      "P000428",
+      "P000436",
+      "P000449",
+      "P000469",
+      "P000507",
+      "P000522",
+      "P000550",
+      "P000557",
+      "P000579",
+      "P000613",
+      "P000641",
+      "P000654",
+      "P000661",
+      "P000673",
+      "P000682",
+      "P000692",
+      "P000696",
+      "P000709",
+      "P000725",
+      "P000727",
+      "P000739",
+      "P000746",
+      "P000760",
+      "P000777",
+      "P000800",
+      "P000801",
+      "P000808",
+      "P000812",
+      "P000822",
+      "P000828",
+      "P000884"
+    ],
+    "ambulance_ids": [
+      "A_EVT_001",
+      "A_EVT_002",
+      "A001",
+      "A002",
+      "A003",
+      "A004",
+      "A005",
+      "A006",
+      "A007",
+      "A008",
+      "A009",
+      "A010"
+    ],
+    "selection_policy": "FIRST_N_WITH_PREPOSITIONED_PREFIX",
+    "ambulances_eligible_after_composition_filter": 49,
+    "prepositioned_ambulances_selected": 2,
+    "ambulances_by_category": {
+      "EVENT_STANDBY": 2,
+      "MUNICIPAL_EMS": 10
+    },
+    "ambulances_by_provider": {
+      "MEDSTAR": 2,
+      "BCFD": 10
+    }
+  },
+  "available_resource_counts": {
+    "hospitals": 14,
+    "stations": 121,
+    "ambulances": 49,
+    "response_units": 52,
+    "ems_personnel": 110,
+    "incidents": 1,
+    "fire_ems_units": 3,
+    "active_stations": 34,
+    "hospital_compatibility": 56
+  },
+  "triage_validation": {
+    "status": "PASS",
+    "issues": []
+  },
+  "simulation_summary": {
+    "scenario": "frx_mixgreen_r5_N12_req00_P60_fair",
+    "mode": "AMBULANCE_PLUS_FIRE",
+    "horizon_min": 1440,
+    "patients_total": 60,
+    "delivered": 30,
+    "expectant": 0,
+    "deceased": 0,
+    "deceased_note": "No explicit death process modeled",
+    "still_awaiting_or_in_transport": 30,
+    "observed_makespan_min": 1040.25,
+    "completed_incident": false,
+    "ambulances": "A001, A002, A003, A004, A005, A006, A007, A008, A009, A010, A_EVT_001, A_EVT_002",
+    "transport_policy": "Gurobi rolling single-dispatch MILP, one decision per free ambulance in ambulance-id order; not full-horizon optimal",
+    "validation": {
+      "status": "PASS",
+      "issues": []
+    },
+    "optimizer_observation_policy": "NORMAL",
+    "routing_mode": "REPLAY",
+    "route_replay_file": "camden_yards_valhalla_routes.json",
+    "route_replay_sha256": "609a7938237a74a5bdaf043c02d2553a2e18464a19a0747037c7a9c888193853",
+    "green_hold_enabled": true,
+    "green_hold_activations": 1,
+    "green_hold_releases": 1,
+    "green_hold_active_at_horizon": false,
+    "green_hold_final_reason": "INITIAL_TRIAGE_COMPLETE",
+    "operational_policy_version": "sequential_shared_personnel_v1",
+    "personnel_schedule_mode": "SHARED_ACTUAL_AVAILABILITY",
+    "initial_triage_complete": true,
+    "initial_triage_completion_min": 6.75,
+    "personnel_validation_status": "PASS",
+    "optimizer_observation_release_min": 120.0,
+    "capacity_method": "ED_TREATMENT_SPACE_ESTIMATE"
+  },
+  "personnel_validation": {
+    "status": "PASS",
+    "overlapping_task_pairs": 0,
+    "personnel_with_overlaps": 0,
+    "overlap_role_pairs": {},
+    "tasks_before_arrival": [],
+    "overlaps": [],
+    "semantics": "Half-open task intervals [start,end); AVAILABLE is not a task. Counts are overlapping pairs, not unique minutes or unique patient counts."
+  },
+  "experiment_controls": {
+    "quantity": 12,
+    "prepositioned_composition": null,
+    "category_mobilization": {
+      "EVENT_STANDBY": 0,
+      "HOSPITAL_STAGED_PRIVATE": 10,
+      "PRIVATE_DEPOT": 15
+    },
+    "unit_mobilization": {},
+    "selection_policy": "FIRST_N_WITH_PREPOSITIONED_PREFIX",
+    "interpretation": "Quantity uses fixed documented inventory order; composition and mobilization changes are separate controls."
+  },
+  "initial_triage_distribution": {
+    "GREEN": 60
+  },
+  "final_dispositions": {
+    "DELIVERED": 30,
+    "PENDING": 30
+  },
+  "initially_black": 0,
+  "patients_deteriorating_to_black": 0,
+  "deterioration_transitions": {
+    "GREEN->YELLOW": 24,
+    "YELLOW->RED": 1
+  },
+  "mean_delivery_time_min_by_initial_triage": {
+    "RED": null,
+    "YELLOW": null,
+    "GREEN": 400.15,
+    "BLACK": null
+  },
+  "delivered_by_initial_triage": {
+    "GREEN": 30
+  },
+  "hospital_capacity_final": {
+    "H001": {
+      "initial": 6,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 6
+    },
+    "H002": {
+      "initial": 6,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 6
+    },
+    "H003": {
+      "initial": 9,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 9
+    },
+    "H004": {
+      "initial": 3,
+      "available": 2,
+      "reserved": 0,
+      "occupied": 1
+    },
+    "H005": {
+      "initial": 1,
+      "available": 1,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H006": {
+      "initial": 4,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 4
+    },
+    "H007": {
+      "initial": 3,
+      "available": 2,
+      "reserved": 0,
+      "occupied": 1
+    },
+    "H008": {
+      "initial": 2,
+      "available": 2,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H009": {
+      "initial": 4,
+      "available": 3,
+      "reserved": 0,
+      "occupied": 1
+    },
+    "H010": {
+      "initial": 1,
+      "available": 1,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H011": {
+      "initial": 3,
+      "available": 2,
+      "reserved": 0,
+      "occupied": 1
+    },
+    "H012": {
+      "initial": 5,
+      "available": 5,
+      "reserved": 0,
+      "occupied": 0
+    },
+    "H013": {
+      "initial": 3,
+      "available": 2,
+      "reserved": 0,
+      "occupied": 1
+    },
+    "H014": {
+      "initial": 2,
+      "available": 2,
+      "reserved": 0,
+      "occupied": 0
+    }
+  },
+  "ambulance_delivery_counts": {
+    "A001": 5,
+    "A002": 5,
+    "A003": 3,
+    "A_EVT_001": 1,
+    "A004": 3,
+    "A_EVT_002": 1,
+    "A005": 3,
+    "A006": 4,
+    "A008": 1,
+    "A007": 2,
+    "A009": 2
+  },
+  "optimizer_status_counts": {
+    "OPTIMAL": 30
+  },
+  "route_count": 149,
+  "successful_routes": 149,
+  "input_files_unchanged": true,
+  "output_directory_relative_to_application": "outputs/frx_mixgreen_r5_N12_req00_P60_fair/integrated_tests/integrated_20261210_013744_70f198b6",
+  "triage_output_relative_to_application": "outputs/frx_mixgreen_r5_N12_req00_P60_fair/integrated_tests/integrated_20261210_013744_70f198b6/triage_results.json",
+  "interpretation": "Synthetic deterioration and expectant outcomes are not verified deaths; delivery makespan alone is not an outcome ranking."
+}

@@ -1,0 +1,633 @@
+{
+  "run_id": "integrated_20261210_042400_0c17c1b2",
+  "hospital_assignment_policy": "NORMAL",
+  "patients_total": 200,
+  "delivered": 175,
+  "expectant": 0,
+  "initially_black": 0,
+  "newly_deteriorated_to_black": 0,
+  "delivered_with_final_true_black": 0,
+  "initial_triage_distribution": {
+    "GREEN": 190,
+    "RED": 10
+  },
+  "final_true_triage_distribution": {
+    "GREEN": 21,
+    "YELLOW": 106,
+    "RED": 73
+  },
+  "final_ems_observed_triage_distribution": {
+    "GREEN": 22,
+    "YELLOW": 105,
+    "RED": 73
+  },
+  "delivered_by_initial_triage": {
+    "GREEN": 165,
+    "RED": 10
+  },
+  "delivered_by_optimizer_known_triage_at_assignment": {
+    "RED": 69,
+    "GREEN": 20,
+    "YELLOW": 86
+  },
+  "unserved_or_in_transport": 25,
+  "unserved_by_final_true_triage": {
+    "YELLOW": 20,
+    "RED": 4,
+    "GREEN": 1
+  },
+  "unserved_by_final_observed_triage": {
+    "YELLOW": 19,
+    "GREEN": 2,
+    "RED": 4
+  },
+  "unserved_by_initial_triage": {
+    "GREEN": 25
+  },
+  "final_status_counts": {
+    "DELIVERED": 175,
+    "IN_TRANSPORT": 5,
+    "LOADING": 2,
+    "WAITING": 18
+  },
+  "deterioration_transitions": {
+    "GREEN->YELLOW": 169,
+    "YELLOW->RED": 63
+  },
+  "observed_last_delivery_min": 1409.25,
+  "incident_transport_clearance_complete": false,
+  "all_initial_transport_required_delivered": false,
+  "audit_expectations": {
+    "hospital_assignment_policy": "NORMAL",
+    "optimizer_observation_policy": "NORMAL",
+    "green_hold_enabled": true,
+    "simulation_horizon_min": 1440,
+    "mci_availability_fraction": "1.0",
+    "patients": 200,
+    "ambulances": 12,
+    "personnel": 36,
+    "fire_ems_units": 3,
+    "transport_required": 200,
+    "prepositioned_ambulances": 2,
+    "route_exports": 149,
+    "deterioration_scale": 1.0,
+    "urgent_triaged_last": true,
+    "hospital_availability_fractions": {}
+  },
+  "actual_initial_triage_completion_min": 11.25,
+  "green_hold_release_times_min": [
+    11.25
+  ],
+  "first_urgent_assignment_min": 11.25,
+  "incident_command_timeline": [
+    {
+      "time_min": 0.0,
+      "personnel_id": "A_EVT_001_ALS",
+      "unit_id": "A_EVT_001",
+      "action": "ESTABLISHED"
+    },
+    {
+      "time_min": 4.5,
+      "personnel_id": "FIRE21",
+      "unit_id": "F002",
+      "action": "TRANSFERRED"
+    }
+  ],
+  "hospital_capacity_by_space": [
+    {
+      "hospital_id": "H001",
+      "space_type": "MONITORED",
+      "initial": 72,
+      "available": 35,
+      "reserved": 0,
+      "occupied": 37,
+      "admitted": 37,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H001",
+      "hospital_name": "University of Maryland Medical Center / R Adams Cowley Shock Trauma Center",
+      "published_source_spaces": 72,
+      "admission_fraction_of_initial": 0.5138888888888888,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H001",
+      "space_type": "NON_MONITORED",
+      "initial": 17,
+      "available": 14,
+      "reserved": 0,
+      "occupied": 3,
+      "admitted": 3,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H001",
+      "hospital_name": "University of Maryland Medical Center / R Adams Cowley Shock Trauma Center",
+      "published_source_spaces": 17,
+      "admission_fraction_of_initial": 0.17647058823529413,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H002",
+      "space_type": "MONITORED",
+      "initial": 55,
+      "available": 15,
+      "reserved": 4,
+      "occupied": 36,
+      "admitted": 36,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H002",
+      "hospital_name": "The Johns Hopkins Hospital",
+      "published_source_spaces": 55,
+      "admission_fraction_of_initial": 0.6545454545454545,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H002",
+      "space_type": "NON_MONITORED",
+      "initial": 34,
+      "available": 33,
+      "reserved": 0,
+      "occupied": 1,
+      "admitted": 1,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H002",
+      "hospital_name": "The Johns Hopkins Hospital",
+      "published_source_spaces": 34,
+      "admission_fraction_of_initial": 0.029411764705882353,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H003",
+      "space_type": "MONITORED",
+      "initial": 101,
+      "available": 55,
+      "reserved": 1,
+      "occupied": 45,
+      "admitted": 45,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H003",
+      "hospital_name": "Sinai Hospital of Baltimore",
+      "published_source_spaces": 101,
+      "admission_fraction_of_initial": 0.44554455445544555,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H003",
+      "space_type": "NON_MONITORED",
+      "initial": 29,
+      "available": 29,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H003",
+      "hospital_name": "Sinai Hospital of Baltimore",
+      "published_source_spaces": 29,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H004",
+      "space_type": "MONITORED",
+      "initial": 33,
+      "available": 33,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H004",
+      "hospital_name": "Mercy Medical Center",
+      "published_source_spaces": 33,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H004",
+      "space_type": "NON_MONITORED",
+      "initial": 17,
+      "available": 16,
+      "reserved": 0,
+      "occupied": 1,
+      "admitted": 1,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H004",
+      "hospital_name": "Mercy Medical Center",
+      "published_source_spaces": 17,
+      "admission_fraction_of_initial": 0.058823529411764705,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H005",
+      "space_type": "MONITORED",
+      "initial": 22,
+      "available": 22,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H005",
+      "hospital_name": "MedStar Harbor Hospital",
+      "published_source_spaces": 22,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H005",
+      "space_type": "NON_MONITORED",
+      "initial": 8,
+      "available": 6,
+      "reserved": 0,
+      "occupied": 2,
+      "admitted": 2,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H005",
+      "hospital_name": "MedStar Harbor Hospital",
+      "published_source_spaces": 8,
+      "admission_fraction_of_initial": 0.25,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H006",
+      "space_type": "MONITORED",
+      "initial": 40,
+      "available": 1,
+      "reserved": 2,
+      "occupied": 37,
+      "admitted": 37,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H006",
+      "hospital_name": "Johns Hopkins Bayview Medical Center",
+      "published_source_spaces": 40,
+      "admission_fraction_of_initial": 0.925,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H006",
+      "space_type": "NON_MONITORED",
+      "initial": 16,
+      "available": 14,
+      "reserved": 0,
+      "occupied": 2,
+      "admitted": 2,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H006",
+      "hospital_name": "Johns Hopkins Bayview Medical Center",
+      "published_source_spaces": 16,
+      "admission_fraction_of_initial": 0.125,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H007",
+      "space_type": "MONITORED",
+      "initial": 33,
+      "available": 33,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H007",
+      "hospital_name": "MedStar Union Memorial Hospital",
+      "published_source_spaces": 33,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H007",
+      "space_type": "NON_MONITORED",
+      "initial": 23,
+      "available": 21,
+      "reserved": 0,
+      "occupied": 2,
+      "admitted": 2,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H007",
+      "hospital_name": "MedStar Union Memorial Hospital",
+      "published_source_spaces": 23,
+      "admission_fraction_of_initial": 0.08695652173913043,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H008",
+      "space_type": "MONITORED",
+      "initial": 31,
+      "available": 31,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H008",
+      "hospital_name": "MedStar Good Samaritan Hospital",
+      "published_source_spaces": 31,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H008",
+      "space_type": "NON_MONITORED",
+      "initial": 2,
+      "available": 0,
+      "reserved": 0,
+      "occupied": 2,
+      "admitted": 2,
+      "saturation_time_min": 111.0,
+      "parent_hospital_id": "H008",
+      "hospital_name": "MedStar Good Samaritan Hospital",
+      "published_source_spaces": 2,
+      "admission_fraction_of_initial": 1.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H009",
+      "space_type": "MONITORED",
+      "initial": 53,
+      "available": 53,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H009",
+      "hospital_name": "Ascension Saint Agnes Hospital",
+      "published_source_spaces": 53,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H009",
+      "space_type": "NON_MONITORED",
+      "initial": 15,
+      "available": 14,
+      "reserved": 0,
+      "occupied": 1,
+      "admitted": 1,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H009",
+      "hospital_name": "Ascension Saint Agnes Hospital",
+      "published_source_spaces": 15,
+      "admission_fraction_of_initial": 0.06666666666666667,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H010",
+      "space_type": "MONITORED",
+      "initial": 21,
+      "available": 21,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H010",
+      "hospital_name": "University of Maryland Medical Center Midtown Campus",
+      "published_source_spaces": 21,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H010",
+      "space_type": "NON_MONITORED",
+      "initial": 7,
+      "available": 6,
+      "reserved": 0,
+      "occupied": 1,
+      "admitted": 1,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H010",
+      "hospital_name": "University of Maryland Medical Center Midtown Campus",
+      "published_source_spaces": 7,
+      "admission_fraction_of_initial": 0.14285714285714285,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H011",
+      "space_type": "MONITORED",
+      "initial": 30,
+      "available": 30,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H011",
+      "hospital_name": "Greater Baltimore Medical Center",
+      "published_source_spaces": 30,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H011",
+      "space_type": "NON_MONITORED",
+      "initial": 24,
+      "available": 22,
+      "reserved": 0,
+      "occupied": 2,
+      "admitted": 2,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H011",
+      "hospital_name": "Greater Baltimore Medical Center",
+      "published_source_spaces": 24,
+      "admission_fraction_of_initial": 0.08333333333333333,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H012",
+      "space_type": "MONITORED",
+      "initial": 75,
+      "available": 75,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H012",
+      "hospital_name": "MedStar Franklin Square Medical Center",
+      "published_source_spaces": 75,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H012",
+      "space_type": "NON_MONITORED",
+      "initial": 11,
+      "available": 9,
+      "reserved": 0,
+      "occupied": 2,
+      "admitted": 2,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H012",
+      "hospital_name": "MedStar Franklin Square Medical Center",
+      "published_source_spaces": 11,
+      "admission_fraction_of_initial": 0.18181818181818182,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H013",
+      "space_type": "MONITORED",
+      "initial": 38,
+      "available": 38,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H013",
+      "hospital_name": "Northwest Hospital Center",
+      "published_source_spaces": 38,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H013",
+      "space_type": "NON_MONITORED",
+      "initial": 15,
+      "available": 15,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H013",
+      "hospital_name": "Northwest Hospital Center",
+      "published_source_spaces": 15,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H014",
+      "space_type": "MONITORED",
+      "initial": 31,
+      "available": 31,
+      "reserved": 0,
+      "occupied": 0,
+      "admitted": 0,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H014",
+      "hospital_name": "University of Maryland St. Joseph Medical Center",
+      "published_source_spaces": 31,
+      "admission_fraction_of_initial": 0.0,
+      "initially_unavailable": false
+    },
+    {
+      "hospital_id": "H014",
+      "space_type": "NON_MONITORED",
+      "initial": 7,
+      "available": 6,
+      "reserved": 0,
+      "occupied": 1,
+      "admitted": 1,
+      "saturation_time_min": null,
+      "parent_hospital_id": "H014",
+      "hospital_name": "University of Maryland St. Joseph Medical Center",
+      "published_source_spaces": 7,
+      "admission_fraction_of_initial": 0.14285714285714285,
+      "initially_unavailable": false
+    }
+  ],
+  "ambulance_category_utilization": [
+    {
+      "resource_category": "EVENT_STANDBY",
+      "ambulances": 2,
+      "committed_trips": 29,
+      "delivered_trips": 29,
+      "completed_return_cycles": 27,
+      "transport_cycle_minutes": 2689.5,
+      "post_arrival_fleet_minutes": 2880.0,
+      "transport_cycle_utilization": 0.9338541666666667
+    },
+    {
+      "resource_category": "MUNICIPAL_EMS",
+      "ambulances": 10,
+      "committed_trips": 153,
+      "delivered_trips": 146,
+      "completed_return_cycles": 143,
+      "transport_cycle_minutes": 13605.75,
+      "post_arrival_fleet_minutes": 14319.0,
+      "transport_cycle_utilization": 0.950188560653677
+    }
+  ],
+  "personnel_activity_utilization": [
+    {
+      "activity": "COMMAND",
+      "person_minutes": 1440.0,
+      "fraction_of_recorded_post_arrival_time": 0.02789886660854403
+    },
+    {
+      "activity": "LOADING",
+      "person_minutes": 1903.5,
+      "fraction_of_recorded_post_arrival_time": 0.03687881429816914
+    },
+    {
+      "activity": "REASSESSING",
+      "person_minutes": 7278.0,
+      "fraction_of_recorded_post_arrival_time": 0.14100552165068295
+    },
+    {
+      "activity": "RETURN",
+      "person_minutes": 4654.5,
+      "fraction_of_recorded_post_arrival_time": 0.09017727404824179
+    },
+    {
+      "activity": "STABILIZING",
+      "person_minutes": 10156.5,
+      "fraction_of_recorded_post_arrival_time": 0.1967741935483871
+    },
+    {
+      "activity": "TO_HOSPITAL",
+      "person_minutes": 5116.5,
+      "fraction_of_recorded_post_arrival_time": 0.099128160418483
+    },
+    {
+      "activity": "TRIAGING",
+      "person_minutes": 150.0,
+      "fraction_of_recorded_post_arrival_time": 0.002906131938390003
+    },
+    {
+      "activity": "TURNOVER",
+      "person_minutes": 20916.0,
+      "fraction_of_recorded_post_arrival_time": 0.405231037489102
+    }
+  ],
+  "fair": {
+    "assignments_audited": 182,
+    "assignments_affected_by_fair": 0,
+    "selected_patient_destinations_affected_by_fair": 0,
+    "assignments_with_candidate_restrictions": 0,
+    "candidate_assignment_variables_excluded": 0,
+    "consecutive_assignment_exceptions": 0,
+    "assignments_with_positive_extra_travel": 142,
+    "additional_outbound_travel_min": 1790.333150000003,
+    "actual_outbound_travel_min": 2560.505583333338,
+    "nearest_same_patient_outbound_travel_min": 770.172433333334,
+    "interpretation": "Local same-patient, same-time pre-FAIR feasible-destination comparison, including capacity, designation, required space and route. Not an incident-level NORMAL counterfactual."
+  },
+  "blocked_patient_counts": {},
+  "unserved_capacity_blockages_at_horizon": {},
+  "patients_capacity_blocked_at_horizon": 0,
+  "unique_patients_with_any_blockage_observation": 0,
+  "no_dispatch_feasibility_checks": 0,
+  "gurobi_model_solves": 0,
+  "optimizer_status_counts": {
+    "RULE": 182
+  },
+  "solver_status_counts": {},
+  "cumulative_solver_runtime_seconds": 0,
+  "execution_runtime_seconds": {
+    "total_including_imports_triage_routing_solver_reports": 5.276262333150953,
+    "triage": null,
+    "integrated_simulation": 5.067326790886,
+    "summed_gurobi_solver": 0,
+    "preview_runtime_seconds": 0.04367212508805096,
+    "total_fresh_stages_runtime_seconds": 5.333190416917205
+  },
+  "route_exports": {
+    "successful": 149,
+    "total": 149
+  },
+  "validation_status": "PASS",
+  "definitions_and_limitations": [
+    "Observed last delivery is not complete incident clearance when patients remain unserved/in transport. Model transport-clearance status excludes clinical EXPECTANT dispositions; all-initial-cohort delivery is reported separately.",
+    "BLACK/EXPECTANT do not establish death and delivery does not establish survival. Final true, observed and assignment-known categories are distinct retrospective measures.",
+    "H001 provisionally uses one shared UMMC source inventory of 72 monitored and 17 non-monitored spaces, yielding 72 and 17 estimated beds. Dedicated trauma and general ED are receiving destinations, not additional capacity pools. Historical13 TRU bays are not added; source nesting remains unresolved.",
+    "Published treatment spaces are not measured staffed/free beds. The 100% initial availability and conservative designation/type constraints are approved research assumptions, not universal START destination rules.",
+    "Pools are non-reusable. occupied/admitted means cumulative admissions, not measured real-time occupancy. A saturation time of zero for an initially zero pool indicates no initial modeled availability.",
+    "A MONITORED_CAPACITY blockage means the designation-compatible monitored pool is exhausted, even if monitored capacity remains at non-trauma general EDs. Zero designation-only blockages does not mean designation constraints had no effect.",
+    "Blockage counts are unique patients per reason and may overlap across reasons. Coalesced observations record first/last observations and counts, not continuous blockage duration or patient waiting-time exposure.",
+    "FAIR affected assignments compare the actual patient/hospital/space choice with the deterministic four-objective optimum from the same snapshot before FAIR. Selected-patient destination changes compare that patient with its own nearest pre-FAIR feasible destination, including equal-time diversions. Candidate variable exclusions are reported separately.",
+    "FAIR additional outbound travel sums local same-patient decision-time differences, respecting designation, required space, remaining beds and routes. It is not a paired NORMAL simulation or a causal estimate of incident outcome differences.",
+    "Ambulance utilization includes loading, outbound travel, turnover and return through minute1440, divided by post-arrival fleet minutes. Personnel utilization uses recorded post-arrival person-minutes including availability/command after final delivery; initial response travel is excluded.",
+    "The sequential optimizer retains its four lexicographic objectives. Zero configured gaps with OPTIMAL termination establish only individual-dispatch MILP optimality, not global incident optimality.",
+    "Each run is one replay of the saved seed42 deterioration draws; a single run is not an uncertainty analysis. Initial assessment starts exposure and transport commitment freezes exposure as in the preserved clinical model."
+  ]
+}

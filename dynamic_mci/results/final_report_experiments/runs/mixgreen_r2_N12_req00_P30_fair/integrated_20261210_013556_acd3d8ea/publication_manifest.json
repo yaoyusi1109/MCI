@@ -1,0 +1,640 @@
+{
+  "original_run_id": "integrated_20261210_013556_acd3d8ea",
+  "source_relative_to_application": "outputs/frx_mixgreen_r2_N12_req00_P30_fair/integrated_tests/integrated_20261210_013556_acd3d8ea",
+  "published_at_utc": "2026-12-10T01:36:01.757774+00:00",
+  "publication_code_commit": "2b9f43cc5f3332ccaa00d0526bfd65ef2d36a029",
+  "source_code_commit": "2b9f43cc5f3332ccaa00d0526bfd65ef2d36a029",
+  "source_code_commit_note": "Recorded during execution; see run_manifest.json for uncommitted state and input hashes.",
+  "user_validated_checkpoint": "9520d2a",
+  "hospital_assignment_policy": "FAIR",
+  "inventory_selection": {
+    "patients_requested": 30,
+    "patients_available": 30,
+    "patients_selected": 30,
+    "ambulances_requested": 12,
+    "ambulances_available": 49,
+    "ambulances_selected": 12,
+    "patient_ids": [
+      "P000003",
+      "P000039",
+      "P000048",
+      "P000073",
+      "P000086",
+      "P000094",
+      "P000122",
+      "P000127",
+      "P000131",
+      "P000188",
+      "P000192",
+      "P000279",
+      "P000352",
+      "P000372",
+      "P000436",
+      "P000448",
+      "P000486",
+      "P000519",
+      "P000525",
+      "P000617",
+      "P000734",
+      "P000760",
+      "P000769",
+      "P000773",
+      "P000777",
+      "P000785",
+      "P000896",
+      "P000966",
+      "P000979",
+      "P000984"
+    ],
+    "ambulance_ids": [
+      "A_EVT_001",
+      "A_EVT_002",
+      "A001",
+      "A002",
+      "A003",
+      "A004",
+      "A005",
+      "A006",
+      "A007",
+      "A008",
+      "A009",
+      "A010"
+    ],
+    "selection_policy": "FIRST_N_WITH_PREPOSITIONED_PREFIX",
+    "ambulances_eligible_after_composition_filter": 49,
+    "prepositioned_ambulances_selected": 2,
+    "ambulances_by_category": {
+      "EVENT_STANDBY": 2,
+      "MUNICIPAL_EMS": 10
+    },
+    "ambulances_by_provider": {
+      "MEDSTAR": 2,
+      "BCFD": 10
+    }
+  },
+  "observed_makespan_min": 1432.5,
+  "delivered": 20,
+  "expectant": 0,
+  "validation": {
+    "status": "PASS",
+    "issues": []
+  },
+  "publication_review": {
+    "raw_gurobi_logs_read_or_copied": false,
+    "artifact_policy": "Explicit report, snapshot, route and solver model/solution/summary allowlists. Raw logs excluded.",
+    "workbook_change": "Removed creator and lastModifiedBy metadata; cell values preserved.",
+    "screening": "Credential markers, email addresses, user-home paths and SSN patterns; XML text decoded.",
+    "identifiers": "Scenario patient/personnel/unit IDs retained as simulation identifiers; no real person names expected."
+  },
+  "files": {
+    "MCI_Dynamic_Results.xlsx": {
+      "source_sha256": "823272edf33948765f6eb7a25b9dfc4e1989effdaeaf561f08c021ba5168adac",
+      "published_sha256": "73632c7fcd412cb21863311f589b087a05403d5008692003644d7343342a881a"
+    },
+    "patient_results.csv": {
+      "source_sha256": "707d4f73942508526b9f838f6c34e5edb931bb7a4dfbd85c7fe10d42a5412892",
+      "published_sha256": "707d4f73942508526b9f838f6c34e5edb931bb7a4dfbd85c7fe10d42a5412892"
+    },
+    "simulation_summary.json": {
+      "source_sha256": "8cefa6cb05ba5b4e11aac520656d07ecfcf80677c4e3b05bdbad0eb332ea18a2",
+      "published_sha256": "8cefa6cb05ba5b4e11aac520656d07ecfcf80677c4e3b05bdbad0eb332ea18a2"
+    },
+    "integrated_results.json": {
+      "source_sha256": "300ede542e8192efae92c21772d4619f991e8eaf70b7cc5a2f4ff7c68ad47aa8",
+      "published_sha256": "300ede542e8192efae92c21772d4619f991e8eaf70b7cc5a2f4ff7c68ad47aa8"
+    },
+    "resolved_config.json": {
+      "source_sha256": "abb19610291adad2a07f7738f08b356aef87cb5e3a098186fb7fe82415930724",
+      "published_sha256": "abb19610291adad2a07f7738f08b356aef87cb5e3a098186fb7fe82415930724"
+    },
+    "inventory_selection.json": {
+      "source_sha256": "b0f0cd8ec97bc71bca3882bc7117ec7e3136154b7db9cd7e2322b4b268433397",
+      "published_sha256": "b0f0cd8ec97bc71bca3882bc7117ec7e3136154b7db9cd7e2322b4b268433397"
+    },
+    "scenario_snapshot/ambulances.csv": {
+      "source_sha256": "1473dae918c7a46ecba2c2f00d86220a79f7a44b50c2f8a9754ce01272b1b97c",
+      "published_sha256": "1473dae918c7a46ecba2c2f00d86220a79f7a44b50c2f8a9754ce01272b1b97c"
+    },
+    "scenario_snapshot/config.json": {
+      "source_sha256": "abb19610291adad2a07f7738f08b356aef87cb5e3a098186fb7fe82415930724",
+      "published_sha256": "abb19610291adad2a07f7738f08b356aef87cb5e3a098186fb7fe82415930724"
+    },
+    "scenario_snapshot/ems_personnel.csv": {
+      "source_sha256": "4fa6d49af6e1f0ccb5e1ad2d67c003114e834bb856dd1ccd5412464b340219b1",
+      "published_sha256": "4fa6d49af6e1f0ccb5e1ad2d67c003114e834bb856dd1ccd5412464b340219b1"
+    },
+    "scenario_snapshot/hospitals.csv": {
+      "source_sha256": "598ca78eea244d69df6bdf66c5fa61b2313fe63450be47f5bfd56e98ff9f9f45",
+      "published_sha256": "598ca78eea244d69df6bdf66c5fa61b2313fe63450be47f5bfd56e98ff9f9f45"
+    },
+    "scenario_snapshot/hospital_compatibility.csv": {
+      "source_sha256": "f5d85562f8ad6d1d56acad98a181247d007784d4728a4e97a6b685f1436873a7",
+      "published_sha256": "f5d85562f8ad6d1d56acad98a181247d007784d4728a4e97a6b685f1436873a7"
+    },
+    "scenario_snapshot/incidents.csv": {
+      "source_sha256": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467",
+      "published_sha256": "9416a3cd237f20309aaaa97efb45952ac3d88c8765ad72bf61dbf868d584a467"
+    },
+    "scenario_snapshot/patients.csv": {
+      "source_sha256": "0b6ab205aba7cc80b07e1ca2beb91c0d0116c52f587ff80abb31d4d56d68ee83",
+      "published_sha256": "0b6ab205aba7cc80b07e1ca2beb91c0d0116c52f587ff80abb31d4d56d68ee83"
+    },
+    "scenario_snapshot/patient_dynamics.csv": {
+      "source_sha256": "7c9c479d2db325ff700e6833bf8a46267551dab7179a0d20ce511b7d9738f48f",
+      "published_sha256": "7c9c479d2db325ff700e6833bf8a46267551dab7179a0d20ce511b7d9738f48f"
+    },
+    "scenario_snapshot/resource_requests.csv": {
+      "source_sha256": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67",
+      "published_sha256": "ef4c40215e00581fc0c2c8052c59cf7640a7662d75db152b97f7c917ce61bd67"
+    },
+    "scenario_snapshot/response_units.csv": {
+      "source_sha256": "34f919cbc8093dbd9cd6bda685eea15b97fc91c220190066cba52de4327f95ba",
+      "published_sha256": "34f919cbc8093dbd9cd6bda685eea15b97fc91c220190066cba52de4327f95ba"
+    },
+    "scenario_snapshot/road_conditions.csv": {
+      "source_sha256": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b",
+      "published_sha256": "713be228f6b40eaed989eab3a3b110fdc3ec8c923936201f827b9c694490f21b"
+    },
+    "scenario_snapshot/stations.csv": {
+      "source_sha256": "f3434f0f40d8597ecefd9b01eac150f97fd58d960f68ade6ce4daa6c85cc4a34",
+      "published_sha256": "f3434f0f40d8597ecefd9b01eac150f97fd58d960f68ade6ce4daa6c85cc4a34"
+    },
+    "run_manifest.json": {
+      "source_sha256": "d6e52e59f0b4157ad348679b3b4da829bc8e450c7e6b83bc7dd0d5eb12cbe6d2",
+      "published_sha256": "d6e52e59f0b4157ad348679b3b4da829bc8e450c7e6b83bc7dd0d5eb12cbe6d2"
+    },
+    "triage_results.json": {
+      "source_sha256": "f730a6f62bd8b607bc323f0ca04a897daeac35475f16c68a83ce2d9b7bdf2f1b",
+      "published_sha256": "f730a6f62bd8b607bc323f0ca04a897daeac35475f16c68a83ce2d9b7bdf2f1b"
+    },
+    "personnel_validation.json": {
+      "source_sha256": "7c1419df48c30d2d9a7b9176673d426bfb0bea15e2e639e6ddfba06ec18bd280",
+      "published_sha256": "7c1419df48c30d2d9a7b9176673d426bfb0bea15e2e639e6ddfba06ec18bd280"
+    },
+    "ambulance_utilization.json": {
+      "source_sha256": "c61c1ab1194d6bd63108fafbd18758e4eb149455273bfbcd1cb68cd2bf84704c",
+      "published_sha256": "c61c1ab1194d6bd63108fafbd18758e4eb149455273bfbcd1cb68cd2bf84704c"
+    },
+    "scenario_snapshot/patient_generation.json": {
+      "source_sha256": "925c6b3b6f40c9f53530c1fcac418a9287323fed64a6af0118550c56ab7e3074",
+      "published_sha256": "925c6b3b6f40c9f53530c1fcac418a9287323fed64a6af0118550c56ab7e3074"
+    },
+    "scenario_snapshot/fire_support_provenance.json": {
+      "source_sha256": "6f4fa57ad5822318d5b8a360a3b0bed25287e9615e00f832cbbba72031d5fec6",
+      "published_sha256": "6f4fa57ad5822318d5b8a360a3b0bed25287e9615e00f832cbbba72031d5fec6"
+    },
+    "scenario_snapshot/research_scenario_provenance.json": {
+      "source_sha256": "da0744172b99d53035343f6eddee2a116fdf80c5e8336735d0878527d06fecff",
+      "published_sha256": "da0744172b99d53035343f6eddee2a116fdf80c5e8336735d0878527d06fecff"
+    },
+    "scenario_snapshot/deterioration_randomization.json": {
+      "source_sha256": "a44129a5cc0f88ef99b55c668490f264666dc8e413f44e186aa32ef0e662c31e",
+      "published_sha256": "a44129a5cc0f88ef99b55c668490f264666dc8e413f44e186aa32ef0e662c31e"
+    },
+    "scenario_snapshot/reference_data_provenance.json": {
+      "source_sha256": "c3042e98715e07f45fa5e607198fb7752d9fdf0906a82643bca01313f941224d",
+      "published_sha256": "c3042e98715e07f45fa5e607198fb7752d9fdf0906a82643bca01313f941224d"
+    },
+    "scenario_snapshot/resource_expansion_provenance.json": {
+      "source_sha256": "94af9f3dcf77510a04a2825db9bd444229f3f06a1db8616ece1861e34ca1662f",
+      "published_sha256": "94af9f3dcf77510a04a2825db9bd444229f3f06a1db8616ece1861e34ca1662f"
+    },
+    "capacity_by_space.csv": {
+      "source_sha256": "9e82d07f75d7c90dbe284e229d085d6197f218357f0ad716bc850e00a49a3817",
+      "published_sha256": "9e82d07f75d7c90dbe284e229d085d6197f218357f0ad716bc850e00a49a3817"
+    },
+    "space_capacity_timeline.csv": {
+      "source_sha256": "c5b903812734497cd32096346a7dfe9e5f0fc9f84078ac789211169af4843ebb",
+      "published_sha256": "c5b903812734497cd32096346a7dfe9e5f0fc9f84078ac789211169af4843ebb"
+    },
+    "dispatch_blockages.csv": {
+      "source_sha256": "b25c190126724f7ff2057908b7969b9284b47785d5daaccc8a006140e94d57d8",
+      "published_sha256": "b25c190126724f7ff2057908b7969b9284b47785d5daaccc8a006140e94d57d8"
+    },
+    "unserved_capacity_reasons.csv": {
+      "source_sha256": "f9c55749caf3d54cbbe0d5d85e8e3197429a2999fb4828fe33bb325b054d545c",
+      "published_sha256": "f9c55749caf3d54cbbe0d5d85e8e3197429a2999fb4828fe33bb325b054d545c"
+    },
+    "unserved_patients.csv": {
+      "source_sha256": "a1f380da7ed846bf8d3041db1c6b35df0639f4c631cbe6b1188897cfa0bc0f1d",
+      "published_sha256": "a1f380da7ed846bf8d3041db1c6b35df0639f4c631cbe6b1188897cfa0bc0f1d"
+    },
+    "run_preflight.json": {
+      "source_sha256": "8d4a78fc979d73e204d23ea3c53deed0d2bc84b73df9344f7215ea4e465b366f",
+      "published_sha256": "8d4a78fc979d73e204d23ea3c53deed0d2bc84b73df9344f7215ea4e465b366f"
+    },
+    "ed_experiment_summary.json": {
+      "source_sha256": "22e32f737f21fd4c49c8e2d2ef1469212bddee24e7f737741a6345ee2cf39d6b",
+      "published_sha256": "22e32f737f21fd4c49c8e2d2ef1469212bddee24e7f737741a6345ee2cf39d6b"
+    },
+    "ed_experiment_validation.json": {
+      "source_sha256": "50e5efb0fa2aa8994011b539571dabd27bedcbf1cd2e6b8cd2f7d2ce54a7c505",
+      "published_sha256": "50e5efb0fa2aa8994011b539571dabd27bedcbf1cd2e6b8cd2f7d2ce54a7c505"
+    },
+    "ed_experiment_report.txt": {
+      "source_sha256": "5cbf54b2d7912345b746c2117daf50509558db4fd1409daeaa591870258d4630",
+      "published_sha256": "5cbf54b2d7912345b746c2117daf50509558db4fd1409daeaa591870258d4630"
+    },
+    "MCI_ED_Experiment_Analysis.xlsx": {
+      "source_sha256": "bfed23ae9fadc3e1aa5ec0cb55349801c6e91bfa03b226c59c474914cb13e899",
+      "published_sha256": "a7d8d2233ef11698da5eec7b02efd2869236ccd2c1e5996f22e69befab9b93a5"
+    },
+    "ed_delivery_statistics.csv": {
+      "source_sha256": "b9d25b21078fc1db73f4a2943a7ef5a5665e1047eedcfb2334ce58b3383bfd35",
+      "published_sha256": "b9d25b21078fc1db73f4a2943a7ef5a5665e1047eedcfb2334ce58b3383bfd35"
+    },
+    "ed_outcome_transitions.csv": {
+      "source_sha256": "2743f4f43138492d75e7c5a6e7e867c64357163796a5cfe17f60a08d5d3a36e5",
+      "published_sha256": "2743f4f43138492d75e7c5a6e7e867c64357163796a5cfe17f60a08d5d3a36e5"
+    },
+    "ed_hospital_space_utilization.csv": {
+      "source_sha256": "e27e788b40246837e8feb29ec2852e4a6aa758c52ac86ba425df31cac75e91b9",
+      "published_sha256": "e27e788b40246837e8feb29ec2852e4a6aa758c52ac86ba425df31cac75e91b9"
+    },
+    "ed_ambulance_category_utilization.csv": {
+      "source_sha256": "9f7cf45490ea085a678647572772b98ad9250b9a8ed0360b5faef5213c5628e7",
+      "published_sha256": "9f7cf45490ea085a678647572772b98ad9250b9a8ed0360b5faef5213c5628e7"
+    },
+    "ed_personnel_activity_utilization.csv": {
+      "source_sha256": "a4436719cb82f26c49cd82926573a577b2a696503dda4f42b1c4048d6db012d8",
+      "published_sha256": "a4436719cb82f26c49cd82926573a577b2a696503dda4f42b1c4048d6db012d8"
+    },
+    "ed_personnel_utilization.csv": {
+      "source_sha256": "54c904d58d1e92461a59c9ec1e74c27350a80828a3f01811123c5622bb867232",
+      "published_sha256": "54c904d58d1e92461a59c9ec1e74c27350a80828a3f01811123c5622bb867232"
+    },
+    "ed_fair_decisions.csv": {
+      "source_sha256": "89326ffbf31e9a992ae06883fb3aa7b8c42ad4f9b8e54a85d4b4dd3655897515",
+      "published_sha256": "89326ffbf31e9a992ae06883fb3aa7b8c42ad4f9b8e54a85d4b4dd3655897515"
+    },
+    "ed_blockage_counts.csv": {
+      "source_sha256": "272cf7c9309e3cc8c6e815889650b136b1d1ed2d59068721f955af64fffb7c1a",
+      "published_sha256": "272cf7c9309e3cc8c6e815889650b136b1d1ed2d59068721f955af64fffb7c1a"
+    },
+    "ed_unserved_patients.csv": {
+      "source_sha256": "4a7f1af5e6ad5c58c872bd8d76ba0ad19d41e6c0162160e2d02e969f4acdf16d",
+      "published_sha256": "4a7f1af5e6ad5c58c872bd8d76ba0ad19d41e6c0162160e2d02e969f4acdf16d"
+    },
+    "ed_no_dispatch_checks.csv": {
+      "source_sha256": "cf38c8083fd428bbd874be75f34f2bf7e4dea29d7b8a99bd4950cb3ac85726f6",
+      "published_sha256": "cf38c8083fd428bbd874be75f34f2bf7e4dea29d7b8a99bd4950cb3ac85726f6"
+    },
+    "ed_no_dispatch_observations.csv": {
+      "source_sha256": "7e050d0f6cc5d81a8038847e7c104c327a149aecba040ebc5615e59d1d9f1778",
+      "published_sha256": "7e050d0f6cc5d81a8038847e7c104c327a149aecba040ebc5615e59d1d9f1778"
+    },
+    "stage_execution.json": {
+      "source_sha256": "b9e323405968eb8b77e61c7db4184b1fabca64b6cec90a821cc41b8c7c04900b",
+      "published_sha256": "b9e323405968eb8b77e61c7db4184b1fabca64b6cec90a821cc41b8c7c04900b"
+    },
+    "triage_preview/triage_results.json": {
+      "source_sha256": "70c3108176526b59929b510160fc2ae719067ab217add81ee5b0e17c524dcbbf",
+      "published_sha256": "70c3108176526b59929b510160fc2ae719067ab217add81ee5b0e17c524dcbbf"
+    },
+    "triage_preview/resolved_config.json": {
+      "source_sha256": "abb19610291adad2a07f7738f08b356aef87cb5e3a098186fb7fe82415930724",
+      "published_sha256": "abb19610291adad2a07f7738f08b356aef87cb5e3a098186fb7fe82415930724"
+    },
+    "triage_preview/inventory_selection.json": {
+      "source_sha256": "b0f0cd8ec97bc71bca3882bc7117ec7e3136154b7db9cd7e2322b4b268433397",
+      "published_sha256": "b0f0cd8ec97bc71bca3882bc7117ec7e3136154b7db9cd7e2322b4b268433397"
+    },
+    "gurobi/gurobi_summary.csv": {
+      "source_sha256": "7a88480be62fd7c2a96bff3f44fc44b12d00de9c278deae489e54de138473142",
+      "published_sha256": "7a88480be62fd7c2a96bff3f44fc44b12d00de9c278deae489e54de138473142"
+    },
+    "gurobi/decision_001/decision_summary.json": {
+      "source_sha256": "f6c9535dd45c4eb7d7e75a6e8c3f8ff91fecd52e68983e1c414503ac9f14cbc7",
+      "published_sha256": "f6c9535dd45c4eb7d7e75a6e8c3f8ff91fecd52e68983e1c414503ac9f14cbc7"
+    },
+    "gurobi/decision_001/model.lp": {
+      "source_sha256": "fd5724e78c1082f2c592acf0792323a31baf78057b08d0bdb95e8670290f653c",
+      "published_sha256": "fd5724e78c1082f2c592acf0792323a31baf78057b08d0bdb95e8670290f653c"
+    },
+    "gurobi/decision_001/solution.sol": {
+      "source_sha256": "af144ac4ce24ba696ff531cafd839a244659c4f7ae547e9123bba74bcfaa1ebf",
+      "published_sha256": "af144ac4ce24ba696ff531cafd839a244659c4f7ae547e9123bba74bcfaa1ebf"
+    },
+    "gurobi/decision_001/variable_mapping.csv": {
+      "source_sha256": "592ce108a905032876a8280575d72a123f1058008ba09b7a5e4e20e524a92e6c",
+      "published_sha256": "592ce108a905032876a8280575d72a123f1058008ba09b7a5e4e20e524a92e6c"
+    },
+    "gurobi/decision_002/decision_summary.json": {
+      "source_sha256": "a34744ec72f8d702e5638eb050b5695786c229e064a7b4db3c2771a5f029f46a",
+      "published_sha256": "a34744ec72f8d702e5638eb050b5695786c229e064a7b4db3c2771a5f029f46a"
+    },
+    "gurobi/decision_002/model.lp": {
+      "source_sha256": "850a49391d7e54f145a3ec07d69628103089a702c1417a873d5ee0fcc9200923",
+      "published_sha256": "850a49391d7e54f145a3ec07d69628103089a702c1417a873d5ee0fcc9200923"
+    },
+    "gurobi/decision_002/solution.sol": {
+      "source_sha256": "499e1bd102c5696478c0379a2fa9b7f97b300c6b406e0373ee8cdae2366226db",
+      "published_sha256": "499e1bd102c5696478c0379a2fa9b7f97b300c6b406e0373ee8cdae2366226db"
+    },
+    "gurobi/decision_002/variable_mapping.csv": {
+      "source_sha256": "4bb38288d17a969a353233af3a8aec5770b51cb654d5b7d20234bbb19553642f",
+      "published_sha256": "4bb38288d17a969a353233af3a8aec5770b51cb654d5b7d20234bbb19553642f"
+    },
+    "gurobi/decision_003/decision_summary.json": {
+      "source_sha256": "2443e69f5e6fb8f23fd91795fbcda1666314d5c0771e86b9a0a06b5c48b963b4",
+      "published_sha256": "2443e69f5e6fb8f23fd91795fbcda1666314d5c0771e86b9a0a06b5c48b963b4"
+    },
+    "gurobi/decision_003/model.lp": {
+      "source_sha256": "a1f51ebd70d0f8e5563ed4480fb60e72816131585317078742baa560ef687654",
+      "published_sha256": "a1f51ebd70d0f8e5563ed4480fb60e72816131585317078742baa560ef687654"
+    },
+    "gurobi/decision_003/solution.sol": {
+      "source_sha256": "e9c65e033240d2b5004f289d3eee6c1df6139cce0dbd342bd82a671bffcc34ff",
+      "published_sha256": "e9c65e033240d2b5004f289d3eee6c1df6139cce0dbd342bd82a671bffcc34ff"
+    },
+    "gurobi/decision_003/variable_mapping.csv": {
+      "source_sha256": "aa8665dfb75326d628113c610c2d0caf7be611e57a943d32c475483b8a5923f4",
+      "published_sha256": "aa8665dfb75326d628113c610c2d0caf7be611e57a943d32c475483b8a5923f4"
+    },
+    "gurobi/decision_004/decision_summary.json": {
+      "source_sha256": "3388fc3d151bca36952f317daf62c6272ea80afb57a3b4420fd4a5a5e42a915a",
+      "published_sha256": "3388fc3d151bca36952f317daf62c6272ea80afb57a3b4420fd4a5a5e42a915a"
+    },
+    "gurobi/decision_004/model.lp": {
+      "source_sha256": "c68933f9d13a9b6407389f1ab0615badc4314e161565ad68790a6ab04ac0567f",
+      "published_sha256": "c68933f9d13a9b6407389f1ab0615badc4314e161565ad68790a6ab04ac0567f"
+    },
+    "gurobi/decision_004/solution.sol": {
+      "source_sha256": "5dc33207623073807ebb8a1b3390b9adbdd6c7c7bd67fd0c54e032f43c44a465",
+      "published_sha256": "5dc33207623073807ebb8a1b3390b9adbdd6c7c7bd67fd0c54e032f43c44a465"
+    },
+    "gurobi/decision_004/variable_mapping.csv": {
+      "source_sha256": "6b98459f8177ca874d4dd49f2f13df49b690772f86d72eb35873a72c124847a0",
+      "published_sha256": "6b98459f8177ca874d4dd49f2f13df49b690772f86d72eb35873a72c124847a0"
+    },
+    "gurobi/decision_005/decision_summary.json": {
+      "source_sha256": "e47e519f8b1585ac623707097e8c04579a5b22536afc63bed417d2da4c65ce43",
+      "published_sha256": "e47e519f8b1585ac623707097e8c04579a5b22536afc63bed417d2da4c65ce43"
+    },
+    "gurobi/decision_005/model.lp": {
+      "source_sha256": "c158dd750123e34a777d8e8112f3bd6d2558e2614e8e2d855f3541731683da7f",
+      "published_sha256": "c158dd750123e34a777d8e8112f3bd6d2558e2614e8e2d855f3541731683da7f"
+    },
+    "gurobi/decision_005/solution.sol": {
+      "source_sha256": "f123ecf9a1b7472a6d990bee86cfd2f6472efa84f5c178e3ad2b4dfd09516d83",
+      "published_sha256": "f123ecf9a1b7472a6d990bee86cfd2f6472efa84f5c178e3ad2b4dfd09516d83"
+    },
+    "gurobi/decision_005/variable_mapping.csv": {
+      "source_sha256": "4719f499215b412e6a57dafd2650c2debedc7e2921860fd7c1ca5d2f2380e4e4",
+      "published_sha256": "4719f499215b412e6a57dafd2650c2debedc7e2921860fd7c1ca5d2f2380e4e4"
+    },
+    "gurobi/decision_006/decision_summary.json": {
+      "source_sha256": "b6a54af23e6b6f304460fb602a7fa889870b8e94f921a7020ce71bd3672b6a93",
+      "published_sha256": "b6a54af23e6b6f304460fb602a7fa889870b8e94f921a7020ce71bd3672b6a93"
+    },
+    "gurobi/decision_006/model.lp": {
+      "source_sha256": "303b74120bce78697d602bf86b882f5cefa25e3a48253d8a423753cdf1c88aa7",
+      "published_sha256": "303b74120bce78697d602bf86b882f5cefa25e3a48253d8a423753cdf1c88aa7"
+    },
+    "gurobi/decision_006/solution.sol": {
+      "source_sha256": "617aba7cf9d0c351b8d27c171303c264af8d66b07b5f7f629ea13540e6d968ff",
+      "published_sha256": "617aba7cf9d0c351b8d27c171303c264af8d66b07b5f7f629ea13540e6d968ff"
+    },
+    "gurobi/decision_006/variable_mapping.csv": {
+      "source_sha256": "8953bb5cb65b71883dbcf9ef262e4911c9e2296c901f646a3504aa2e16a918d0",
+      "published_sha256": "8953bb5cb65b71883dbcf9ef262e4911c9e2296c901f646a3504aa2e16a918d0"
+    },
+    "gurobi/decision_007/decision_summary.json": {
+      "source_sha256": "05f31ac9e6390d32a037f854cd4e9bc0036c67416375e1ee51e9572c4a120e7a",
+      "published_sha256": "05f31ac9e6390d32a037f854cd4e9bc0036c67416375e1ee51e9572c4a120e7a"
+    },
+    "gurobi/decision_007/model.lp": {
+      "source_sha256": "563b338a5805aef7945d22558eddf58f260f2844f8e2515a060fa1a217ce3185",
+      "published_sha256": "563b338a5805aef7945d22558eddf58f260f2844f8e2515a060fa1a217ce3185"
+    },
+    "gurobi/decision_007/solution.sol": {
+      "source_sha256": "02da31a03e9a8b0cebb258caea853bad323598858b55466ce2fd286937935f32",
+      "published_sha256": "02da31a03e9a8b0cebb258caea853bad323598858b55466ce2fd286937935f32"
+    },
+    "gurobi/decision_007/variable_mapping.csv": {
+      "source_sha256": "80c45f0974d27f01e301a6d67bea36805619ffacea7998de40470f279fa4e773",
+      "published_sha256": "80c45f0974d27f01e301a6d67bea36805619ffacea7998de40470f279fa4e773"
+    },
+    "gurobi/decision_008/decision_summary.json": {
+      "source_sha256": "24a092d2fb78063cb05dd71c21205e968ef5dd65bca1f2d9f95634b3796dc673",
+      "published_sha256": "24a092d2fb78063cb05dd71c21205e968ef5dd65bca1f2d9f95634b3796dc673"
+    },
+    "gurobi/decision_008/model.lp": {
+      "source_sha256": "86aac3af2691628c1e8380f21a9911a9e0cd31821710a44cc8fbb7a2df5f4619",
+      "published_sha256": "86aac3af2691628c1e8380f21a9911a9e0cd31821710a44cc8fbb7a2df5f4619"
+    },
+    "gurobi/decision_008/solution.sol": {
+      "source_sha256": "228cfb4d3f4971e2cae989d68b5269406859ed10e1cfb7437eaeea3e63997190",
+      "published_sha256": "228cfb4d3f4971e2cae989d68b5269406859ed10e1cfb7437eaeea3e63997190"
+    },
+    "gurobi/decision_008/variable_mapping.csv": {
+      "source_sha256": "0b54275d97145ae543007602fb2d4bf8d8df009a1cac2bc509d5aa14bb415e58",
+      "published_sha256": "0b54275d97145ae543007602fb2d4bf8d8df009a1cac2bc509d5aa14bb415e58"
+    },
+    "gurobi/decision_009/decision_summary.json": {
+      "source_sha256": "1cb3f523a2f8e48ff2571b9695f76f70caafea5fef18b10ab5a916ca86b5090a",
+      "published_sha256": "1cb3f523a2f8e48ff2571b9695f76f70caafea5fef18b10ab5a916ca86b5090a"
+    },
+    "gurobi/decision_009/model.lp": {
+      "source_sha256": "08b9619bcd58955e272dd8b34522efcbba5922610cbaed873424974617f1cf60",
+      "published_sha256": "08b9619bcd58955e272dd8b34522efcbba5922610cbaed873424974617f1cf60"
+    },
+    "gurobi/decision_009/solution.sol": {
+      "source_sha256": "4b1484a4b89d42c433c94da1cba6c5d33fc2d90ad3b6cbc4bb89645ef9d2613c",
+      "published_sha256": "4b1484a4b89d42c433c94da1cba6c5d33fc2d90ad3b6cbc4bb89645ef9d2613c"
+    },
+    "gurobi/decision_009/variable_mapping.csv": {
+      "source_sha256": "5560c0ba3d3e4421466f166c95a588f6efd65aa01aef6c45bb23031efa636e78",
+      "published_sha256": "5560c0ba3d3e4421466f166c95a588f6efd65aa01aef6c45bb23031efa636e78"
+    },
+    "gurobi/decision_010/decision_summary.json": {
+      "source_sha256": "bc142726e30c0805e1b46095178438b39a5cefc6851618f5bb16a31f77ff1f52",
+      "published_sha256": "bc142726e30c0805e1b46095178438b39a5cefc6851618f5bb16a31f77ff1f52"
+    },
+    "gurobi/decision_010/model.lp": {
+      "source_sha256": "47afc68346ea378821c4ddf7b716b45d8571acc82dd1c88454e3cfc2aeceac80",
+      "published_sha256": "47afc68346ea378821c4ddf7b716b45d8571acc82dd1c88454e3cfc2aeceac80"
+    },
+    "gurobi/decision_010/solution.sol": {
+      "source_sha256": "c2b8e311b19d40d3027d5819d9205448a30e537b392e12e85cf7483e28e346ea",
+      "published_sha256": "c2b8e311b19d40d3027d5819d9205448a30e537b392e12e85cf7483e28e346ea"
+    },
+    "gurobi/decision_010/variable_mapping.csv": {
+      "source_sha256": "1e3499767dfbf51b70d2192ee85703ce5f8e579e912847206a035d0c7febf4d9",
+      "published_sha256": "1e3499767dfbf51b70d2192ee85703ce5f8e579e912847206a035d0c7febf4d9"
+    },
+    "gurobi/decision_011/decision_summary.json": {
+      "source_sha256": "8b38d6bcd5ee0de886f44623cfcb8ee16bac71e48b88c02fdd04833c3af56c2d",
+      "published_sha256": "8b38d6bcd5ee0de886f44623cfcb8ee16bac71e48b88c02fdd04833c3af56c2d"
+    },
+    "gurobi/decision_011/model.lp": {
+      "source_sha256": "5bac05ab4880f31c56bd03d82753942e11238cf80d4cbd79e7ebf3efc0ab274b",
+      "published_sha256": "5bac05ab4880f31c56bd03d82753942e11238cf80d4cbd79e7ebf3efc0ab274b"
+    },
+    "gurobi/decision_011/solution.sol": {
+      "source_sha256": "fda72ab78f033a364f4888cac87ebf1deeb120fee268417849865d57ebb28d7b",
+      "published_sha256": "fda72ab78f033a364f4888cac87ebf1deeb120fee268417849865d57ebb28d7b"
+    },
+    "gurobi/decision_011/variable_mapping.csv": {
+      "source_sha256": "556c145dfb571e88d176239325713794379cd5bd3a2b57825d28052df8417834",
+      "published_sha256": "556c145dfb571e88d176239325713794379cd5bd3a2b57825d28052df8417834"
+    },
+    "gurobi/decision_012/decision_summary.json": {
+      "source_sha256": "32e4bdf26636201eb13cb77fb22589aa15c602d1595edc7c25896fd34e88088f",
+      "published_sha256": "32e4bdf26636201eb13cb77fb22589aa15c602d1595edc7c25896fd34e88088f"
+    },
+    "gurobi/decision_012/model.lp": {
+      "source_sha256": "c86112e40fa545ed25ba9e94c92f033e06371366645a3f31c22c1f082d737bce",
+      "published_sha256": "c86112e40fa545ed25ba9e94c92f033e06371366645a3f31c22c1f082d737bce"
+    },
+    "gurobi/decision_012/solution.sol": {
+      "source_sha256": "cf271fb787db7a470abda8b398bb85bd297a64f65b2ada47c9a1c6e199f2bd6e",
+      "published_sha256": "cf271fb787db7a470abda8b398bb85bd297a64f65b2ada47c9a1c6e199f2bd6e"
+    },
+    "gurobi/decision_012/variable_mapping.csv": {
+      "source_sha256": "c57ac12668a83f1f1d4bf4691e928e548ba3f3599c283867cce607f2132be637",
+      "published_sha256": "c57ac12668a83f1f1d4bf4691e928e548ba3f3599c283867cce607f2132be637"
+    },
+    "gurobi/decision_013/decision_summary.json": {
+      "source_sha256": "b010406c2c9f7131acac4e2f4e338016e8b4c0dc45be3e22eceac418c886bfb7",
+      "published_sha256": "b010406c2c9f7131acac4e2f4e338016e8b4c0dc45be3e22eceac418c886bfb7"
+    },
+    "gurobi/decision_013/model.lp": {
+      "source_sha256": "e9decc4ebc123ee628afe8bd377e128d849fddd5e9d897a16ef25754fac096ba",
+      "published_sha256": "e9decc4ebc123ee628afe8bd377e128d849fddd5e9d897a16ef25754fac096ba"
+    },
+    "gurobi/decision_013/solution.sol": {
+      "source_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46",
+      "published_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46"
+    },
+    "gurobi/decision_013/variable_mapping.csv": {
+      "source_sha256": "fc39fc18ba4fb760918a5b5e1db00bea9d679bb6199c62597817a4941833e931",
+      "published_sha256": "fc39fc18ba4fb760918a5b5e1db00bea9d679bb6199c62597817a4941833e931"
+    },
+    "gurobi/decision_014/decision_summary.json": {
+      "source_sha256": "5bb61fd515808eecdec393a24dac2ba0d83f84d5ebeba498940bc4d2c1300be7",
+      "published_sha256": "5bb61fd515808eecdec393a24dac2ba0d83f84d5ebeba498940bc4d2c1300be7"
+    },
+    "gurobi/decision_014/model.lp": {
+      "source_sha256": "ea3435381413dd08cc63616de11c842dfc51987c42dc44a9bea50844d466ff12",
+      "published_sha256": "ea3435381413dd08cc63616de11c842dfc51987c42dc44a9bea50844d466ff12"
+    },
+    "gurobi/decision_014/solution.sol": {
+      "source_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46",
+      "published_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46"
+    },
+    "gurobi/decision_014/variable_mapping.csv": {
+      "source_sha256": "6bcebfebd9b5a41468ecb4ee34c1c17d3e023a0433c4d3b9b891bbd9179c5383",
+      "published_sha256": "6bcebfebd9b5a41468ecb4ee34c1c17d3e023a0433c4d3b9b891bbd9179c5383"
+    },
+    "gurobi/decision_015/decision_summary.json": {
+      "source_sha256": "61e6ef9089b63ccef9a1568f4717f19a3616b8551ccb00850592672d5347e25a",
+      "published_sha256": "61e6ef9089b63ccef9a1568f4717f19a3616b8551ccb00850592672d5347e25a"
+    },
+    "gurobi/decision_015/model.lp": {
+      "source_sha256": "86370e98e7bc7ba496ecefd103e2f179aec259b80108ec2be3dcf45475c379a9",
+      "published_sha256": "86370e98e7bc7ba496ecefd103e2f179aec259b80108ec2be3dcf45475c379a9"
+    },
+    "gurobi/decision_015/solution.sol": {
+      "source_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46",
+      "published_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46"
+    },
+    "gurobi/decision_015/variable_mapping.csv": {
+      "source_sha256": "30eefd72cb68f69f081d65631a09c15b24960a2102ba487a1c358ab479b38969",
+      "published_sha256": "30eefd72cb68f69f081d65631a09c15b24960a2102ba487a1c358ab479b38969"
+    },
+    "gurobi/decision_016/decision_summary.json": {
+      "source_sha256": "ada03704f5614fe67920506775d09713e34ab7449da62b9632e9855e73291f38",
+      "published_sha256": "ada03704f5614fe67920506775d09713e34ab7449da62b9632e9855e73291f38"
+    },
+    "gurobi/decision_016/model.lp": {
+      "source_sha256": "cb957b1e9724adb1bf512e89b312f5d4b093ee074aebba2d595720393b8b72a4",
+      "published_sha256": "cb957b1e9724adb1bf512e89b312f5d4b093ee074aebba2d595720393b8b72a4"
+    },
+    "gurobi/decision_016/solution.sol": {
+      "source_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46",
+      "published_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46"
+    },
+    "gurobi/decision_016/variable_mapping.csv": {
+      "source_sha256": "90c155dc9b81a9b019552e44b6ca6256cdadf4399cd3926fbba99f90f3dcb650",
+      "published_sha256": "90c155dc9b81a9b019552e44b6ca6256cdadf4399cd3926fbba99f90f3dcb650"
+    },
+    "gurobi/decision_017/decision_summary.json": {
+      "source_sha256": "12ad541cf3d29a3e55335c5ec7f147ac12c3ec48f953588ee8eff12cc65d05e0",
+      "published_sha256": "12ad541cf3d29a3e55335c5ec7f147ac12c3ec48f953588ee8eff12cc65d05e0"
+    },
+    "gurobi/decision_017/model.lp": {
+      "source_sha256": "030bf04ccac244e6adadf0d93c91ef1dfa4b2a9fb654d6c71a94eb5d9abbb41a",
+      "published_sha256": "030bf04ccac244e6adadf0d93c91ef1dfa4b2a9fb654d6c71a94eb5d9abbb41a"
+    },
+    "gurobi/decision_017/solution.sol": {
+      "source_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46",
+      "published_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46"
+    },
+    "gurobi/decision_017/variable_mapping.csv": {
+      "source_sha256": "176a4ee3c0a10b85b52d6555c66315280a66af89f629eb55f65985f00b0f4483",
+      "published_sha256": "176a4ee3c0a10b85b52d6555c66315280a66af89f629eb55f65985f00b0f4483"
+    },
+    "gurobi/decision_018/decision_summary.json": {
+      "source_sha256": "15f7d41ac74763db9e5f191a9999aad057ab645d11587a2f0922fabde31cb116",
+      "published_sha256": "15f7d41ac74763db9e5f191a9999aad057ab645d11587a2f0922fabde31cb116"
+    },
+    "gurobi/decision_018/model.lp": {
+      "source_sha256": "378fe3f01f263093bb71678277ebcda17bdb7794efb74eeedadb37361fff3dcd",
+      "published_sha256": "378fe3f01f263093bb71678277ebcda17bdb7794efb74eeedadb37361fff3dcd"
+    },
+    "gurobi/decision_018/solution.sol": {
+      "source_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46",
+      "published_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46"
+    },
+    "gurobi/decision_018/variable_mapping.csv": {
+      "source_sha256": "2762b27ac7f61543eec706a2dc7ffb4412460e8fd6afd5639167d9db56f63a9b",
+      "published_sha256": "2762b27ac7f61543eec706a2dc7ffb4412460e8fd6afd5639167d9db56f63a9b"
+    },
+    "gurobi/decision_019/decision_summary.json": {
+      "source_sha256": "46dfb2847e59d7a59dfaa40f77f68fbd7a4e0055bc12d7c5c6f99f36f9b47b8c",
+      "published_sha256": "46dfb2847e59d7a59dfaa40f77f68fbd7a4e0055bc12d7c5c6f99f36f9b47b8c"
+    },
+    "gurobi/decision_019/model.lp": {
+      "source_sha256": "c3030c939b38410b8bbd71d700fdff053de1a2d520dd875c83e71c302ace2fa4",
+      "published_sha256": "c3030c939b38410b8bbd71d700fdff053de1a2d520dd875c83e71c302ace2fa4"
+    },
+    "gurobi/decision_019/solution.sol": {
+      "source_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46",
+      "published_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46"
+    },
+    "gurobi/decision_019/variable_mapping.csv": {
+      "source_sha256": "aef5fbdcb9cdf6b62049dd2c3b5812ec7b8672713572dc0bbc727099a869c054",
+      "published_sha256": "aef5fbdcb9cdf6b62049dd2c3b5812ec7b8672713572dc0bbc727099a869c054"
+    },
+    "gurobi/decision_020/decision_summary.json": {
+      "source_sha256": "1157c9fefe576882445260a4d469414b09152cc8d817457fcaf757a07e8e4284",
+      "published_sha256": "1157c9fefe576882445260a4d469414b09152cc8d817457fcaf757a07e8e4284"
+    },
+    "gurobi/decision_020/model.lp": {
+      "source_sha256": "ba9273857abe398b3b441a078926275aa4d2d7a7932ad4bb5185983a603ce9a9",
+      "published_sha256": "ba9273857abe398b3b441a078926275aa4d2d7a7932ad4bb5185983a603ce9a9"
+    },
+    "gurobi/decision_020/solution.sol": {
+      "source_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46",
+      "published_sha256": "793ec032fa376ee8d4ef87f5b9467e7f144114e07694ef0f85e89c27b40b1d46"
+    },
+    "gurobi/decision_020/variable_mapping.csv": {
+      "source_sha256": "93888a835e4d3c447fc0d0b1988e4d23fe4549b67705457294be9b1c34dbb5c9",
+      "published_sha256": "93888a835e4d3c447fc0d0b1988e4d23fe4549b67705457294be9b1c34dbb5c9"
+    },
+    "routing/route_matrix_current.json": {
+      "source_sha256": "62607786c9da17bf3e924e23fbb8dd35990daff9faf54d1a3567a68efd0b9f04",
+      "published_sha256": "62607786c9da17bf3e924e23fbb8dd35990daff9faf54d1a3567a68efd0b9f04"
+    },
+    "routing/route_matrix_current.csv": {
+      "source_sha256": "e60f35ce4512243027f924f579d123fa439a7d2b415dc6fbc1d9965b6a81d4a5",
+      "published_sha256": "e60f35ce4512243027f924f579d123fa439a7d2b415dc6fbc1d9965b6a81d4a5"
+    },
+    "routing/history/route_matrix_v000.json": {
+      "source_sha256": "62607786c9da17bf3e924e23fbb8dd35990daff9faf54d1a3567a68efd0b9f04",
+      "published_sha256": "62607786c9da17bf3e924e23fbb8dd35990daff9faf54d1a3567a68efd0b9f04"
+    }
+  },
+  "working_tree_has_uncommitted_changes": true
+}
