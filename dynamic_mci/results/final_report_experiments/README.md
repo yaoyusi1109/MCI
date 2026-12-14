@@ -21,6 +21,7 @@ observed last delivery and is read together with the delivered, expectant and un
 | [E13_understaff_hold](E13_understaff_hold/comparison.csv) | 4 | 4 |
 | [E14_rule_baselines](E14_rule_baselines/comparison.csv) | 36 | 36 |
 | [E5_deterioration](E5_deterioration/comparison.csv) | 18 | 18 |
+| [F1_full_capacity](F1_full_capacity/comparison.csv) | 6 | 6 |
 
 Each run folder under `runs/<run_key>/<run_id>/` keeps the full published output
 (event log, time-span tables, capacity and personnel tables, native Gurobi model/solution

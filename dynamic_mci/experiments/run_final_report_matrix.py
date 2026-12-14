@@ -251,6 +251,9 @@ def matrix():
                               + [s(**b) for b in E14_SETTINGS],
         'E5_deterioration': [s(fraction=f, ambulances=n, deterioration_scale=d)
                              for f, n in ((0.29, 49), (0.60, 49), (0.60, 24)) for d in (0.5, 1.0, 2.0)],
+        # F1 (follow-up): the 300-patient cohort at every published ED space (fraction 1.0). Configuration
+        # only; the highest capacity reachable without the bed-extension code. See followup_analysis/TODO.md.
+        'F1_full_capacity': [s(fraction=1.0, ambulances=n) for n in (12, 24, 49)],
     }
     runs = {}
     for name, settings in experiments.items():
